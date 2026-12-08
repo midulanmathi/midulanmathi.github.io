@@ -22,7 +22,7 @@ class Page(HTMLParser):
                 self.urls.append(value)
 
 pages = {p.name: Page(p.read_text()) for p in root.glob('*.html')}
-queue, seen, remotes = deque(['index.html']), set(), set()
+queue, seen, remotes = deque(name for name in ('index.html', '404.html') if name in pages), set(), set()
 checks = 0
 while queue:
     name = queue.popleft()
@@ -35,7 +35,7 @@ while queue:
             assert part.scheme == 'https' and part.netloc == 'github.com', url
             remotes.add(url)
             continue
-        target = unquote(part.path) or name
+        target = ('index.html' if part.path == '/' else unquote(part.path).lstrip('/')) or name
         assert (root / target).resolve().is_relative_to(root), (name, url)
         assert (root / target).is_file(), (name, url)
         if target in pages:
