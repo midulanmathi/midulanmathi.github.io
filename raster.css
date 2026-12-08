@@ -8,8 +8,14 @@ body .term::after,body .unit::after,html body.login-screen .term::after{backgrou
 /* Same phosphor face on every screen. Content windows stay above the backdrop. */
 html body,html body.login-screen{background:#050915 radial-gradient(ellipse at 48% 45%,#13244a 0,#0a132c 56%,#050915 92%) fixed}
 body .term,body .unit,body .sheet{position:relative}
-@media(prefers-reduced-motion:no-preference) and (min-width:700px){
-  body::before{content:"";pointer-events:none;position:fixed;bottom:9%;left:9%;width:3px;height:2px;background:#b4dcff;box-shadow:-6px 0 #75b9fdaa,-12px 0 #538ad566,-18px 0 #435ca544,0 0 7px #75aaf6;opacity:0;animation:line-packet 3.6s steps(19,end) .35s 1 both}
-  @keyframes line-packet{0%{transform:translateX(0);opacity:0}14%{opacity:.55}72%{opacity:.38}100%{transform:translateX(74vw);opacity:0}}
+/* A short signal on a right-angle trace in the landing's lower margin. */
+@media screen and (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (min-width:760px) and (min-height:600px){
+  body.login-screen:has(.entry)::before{content:"";pointer-events:none;position:fixed;bottom:8%;left:14%;width:3px;height:3px;background:#b4dcff;box-shadow:0 0 6px #6db7ff;opacity:0;animation:trace-packet 4.4s .35s 1 both}
+  @keyframes trace-packet{
+    0%{transform:translate(0,0);opacity:0;animation-timing-function:steps(3,end)}
+    12%{transform:translate(8vw,0);opacity:.42;animation-timing-function:steps(19,end)}
+    80%{transform:translate(71vw,0);opacity:.38;animation-timing-function:steps(5,end)}
+    96%{transform:translate(71vw,4vh);opacity:.23;animation-timing-function:steps(1,end)}
+    100%{transform:translate(71vw,4vh);opacity:0}
+  }
 }
-@media(forced-colors:active),(prefers-contrast:more),print{body::before{display:none}}
