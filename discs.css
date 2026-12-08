@@ -1,5 +1,5 @@
 .disc-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;max-width:740px;margin:14px 0 8px}
-@media(min-width:720px){.disc-shelf{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:650px){.disc-shelf{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}}
 .detail .disc{min-width:0;margin:0;border:1px solid #52769d;background:#0a1930;box-shadow:2px 2px #050b17}
 .disc summary{display:block;cursor:pointer;list-style:none}.disc summary::-webkit-details-marker{display:none}
 .detail .disc svg{display:block;width:100%;height:auto;border:0;border-left:5px solid #365575}
