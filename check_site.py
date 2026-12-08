@@ -31,6 +31,12 @@ while queue:
     seen.add(name)
     for url in pages[name].urls:
         part = urlsplit(url)
+        if part.scheme == 'mailto':
+            assert part.path == 'midulanmathi@gmail.com', url
+            continue
+        if part.netloc in {'www.linkedin.com', 'www.instagram.com'}:
+            assert part.scheme == 'https' and part.path in {'/in/midulan/', '/0x6.mm/'}, url
+            continue
         if part.scheme or part.netloc:
             assert part.scheme == 'https' and part.netloc == 'github.com', url
             remotes.add(url)
