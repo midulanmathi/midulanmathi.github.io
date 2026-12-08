@@ -9,3 +9,4 @@
 .detail .disc p{margin:0;padding:8px;font-size:12px;border-top:1px solid #52769d}
 @media(prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){.disc[open] summary span{animation:case-click .24s steps(2,end) 1}@keyframes case-click{0%{box-shadow:inset 0 -3px #d5efff}100%{box-shadow:inset 0 0 transparent}}}
 @media(forced-colors:active){.disc[open] summary span{border-bottom:2px solid Highlight}}
+.disc-header{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:400px;margin-top:14px}.disc-header h2{margin:0}.disc-header button:not([hidden]){min-height:44px;border:1px solid #52769d;background:#0a1930;color:inherit;padding:0 8px;font:12px ui-monospace,monospace;cursor:pointer}.disc-header button:is(:hover,:focus-visible,[aria-pressed="true"]){background:#94bff8;color:#091222}.disc-header button:focus-visible{outline:2px solid #ebf7ff;outline-offset:2px}
