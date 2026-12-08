@@ -25,3 +25,4 @@
 .term>.strip,.login-screen .term>.strip{background:#94bff8}
 .login-screen .entry .command:is(:hover,:focus-visible){background:#091a2e;color:#d5efff;box-shadow:inset 0 0 0 1px #9ed4ff,2px 2px 0 #5484b7}
 .login-screen .entry .command:active{transform:translate(2px,2px);background:#d5efff;color:#091a2e;box-shadow:inset 0 0 0 2px #5484b7}
+.monitor-link{display:grid;place-items:center;min-width:44px;min-height:44px}.monitor-link svg{display:block;width:100%}.monitor-link:is(:hover,:focus-visible) .monitor-glass{fill:#245081}.monitor-link:active .monitor-glass{fill:#386a9d}.monitor-link:focus-visible{outline:2px solid #d5efff;outline-offset:2px}
