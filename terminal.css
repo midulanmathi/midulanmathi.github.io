@@ -1,0 +1,25 @@
+@import url("raster.css");
+@font-face{font-family:VT323;src:url(VT323-Regular.ttf) format('truetype');font-display:swap}*{box-sizing:border-box}html{color-scheme:dark}body{margin:0;background:#050c16;color:#b9ddf6;padding:clamp(12px,6vw,76px) 14px;font:15px/1.55 ui-monospace,monospace}.term{position:relative;margin:auto;max-width:900px;border:1px solid #507da3;background:#08192a;box-shadow:0 0 3px #6fbbf17a}.term:after{position:absolute;pointer-events:none;content:'';inset:0;background:repeating-linear-gradient(0deg,#040b15 0 1px,transparent 1px 3px);opacity:.09}a{color:inherit;text-underline-offset:3px}a:focus-visible{outline:2px solid #e2f5ff;outline-offset:3px}a:hover{color:#fff}.strip{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:3px 14px;color:#06121f;background:#98d4f8;font:22px/1.2 VT323,monospace}.strip a{color:inherit;padding:5px 0}.strip a:hover{color:#143d61}.inside{padding:clamp(16px,4vw,39px)}h1,h2,h3,.command{font:normal 30px/1 VT323,monospace;color:#d3efff;text-shadow:0 0 2px #84cafa80}h1{font-size:clamp(39px,8vw,82px);margin:8px 0 3px;line-height:.81}h2{margin:0 0 6px;font-size:30px}p{max-width:67ch}.muted{color:#a0c3df;font-size:12px}.entry{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:12px;align-items:center;margin-bottom:26px}.entry svg{width:100%;height:auto}.command{display:inline-flex;align-items:center;min-height:44px;padding:5px 12px;background:#a1daff;color:#091a2e;text-shadow:none;text-decoration:none;font-size:25px}.command:hover{background:#e4f6ff;color:#091a2e}.pick{border:1px solid #507da3;margin-top:10px;padding:14px 15px}.pick p{margin:5px 0}.pick h2 a{text-decoration-thickness:1px}.wire{display:block;width:100%;max-width:450px;height:auto;margin:12px 0}.menu{display:flex;flex-wrap:wrap;gap:0 17px;border-top:1px solid #507da3;padding:5px 14px;font:22px/1.2 VT323,monospace}.menu a{display:inline-flex;align-items:center;min-height:44px}.rows{list-style:none;padding:0;margin:10px 0 24px}.rows a{display:flex;align-items:center;min-height:45px;border-bottom:1px solid #315675;gap:12px}.rows a:hover{background:#102c48}.detail h1{line-height:1}.detail h2{margin-top:25px}.detail .source{display:flex;flex-wrap:wrap;gap:8px 16px}.mark{color:#88ccff}.aside{border-left:1px solid #507da3;padding-left:13px}.aside svg{width:36px;height:36px;vertical-align:middle;margin-right:9px}@media(max-width:600px){.entry{grid-template-columns:minmax(0,1fr) 76px}.strip{font-size:19px}.pick{padding:11px}.inside{padding:15px}}@media(forced-colors:active){.term:after{display:none}}
+/* Glass at the perimeter; keep text and controls on a flat plane. */
+.term{border-color:#5b87ae;border-radius:10px;box-shadow:0 0 0 4px #09121d,0 0 0 5px #293948,0 0 0 9px #0a1018;background:#08192a radial-gradient(ellipse at 49% 40%,#0c2135 1%,transparent 76%)}
+.strip,.term>.strip{border-radius:9px 9px 0 0;border-bottom:1px solid #d1eeff}
+.term:after{border-radius:inherit;opacity:1;background:repeating-linear-gradient(0deg,#01081715 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#09182a12 0 1px,transparent 1px 4px);box-shadow:inset 0 0 9px 1px #02071175}
+.term h1{color:#d5efff;text-shadow:1px 0 #75adf16b,0 0 3px #77bfff64}
+@media(forced-colors:active){.term:after{display:none}}
+/* Two scales: tight phosphor spill at bright strokes, a dim halo off the tube. */
+.login-screen{min-height:100svh;display:grid;place-items:center;background:#040a13 radial-gradient(ellipse at center,#10243c 0,transparent 66%);padding:23px 16px}
+.login-screen .term{width:min(100%,690px);box-shadow:0 0 0 4px #09121d,0 0 0 5px #304764,0 0 0 9px #0a1018,0 0 26px 7px #4297f044,0 0 80px 18px #21589838}
+.login-screen .entry{margin:4px 0 10px;grid-template-columns:minmax(0,1fr) min(25%,150px)}
+.login-screen h1{text-shadow:0 0 2px #a4d9ffc0,1px 0 4px #74baff7a,0 0 15px #368df35c}
+.login-screen .command{box-shadow:0 0 9px #62b5f35c}
+.login-screen .entry svg{filter:drop-shadow(0 0 6px #60aaff45)}
+/* Deeper face, cool blue signal, a trace of violet only outside the bezel. */
+.login-screen{background:#040813 radial-gradient(ellipse at center,#101d3b 0,transparent 68%)}
+.login-screen .term{background:#07142c radial-gradient(ellipse at 45% 36%,#102448,transparent 80%);box-shadow:0 0 0 4px #091222,0 0 0 5px #324774,0 0 0 9px #090f1f,0 0 24px 6px #438bfc62,0 0 74px 16px #4d50ba44}
+.login-screen .term:after{background:repeating-linear-gradient(0deg,#01071727 0 1px,transparent 1px 3px),repeating-linear-gradient(90deg,#0812281c 0 1px,transparent 1px 4px);box-shadow:inset 0 0 13px 2px #0206158a}
+.login-screen .strip,.login-screen .command{background:#94bff8}
+.login-screen h1{text-shadow:0 0 2px #a4d9ffc0,1px 0 4px #74baff85,0 0 15px #368df370}
+@media(forced-colors:active){.login-screen .term:after{display:none}}
+/* Same glass and title strip after sign-in; save the stronger halo for the landing. */
+.term,.login-screen .term{background:#07142c radial-gradient(ellipse at 45% 36%,#102448,transparent 80%)}
+.term>.strip,.login-screen .term>.strip{background:#94bff8}

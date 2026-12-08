@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>packet inspector / midulan mathinathan</title><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="inspect.css"><script defer src="inspect.js"></script></head><body>
+<main class="term"><header class="strip"><a href="protocol.html">← STM32 notes</a><span>inspect / UART</span></header><article class="inside detail">
+<p class="muted">HOST FIXTURE / C ENCODER OUTPUT</p><h1>six bytes.</h1><p>four frames from the 1,000-packet desktop run. change one sample bit and leave the transmitted checksum alone. what does the receiver see?</p>
+<section class="dump" aria-labelledby="dump-title"><div class="dumpbar"><h2 id="dump-title">frame buffer</h2><small>HEX / LITTLE ENDIAN</small></div><div class="dumpbody">
+<div class="dumpcontrols" hidden><label for="frame">frame</label><select id="frame"><option value="0">0000</option><option value="1">0001</option><option value="2">0002</option><option value="3">0003</option></select><label><input id="flip" type="checkbox"> flip sample bit 0</label></div>
+<dl class="cells"><div><dt>sync</dt><dd id="sync">AA</dd></div><div><dt>sequence</dt><dd id="seq">00 00</dd></div><div><dt>sample</dt><dd id="sample">00 00</dd></div><div><dt>CRC</dt><dd id="wire">2E</dd></div></dl>
+<div class="bit-view"><span>sample low byte <small>bit 7 → 0</small></span><code id="sample-bits"><span id="upper-bits">0000000</span><span id="low-bit">0</span></code></div>
+<output id="result" for="frame flip" aria-live="polite">CRC match · sent 2E / calculated 2E</output></div></section>
+<noscript><p>static example: changing the sample from 00 00 to 01 00 while leaving the sent CRC at 2E produces a mismatch. enable javascript to try the switch.</p></noscript><p class="muted">this viewer checks a single frame in the browser. it doesn’t model UART timing or stream recovery. the bytes came from the host fixture, not a board capture.</p><p><a href="protocol.html">back to project notes ↗</a></p>
+</article></main></body></html>

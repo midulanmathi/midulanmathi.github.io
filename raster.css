@@ -1,0 +1,15 @@
+/* One static raster across the whole display, never on the hit-testing plane. */
+html{min-height:100%;background:#050915}
+body::after{content:"";position:fixed;inset:0;z-index:10;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#0204111a 2px 3px),repeating-linear-gradient(90deg,transparent 0 3px,#689dff08 3px 4px);box-shadow:inset 0 0 clamp(28px,10vw,130px) #02040e85}
+html body.login-screen{background:radial-gradient(ellipse at 50% 49%,#142854 0,#0b1531 45%,#050915 85%)}
+body .term::after,body .unit::after,html body.login-screen .term::after{background:none;opacity:1}
+@media(max-width:550px){body::after{opacity:.68;box-shadow:inset 0 0 28px #02040e65}}
+@media(forced-colors:active),(prefers-contrast:more),print{body::after{display:none}}
+/* Same phosphor face on every screen. Content windows stay above the backdrop. */
+html body,html body.login-screen{background:#050915 radial-gradient(ellipse at 48% 45%,#13244a 0,#0a132c 56%,#050915 92%) fixed}
+body .term,body .unit,body .sheet{position:relative}
+@media(prefers-reduced-motion:no-preference) and (min-width:700px){
+  body::before{content:"";pointer-events:none;position:fixed;bottom:9%;left:9%;width:3px;height:2px;background:#b4dcff;box-shadow:-6px 0 #75b9fdaa,-12px 0 #538ad566,-18px 0 #435ca544,0 0 7px #75aaf6;opacity:0;animation:line-packet 3.6s steps(19,end) .35s 1 both}
+  @keyframes line-packet{0%{transform:translateX(0);opacity:0}14%{opacity:.55}72%{opacity:.38}100%{transform:translateX(74vw);opacity:0}}
+}
+@media(forced-colors:active),(prefers-contrast:more),print{body::before{display:none}}
