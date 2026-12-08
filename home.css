@@ -1,0 +1,28 @@
+.home-page{padding:0 16px;color:#d4e9f9}
+.home-shell{max-width:1160px;margin-inline:auto;position:relative}
+.home-header,.home-footer{border-block-end:1px solid #3d587d}
+.home-header nav,.home-footer{display:flex;flex-wrap:wrap;gap:0 clamp(18px,3vw,38px);align-items:center}
+.home-header a,.home-footer a{display:inline-flex;align-items:center;min-height:44px}
+.home-header a{font-weight:600}
+.home-layout{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:clamp(24px,6vw,92px);padding-block:clamp(28px,6vw,86px) clamp(25px,5vw,64px)}
+.home-lead h1{font-size:clamp(45px,8vw,96px);line-height:.82;margin:0;letter-spacing:-.035em;text-shadow:0 0 4px #7eafff55}
+.home-lead h1 span{display:block}
+.home-layout p{margin:12px 0;color:#b3cae3}
+.home-project{border-top:1px solid #3d587d;margin-top:clamp(22px,4vw,54px);padding-top:18px}
+.home-project h2{font-size:clamp(26px,3vw,37px)}
+.packet-link{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;column-gap:20px;row-gap:4px;max-width:580px;padding:8px 12px;min-height:44px;background:#101d36;border-left:2px solid #7aa9db}
+.packet-link:hover{background:#182b49}
+.packet-link code{color:#b4d4f0;font-size:13px;white-space:nowrap}
+.packet-link code span{color:#f2f8ff}
+.home-index{align-self:end;min-width:0}
+.home-index h2{font-size:26px;margin:0 0 9px}
+.home-index ul{list-style:none;margin:0;padding:0}
+.home-index li{border-top:1px solid #3d587d;padding:7px 0 12px}
+.home-index li:last-child{padding-bottom:0}
+.home-index li a{display:inline-flex;align-items:center;min-height:32px;font-weight:600}
+.home-index li p{margin:0;font-size:13px}
+.home-footer{border-block-start:1px solid #3d587d;border-block-end:0;justify-content:space-between}
+.home-monitor{justify-content:center;min-width:44px}
+@media(min-width:720px){.home-page{padding-inline:clamp(32px,5vw,84px)}}
+@media(max-width:719px){.home-layout{grid-template-columns:minmax(0,1fr)}.home-index li a{min-height:44px}.home-header nav{gap:0 14px;font-size:13px}}
+@media(forced-colors:active){.packet-link{border-color:LinkText}}

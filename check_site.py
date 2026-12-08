@@ -51,7 +51,8 @@ while queue:
 assert seen == set(pages), f'unreachable: {set(pages) - seen}'
 for css in root.glob('*.css'):
     for asset in re.findall(r'url\(["\']?([^\s"\')]+)', css.read_text()):
-        assert (root / asset).is_file(), (css.name, asset)
+        path = (root / unquote(urlsplit(asset).path)).resolve()
+        assert path.is_relative_to(root) and path.is_file(), (css.name, asset)
         checks += 1
 print(f'{len(seen)} reachable pages; {checks} local URL checks; {len(remotes)} unique GitHub links')
 if '--external' in __import__('sys').argv:
