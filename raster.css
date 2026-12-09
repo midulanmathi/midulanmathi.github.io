@@ -1,21 +1,9 @@
-/* Paint the screen on the root so short pages don't leave a seam. */
-html{min-height:100%;background:#0b1318}
+/* Paint the blue face on the root so short pages don't leave a seam. */
+html{min-height:100%;background:#050916 radial-gradient(ellipse at 48% 40%,#132652 0,#0a1430 57%,#050916 93%) fixed}
 /* One static raster across the whole display, never on the hit-testing plane. */
-body::after{content:"";position:fixed;inset:0;z-index:10;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#0000000c 2px 3px)}
+body::after{content:"";position:fixed;inset:0;z-index:10;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#02041416 2px 3px),repeating-linear-gradient(90deg,transparent 0 3px,#6f9fff06 3px 4px);box-shadow:inset 0 0 clamp(20px,8vw,100px) #02051150}
 body .term::after,body .unit::after,html body.login-screen .term::after{background:none;opacity:1}
-@media(max-width:550px){body::after{opacity:.55}}
+@media(max-width:550px){body::after{opacity:.6;box-shadow:inset 0 0 24px #02051132}}
 @media(forced-colors:active),(prefers-contrast:more),print{body::after{display:none}}
-/* Same phosphor face on every screen. Content windows stay above the backdrop. */
 html body,html body.login-screen{background:transparent}
 body .term,body .unit,body .sheet{position:relative}
-/* A short signal on a right-angle trace in the landing's lower margin. */
-@media screen and (prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none) and (min-width:760px) and (min-height:600px){
-  body.home-page::before{content:"";pointer-events:none;position:fixed;bottom:8%;left:14%;width:2px;height:2px;background:#8aaeb7;opacity:0;animation:trace-packet 4.4s .35s 1 both}
-  @keyframes trace-packet{
-    0%{transform:translate(0,0);opacity:0;animation-timing-function:steps(3,end)}
-    12%{transform:translate(8vw,0);opacity:.42;animation-timing-function:steps(19,end)}
-    80%{transform:translate(71vw,0);opacity:.38;animation-timing-function:steps(5,end)}
-    96%{transform:translate(71vw,4vh);opacity:.23;animation-timing-function:steps(1,end)}
-    100%{transform:translate(71vw,4vh);opacity:0}
-  }
-}

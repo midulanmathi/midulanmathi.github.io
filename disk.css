@@ -11,8 +11,8 @@
 .project-index .directory .rows a{padding-inline:0}
 .project-index .directory .rows a:focus-visible{outline-offset:0}
 .project-index .menu{padding-inline:clamp(16px,4vw,39px)}
-.project-index .term{background:#101a20;border-color:#4a5d65}
-.project-index .term>.strip{background:#18252c;border-color:#4a5d65}
+.project-index .term{background:#0b1731;border-color:#43658e;border-radius:4px;box-shadow:0 0 0 3px #050e20,0 0 32px #3971c621}
+.project-index .term>.strip{background:#13284a;border-color:#43658e;border-radius:3px 3px 0 0}
 .project-index .panelbar,.project-index .tools,.project-index .menu,.project-index .bytegrid dd{font:inherit}
 .project-index .panelbar,.project-index .bytegrid dd{font-weight:650}
 .project-index .bytegrid dd{padding:3px 0 5px}
