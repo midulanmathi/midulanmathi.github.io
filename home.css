@@ -1,18 +1,22 @@
 .home-page { padding-top: clamp(16px, 6vh, 72px) }
 .home-page .term { max-width: 1320px }
 .home-page .strip, .contacts { padding-inline: 0 }
-.console-id, .front-nav { display: flex; align-items: center; gap: 9px }
+.console-id { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer }
+.console-id:is(:hover, :focus-visible) { color: var(--ink) }
 .console-id img { image-rendering: pixelated }
-.front-nav { gap: clamp(13px, 3vw, 32px) }
-.front { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; min-height: clamp(390px, 72svh, 760px); padding: clamp(30px, 5vw, 72px) clamp(0px, 2vw, 28px); gap: 12px }
+.console-id kbd { margin-left: 2px; padding: 1px 5px; border: 1px solid #3c5d8a; background: #0a1a36; color: #8fb4df; font: 10px/1.2 var(--mono) }
+.console-id:is(:hover, :focus-visible) kbd { border-color: var(--amber-line); color: var(--amber); background: var(--amber-bg) }
+.front-nav { display: flex; align-items: center; gap: clamp(13px, 3vw, 32px) }
+.front { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; min-height: clamp(390px, 70svh, 740px); padding: clamp(30px, 5vw, 72px) clamp(0px, 2vw, 28px); gap: 12px }
 .login { position: relative; z-index: 1 }
 .login h1 { margin: 0; font-size: clamp(46px, 6.65vw, 96px); line-height: .92; letter-spacing: -.043em }
 .login h1 span { white-space: nowrap }
-.login h1 i { display: inline-block; height: .68em; width: .24em; margin-left: .085em; background: var(--reverse); vertical-align: baseline }
+.cursor-trigger { display: inline-block; font: inherit; height: .68em; width: .24em; margin-left: .085em; padding: 0; border: 0; background: var(--reverse); vertical-align: baseline; cursor: pointer; box-shadow: 0 0 14px #8bc2ff55 }
+.cursor-trigger:is(:hover, :focus-visible) { background: var(--amber); box-shadow: 0 0 16px #f2cf9b77 }
 .byline { margin: 18px 0 26px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
 .program { text-decoration: none; border-bottom: 1px dotted #7592b5 }
 .program:is(:hover,:focus-visible) { border-bottom-style: solid }
-.program-note { display: block; margin: 14px 0 0; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 12px/1.35 var(--mono); letter-spacing: 0; opacity: 0; visibility: hidden; pointer-events: none }
+.program-note { display: block; margin: 14px 0 0; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 11.5px/1.4 var(--mono); letter-spacing: 0; opacity: 0; visibility: hidden; pointer-events: none }
 .login:has(.program:focus-visible) .program-note { opacity: 1; visibility: visible }
 @media (hover: hover) {
   .login:has(.program:hover) .program-note { opacity: 1; visibility: visible }
@@ -27,20 +31,41 @@
 @media (forced-colors: active) {
   .program-note { background: Canvas; color: CanvasText; border-color: CanvasText }
 }
-.enter { gap: 24px }
+.enter { gap: 22px }
 .old-bookmark { display: none }
 .old-bookmark:target { display: flex; align-items: center; min-height: 44px }
-.enter small { border-inline-start: 1px solid currentColor; padding-left: 12px; font: 13px var(--mono) }
+.enter small { border-inline-start: 1px solid currentColor; padding-left: 12px; font: 12px var(--mono) }
 .engraving { margin: 0; min-width: 0 }
-.field { width: 100%; aspect-ratio: 512 / 272; image-rendering: pixelated; background: url(field-still.png) center/100% 100% no-repeat; pointer-events: none }
-.engraving figcaption { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0 16px; font-size: 12px }
+.field { width: 100%; aspect-ratio: 512 / 272; image-rendering: pixelated; background: url(field-still.png) center/100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 0 10px #6caeff22) }
+.engraving figcaption { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0 16px; font-size: 11.5px }
 .engraving cite { font: italic 17px var(--serif); color: #cbdbf2 }
-.figure-no { font-size: 10px; letter-spacing: .055em; color: #9bb5d9 }
+.figure-no { font-size: 10px; letter-spacing: .06em; color: #9bb5d9 }
 .hold { display: none; min-height: 44px; align-items: center; gap: 5px; cursor: pointer }
 .hold input { appearance: none; margin: 0; width: 10px; height: 12px; color: var(--muted); border: solid currentColor; border-width: 0 3px; border-radius: 0; cursor: pointer }
 .hold input:checked { border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor }
 .hold:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px }
 .hold input:focus-visible { outline: none }
+
+/* Hidden CRT console easter egg */
+.console-shell:not([hidden]) { margin: 0 0 14px; border: 1px solid var(--line); background: #071327e8; box-shadow: 0 0 22px #020816a0, inset 0 0 0 1px #183057 }
+.shell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; border-bottom: 1px solid #243b62 }
+.shell-prompt { font: 500 12px/1.3 var(--mono); color: #8fc1fa; white-space: nowrap }
+.shell-bar input { flex: 1 1 180px; min-width: 0; min-height: 32px; padding: 3px 6px; border: 0; background: transparent; color: var(--ink); font: 12.5px/1.3 var(--mono) }
+.shell-bar input::placeholder { color: #6c89b3 }
+.shell-bar input:focus { outline: none }
+.shell-chips { display: flex; flex-wrap: wrap; gap: 6px }
+.sh-chip { min-height: 30px; padding: 2px 8px; border: 1px solid #3a5987; background: #0c1f3d; color: #c4dcf9; font: 11px/1.2 var(--mono); cursor: pointer }
+.sh-chip:hover { background: #17335e; border-color: #82b3ea }
+.sh-chip-amber { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber) }
+.sh-chip-amber:hover { background: #36281c; border-color: var(--amber) }
+.shell-out { display: block; padding: 8px 12px; font: 12px/1.55 var(--mono); white-space: pre-wrap; color: #c8e0fc }
+.sh-dim { color: var(--muted) }
+.sh-ok { color: #a8d8ff }
+.sh-amber { color: var(--amber) }
+.sh-links { display: inline-flex; flex-wrap: wrap; gap: 4px 16px }
+.sh-links a, .sh-link-btn { color: #d4e8ff; text-decoration: underline; text-underline-offset: .18em; background: none; border: 0; padding: 0; font: inherit; cursor: pointer }
+.sh-links a.sh-amber, .sh-link-btn.sh-amber { color: var(--amber) }
+
 @media (min-width: 701px) {
   .front { overflow: clip }
   .field { position: absolute; z-index: -1; width: 65%; right: -2%; top: 49%; transform: translateY(-50%) }
@@ -51,15 +76,18 @@
   .field { background-image: url(field-frames.png); background-size: 800% 600%; animation: columns 1.6s steps(8, jump-none) infinite, lines 9.6s steps(6, jump-none) infinite }
   .hold { display: inline-flex }
   .engraving:has(input:checked) .field { animation-play-state: paused }
+  .cursor-trigger { animation: cursor-pulse 1.35s steps(1, end) infinite }
+  .cursor-trigger:is(:hover, :focus-visible) { animation: none }
   @keyframes columns { from { background-position-x: 0% } to { background-position-x: 100% } }
   @keyframes lines { from { background-position-y: 0% } to { background-position-y: 100% } }
+  @keyframes cursor-pulse { 0%, 62% { opacity: 1 } 63%, 100% { opacity: .42 } }
 }
 .contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 3vw, 32px); border-top: 1px solid var(--line); font: 16px var(--serif) }
 .contacts a { min-height: 48px; display: inline-flex; align-items: center }
 @media (max-width: 700px) {
-  .front { grid-template-columns: 1fr; min-height: 0; padding: clamp(36px, 7svh, 60px) 0 8px; gap: 16px }
+  .front { grid-template-columns: 1fr; min-height: 0; padding: clamp(32px, 6svh, 52px) 0 8px; gap: 16px }
   .login h1 { font-size: clamp(49px, 13.7vw, 76px) }
-  .byline { margin: 16px 0 14px }
+  .byline { margin: 16px 0 18px }
   .engraving { width: min(100%, 460px); justify-self: end }
   .home-page { padding-top: 16px }
 }

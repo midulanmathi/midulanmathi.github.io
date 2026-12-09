@@ -15,18 +15,19 @@
   <meta property="og:image:alt" content="Midulan Mathinathan’s name beside a blue character-cell drawing of two interfering waves.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
-  <link rel="stylesheet" href="terminal.css?v=11">
-  <link rel="stylesheet" href="home.css?v=8">
+  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="home.css?v=9">
+  <script defer src="console.js?v=1"></script>
 </head>
 <body class="home-page">
   <main class="term">
     <header class="strip">
-      <span class="console-id"><img src="console.svg?v=2" alt="" width="22" height="22">local console</span>
+      <button type="button" class="console-id" id="console-toggle" aria-expanded="false" aria-controls="console-shell" title="click or press / to open local shell"><img src="console.svg?v=2" alt="" width="22" height="22"><span>local console</span><kbd aria-hidden="true">/</kbd></button>
       <nav class="front-nav" aria-label="Site directory"><a href="resume.html">résumé</a><a href="blog.html">blog</a><a href="about.html">user.txt</a></nav>
     </header>
     <div class="front">
       <div class="login">
-        <h1>midulan<br><span>mathinathan<i aria-hidden="true"></i></span></h1>
+        <h1>midulan<br><span>mathinathan<button type="button" class="cursor-trigger" id="cursor-trigger" aria-label="open local console prompt" aria-expanded="false" aria-controls="console-shell" title="click cursor or press / for shell"></button></span></h1>
         <p class="byline"><a class="program" href="resume.html#education" aria-describedby="program-note">electrical + biomedical engineering</a><br>at mcmaster</p>
         <a class="command enter" href="files.html">open session <small>projects ↵</small></a>
         <p class="program-note" id="program-note" role="tooltip">electrical engineering is the core of my five-year iBioMed degree, with biomedical engineering built into it.</p>
@@ -38,6 +39,21 @@
         <figcaption><span class="figure-no">fig. 01</span> <cite>two-source interference</cite><label class="hold"><input type="checkbox"> pause field</label></figcaption>
       </figure>
     </div>
+
+    <section class="console-shell" id="console-shell" aria-label="Local console prompt" hidden>
+      <form class="shell-bar" id="shell-form">
+        <label class="shell-prompt" for="shell-in">midulan@local:~$</label>
+        <input id="shell-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="try: ls -a · cd .personal · display">
+        <div class="shell-chips" aria-label="Quick commands">
+          <button type="button" class="sh-chip" data-cmd="ls -a">ls -a</button>
+          <button type="button" class="sh-chip sh-chip-amber" data-cmd="cd .personal">cd .personal</button>
+          <button type="button" class="sh-chip" data-cmd="display">display</button>
+          <button type="button" class="sh-chip" id="shell-close" aria-label="close console">×</button>
+        </div>
+      </form>
+      <output class="shell-out" id="shell-out" for="shell-in" aria-live="polite"></output>
+    </section>
+
     <footer class="contacts" aria-label="Contact links">
       <a href="https://github.com/midulanmathi">github</a>
       <a href="https://www.linkedin.com/in/midulan/">linkedin</a>

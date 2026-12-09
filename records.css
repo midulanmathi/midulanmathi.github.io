@@ -1,3 +1,27 @@
-.record-shelf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));align-items:start;gap:12px;margin:14px 0}.detail .record{margin:0;min-width:0;border:1px solid #41618b;background:#0b1931}.record summary{display:block;cursor:pointer;padding:8px;font:19px/1.1 VT323,monospace}.record summary::-webkit-details-marker{display:none}.record summary cite{display:block;min-height:2.15em;margin-top:7px;font-style:normal}.record summary:is(:hover,:focus-visible),.record[open] summary{background:#94bff8;color:#091222}.record summary:focus-visible{outline:2px solid #ebf7ff;outline-offset:2px}.detail .record p{margin:0;padding:7px 8px;font-size:12px}.sleeve{position:relative;display:grid;place-items:center;aspect-ratio:1;margin-right:10%;isolation:isolate}.sleeve::before{content:"";position:absolute;z-index:-1;inset:7% 0;border-radius:100%;background:repeating-radial-gradient(circle,#202b41 0 2px,#101827 2px 4px);transform:translateX(7%)}.record[open] .sleeve::before{transform:translateX(14%)}.sleeve i{display:block;width:100%;height:100%;border:1px solid #8ea5be;box-shadow:inset 3px 0 #ffffff24}.kiss i{background:linear-gradient(90deg,transparent 19%,#96da9b 19% 23%,transparent 23% 70%,#ba5695 70% 74%,transparent 74%),repeating-linear-gradient(#153833 0 7px,#101e28 7px 10px)}.echoes i{background:linear-gradient(90deg,transparent 42%,#89949f 42% 45%,#182131 45% 58%,transparent 58%),linear-gradient(#384457,#0b1020 73%)}.thursday i{background:linear-gradient(137deg,#283953 0 22%,#7a423e 22% 39%,#a67b52 39% 53%,#bfaa73 53% 62%,#33495b 62% 83%,#27354e 83%)}.balloons i{background:radial-gradient(circle at 39% 42%,#c6c3b8 0 14%,transparent 15%),radial-gradient(circle at 62% 33%,#848f9b 0 17%,transparent 18%),linear-gradient(90deg,#273142 0 71%,#151d2b 71%)}
-@media(max-width:540px){.record-shelf{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){.record[open] .sleeve::before{animation:record-out .16s steps(2,end) 1}@keyframes record-out{from{transform:translateX(7%)}to{transform:translateX(14%)}}}
+.record-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 12px; margin: 14px 0 22px }
+@media (max-width: 740px) { .record-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 500px) { .record-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } }
+
+.detail .record { margin: 0; min-width: 0; border: 1px solid #41618b; background: #09172e }
+.record summary { display: block; cursor: pointer; padding: 8px; list-style: none }
+.record summary::-webkit-details-marker { display: none }
+.record summary cite { display: block; min-height: 2.15em; margin-top: 8px; font: 20px/1.05 VT323, monospace; font-style: normal; overflow-wrap: anywhere; color: var(--ink) }
+.record summary small { display: block; margin-top: 2px; font: 10px/1.2 var(--mono); color: var(--muted) }
+.record summary:is(:hover, :focus-visible),
+.record[open] summary { background: var(--reverse); color: #091222 }
+.record summary:is(:hover, :focus-visible) cite,
+.record[open] summary cite { color: #091222 }
+.record summary:is(:hover, :focus-visible) small,
+.record[open] summary small { color: #193152 }
+.record summary:focus-visible { outline: 2px solid #ebf7ff; outline-offset: 2px }
+.detail .record p { margin: 0; padding: 8px 10px; font: 14px/1.44 var(--serif); color: #cde0f8; border-top: 1px solid #35507a; background: #071327 }
+
+.sleeve { position: relative; display: block; aspect-ratio: 1; margin-right: 10%; isolation: isolate }
+.sleeve::before { content: ""; position: absolute; z-index: -1; inset: 7% 0; border-radius: 100%; background: repeating-radial-gradient(circle, #22324d 0 2px, #0d1626 2px 4px); transform: translateX(7%) }
+.record[open] .sleeve::before { transform: translateX(15%) }
+.sleeve img { display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid #7fa2cc; box-shadow: inset 3px 0 #ffffff24; image-rendering: pixelated }
+
+@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  .record[open] .sleeve::before { animation: record-out .16s steps(2, end) 1 }
+  @keyframes record-out { from { transform: translateX(7%) } to { transform: translateX(15%) } }
+}

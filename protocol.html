@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>STM32 validation platform / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="stylesheet" href="terminal.css?v=12">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -23,6 +23,7 @@
 
       <div class="actions">
         <a class="command" href="inspect.html">open stream fault bench →</a>
+        <a class="command command-ghost" href="analyzer.html">stage 2 FPGA analyzer →</a>
         <a class="command command-ghost" href="https://github.com/midulanmathi/stm32-fpga-validation-platform">github repo ↗</a>
       </div>
 
@@ -34,6 +35,7 @@
       </dl>
 
       <section aria-labelledby="arch-title">
+        <span class="sec-idx">01 // SYSTEM BOUNDARY</span>
         <h2 id="arch-title">system boundary</h2>
         <p>stage 1 covers the MCU encoder and host validation pipeline. stage 2 moves to a separate repository (<code>fpga-protocol-analyzer</code>) as a passive UART tap and hardware decoder so MCU bring-up stays decoupled from FPGA synthesis.</p>
         <figure class="plate">
@@ -66,7 +68,7 @@
                 <circle cx="268" cy="76" r="3" fill="#c9a87a" stroke="none"/>
                 <path d="M298 178l8 5-8 5" stroke="#c9a87a"/>
               </g>
-              <g font-family="ui-monospace,SFMono-Regular,Menlo,monospace" fill="#dcebff">
+              <g font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace" fill="#dcebff">
                 <text x="26" y="40" font-size="11" fill="#9ec8fa">HOST PC · PYTHON</text>
                 <text x="26" y="69" font-size="12">StreamParser (resync)</text>
                 <text x="26" y="88" font-size="12">SequenceTracker (u16)</text>
@@ -97,6 +99,7 @@
       </section>
 
       <section aria-labelledby="wire-title">
+        <span class="sec-idx">02 // WIRE FORMAT</span>
         <h2 id="wire-title">six-byte wire format</h2>
         <p>fixed-width frames avoid length-field corruption and bound the receiver buffer to six bytes. bytes 0–4 feed a bitwise CRC-8/SMBUS (polynomial <code>0x07</code>, initial value <code>0x00</code>, verified against the standard <code>"123456789" → 0xF4</code> check vector).</p>
         <figure class="plate">
@@ -119,6 +122,7 @@
       </section>
 
       <section aria-labelledby="resync-title">
+        <span class="sec-idx">03 // STREAM PARSER &amp; SEQUENCE ACCOUNTING</span>
         <h2 id="resync-title">resynchronization &amp; sequence accounting</h2>
         <p>raw UART gives bytes, not frames—and payload bytes can legitimately contain <code>0xAA</code>. in <code>host/stream.py</code>, <code>StreamParser</code> keeps a rolling buffer and scans for <code>0xAA</code>, discarding leading noise into <code>discarded_bytes</code>. when six bytes are buffered, <code>decode_packet</code> checks sync and CRC-8.</p>
         <p>the load-bearing detail is the failure path: on a CRC mismatch, the parser increments <code>invalid_candidates</code> and drops <strong>only byte 0</strong> (<code>del buffer[0]</code>), never the whole six-byte slice. dropping six bytes at once would swallow a real frame whenever a stray <code>0xAA</code> appeared 1–5 bytes before a valid header.</p>
@@ -139,6 +143,7 @@ else:                 self.missing += delta - 1; self.last = seq</code></pre>
       </section>
 
       <section aria-labelledby="budget-title">
+        <span class="sec-idx">04 // LINK BUDGET</span>
         <h2 id="budget-title">paper bandwidth budget</h2>
         <p>target Stage 1 acquisition is 10,000 samples/s aggregate over 8N1 UART (10 bit periods per byte):</p>
         <pre class="receipt" aria-label="UART bandwidth arithmetic"><code>10,000 samples/s × 6 B/sample × 10 bits/B = 600,000 bit/s (600 kbit/s)
@@ -146,7 +151,36 @@ at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></p
         <p class="muted">calculated budget only, not a board measurement. the MCU USART peripheral is not the only bottleneck—the ST-LINK virtual COM bridge and host OS serial stack still have to be tested under sustained load.</p>
       </section>
 
+      <section aria-labelledby="roadmap-title">
+        <span class="sec-idx">05 // HARDWARE TRAJECTORY</span>
+        <h2 id="roadmap-title">hardware architecture &amp; where this is going</h2>
+        <p>the host protocol slice is the verification foundation; the next milestones move acquisition onto the STM32F446RE peripherals and connect the wire to dedicated FPGA hardware:</p>
+        <ul class="verify-list">
+          <li>
+            <span class="v-state v-open">acq · dma</span>
+            <span class="v-body"><strong>timer-triggered scan (<code>TIM2 TRGO → ADC1 3-rank → DMA</code>):</strong> triggering conversions directly from <code>TIM2</code> removes CPU interrupt latency from the sample-and-hold instant. circular DMA with half-transfer/full-transfer callbacks will be implemented explicitly separate from STM32F4 hardware double-buffer mode (<code>DMA_SxCR.DBM</code>) so the claim matches the exact silicon path.</span>
+          </li>
+          <li>
+            <span class="v-state v-open">cpu · dwt</span>
+            <span class="v-body"><strong>polling vs. interrupt vs. DMA benchmark:</strong> measure all three acquisition modes at the identical 10 kS/s aggregate workload using the Cortex-M4 <code>DWT-&gt;CYCCNT</code> cycle counter over a fixed window (debugger detached), reporting real cycle deltas rather than target percentages.</span>
+          </li>
+          <li>
+            <span class="v-state v-open">timing · 3×</span>
+            <span class="v-body"><strong>three separate timing metrics (never collapsed):</strong> scope measurement of <code>TIM2</code> trigger periodicity (trigger jitter), CH1 trigger vs. CH2 GPIO strobe histogram (sample-to-trigger jitter), and host inter-arrival distribution across the ST-LINK VCP bridge (arrival jitter).</span>
+          </li>
+          <li>
+            <span class="v-state v-open">soak · 1M</span>
+            <span class="v-body"><strong>sustained soak accounting:</strong> at 1,000,000 frames a 16-bit sequence counter wraps 15.26×, so sequence gaps alone cannot prove zero loss—long runs pair the stream parser with independent firmware TX and host RX counters over a bounded start/stop window.</span>
+          </li>
+          <li>
+            <span class="v-state v-open">stage 2 → 3</span>
+            <span class="v-body"><strong>FPGA analyzer into compute hardware:</strong> <a href="analyzer.html">Stage 2 (FPGA protocol analyzer)</a> taps the live UART bus on a MAX 10 (100 MHz SystemVerilog + cocotb). once closed in hardware, the longer-term trajectory applies the same verification discipline to an FPGA-deployed INT8 accelerator datapath and custom hardware PCB bring-up.</span>
+          </li>
+        </ul>
+      </section>
+
       <section aria-labelledby="verify-title">
+        <span class="sec-idx">06 // VERIFICATION LEDGER</span>
         <h2 id="verify-title">verification ledger</h2>
         <p>current host verification results alongside the next hardware milestones on the NUCLEO-F446RE and Stage 2 FPGA tap.</p>
         <ul class="verify-list">
@@ -168,16 +202,16 @@ at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></p
           </li>
           <li>
             <span class="v-state v-open">stage 2 · rtl</span>
-            <span class="v-body"><strong>FPGA protocol analyzer:</strong> four-stage architecture (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) and cocotb verification plan live in <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>; SystemVerilog RTL implementation follows Stage 1 bring-up.</span>
+            <span class="v-body"><strong>FPGA protocol analyzer:</strong> four-stage architecture (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) and cocotb verification plan live in <a href="analyzer.html">Stage 2 notes</a> and <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</span>
           </li>
         </ul>
       </section>
 
       <footer class="source">
         <a href="inspect.html">stream fault bench →</a>
+        <a href="analyzer.html">stage 2 FPGA analyzer →</a>
         <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform">stage 1 repo ↗</a>
         <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform/blob/master/docs/acceptance-criteria.md">acceptance criteria ↗</a>
-        <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">stage 2 FPGA spec ↗</a>
       </footer>
     </article>
   </main>

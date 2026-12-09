@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>user.txt / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=11">
-  <link rel="stylesheet" href="media.css?v=2">
+  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="media.css?v=3">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -15,10 +15,16 @@
       <p class="muted">/home/midulan/user.txt</p>
       <h1>user.txt</h1>
       <div class="profile">
-        <img src="media/portrait.png?v=3" alt="midulan mathinathan, rendered in pixelated blue tones" width="112" height="112">
+        <figure class="portrait-frame">
+          <div class="portrait-head"><span>ID // 0x01</span><span>64×64</span></div>
+          <div class="portrait-glass">
+            <img src="media/portrait.png?v=4" alt="midulan mathinathan, 8-bit cobalt-dithered portrait" width="128" height="128">
+          </div>
+          <figcaption><span>BAYER 4×4</span><span>COBALT-6</span></figcaption>
+        </figure>
         <div>
           <p>i’m midulan mathinathan, a level III student in the electrical engineering stream of mcmaster’s iBioMed program (hamilton / brampton, ontario). i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
-          <p>most of my focus right now is moving down the stack toward physical machinery: writing deterministic C/Python hardware test harnesses (<a href="protocol.html">STM32 validation platform</a>), verifying digital logic before synthesis, and closing the gap between paper calculations and what actually shows up on an oscilloscope (<a href="archive.html">coursework archive</a>).</p>
+          <p>most of my focus right now is moving down the stack toward physical machinery: building deterministic C/Python hardware test harnesses (<a href="protocol.html">STM32 validation platform</a>), architecting ready/valid FPGA receive pipelines (<a href="analyzer.html">Stage 2 analyzer</a>), and closing the gap between paper calculations and what actually shows up on an oscilloscope (<a href="archive.html">coursework archive</a>). longer term, i’m building toward verified FPGA compute datapaths and custom hardware bring-up.</p>
         </div>
       </div>
 
@@ -29,11 +35,48 @@
         <div><dt>availability</dt><dd>summer 2027 internship</dd></div>
       </dl>
 
+      <section class="dir-block" aria-labelledby="ls-title">
+        <div class="dir-cmd" id="ls-title">$ <b>ls -la /home/midulan</b></div>
+        <ul class="dir-list">
+          <li>
+            <a href="files.html">
+              <span class="perm">drwxr-xr-x</span>
+              <span class="name">projects/</span>
+              <span class="desc">independent STM32 &amp; FPGA engineering builds</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="archive.html">
+              <span class="perm">drwxr-xr-x</span>
+              <span class="name">coursework/</span>
+              <span class="desc">McMaster lab measurements, RTL &amp; bench archive</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li>
+            <a href="resume.html">
+              <span class="perm">-rw-r--r--</span>
+              <span class="name">resume.pdf</span>
+              <span class="desc">hardware stack, evidence &amp; summer 2027 résumé</span>
+              <span aria-hidden="true">→</span>
+            </a>
+          </li>
+          <li class="dot-entry">
+            <a href="margins.html" aria-label=".personal/ — hidden personal directory (films, games, music, edits, interests)">
+              <span class="perm">drwx------</span>
+              <span class="name">.personal/</span>
+              <span class="desc">films, games, music, edits &amp; interests</span>
+              <span class="dot-badge">dotfile →</span>
+            </a>
+          </li>
+        </ul>
+      </section>
+
       <footer class="source">
-        <a href="files.html">projects →</a>
-        <a href="resume.html">résumé</a>
         <a href="mailto:midulanmathi@gmail.com">midulanmathi@gmail.com</a>
-        <a href="margins.html" aria-label=".personal/ (personal directory)">.personal/</a>
+        <a href="https://github.com/midulanmathi">github ↗</a>
+        <a href="https://www.linkedin.com/in/midulan/">linkedin ↗</a>
       </footer>
     </article>
   </main>

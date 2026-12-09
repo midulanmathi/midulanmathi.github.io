@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>projects / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="stylesheet" href="terminal.css?v=12">
   <link rel="stylesheet" href="disk.css?v=7">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
@@ -40,13 +40,15 @@
               <span class="project-no" aria-hidden="true">02</span>
               <div>
                 <div class="project-head">
-                  <a class="project-title" href="https://github.com/midulanmathi/fpga-protocol-analyzer">FPGA protocol analyzer ↗</a>
-                  <span class="tag tag-open">stage 2 · architecture</span>
+                  <a class="project-title" href="analyzer.html">FPGA protocol analyzer</a>
+                  <span class="tag tag-open">stage 2 · architecture + model</span>
                 </div>
-                <p class="project-desc">companion hardware receiver for the STM32 stream: four-stage SystemVerilog pipeline (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) with an independent cocotb testbench plan targeting MAX 10. architecture and verification spec in place; RTL implementation next.</p>
+                <p class="project-desc">companion 100 MHz SystemVerilog hardware receiver for the STM32 stream: 2-FF synchronized <code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code> with ready/valid backpressure, and <code>protocol_monitor</code> targeting MAX 10 + cocotb. architecture locked with an interactive behavioral FIFO model; RTL &amp; timing closure next.</p>
                 <div class="project-meta">
-                  <span>SystemVerilog · cocotb · MAX 10 (planned)</span>
-                  <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">spec &amp; roadmap ↗</a>
+                  <span>SystemVerilog · cocotb · MAX 10 (100 MHz target)</span>
+                  <a href="analyzer.html">RTL architecture →</a>
+                  <a href="analyzer.html#fifo-sim">FIFO &amp; monitor model →</a>
+                  <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">repo ↗</a>
                 </div>
               </div>
             </div>

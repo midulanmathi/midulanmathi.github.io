@@ -1,0 +1,53 @@
+.sim-panel { position: relative; margin: 20px 0 26px; border: 1px solid var(--line); background: #071327; box-shadow: 0 0 24px #02081690, inset 0 0 0 1px #172e54 }
+.sim-panel::before, .sim-panel::after { content: ''; position: absolute; width: 7px; height: 7px; border: 1px solid var(--line-hi); pointer-events: none }
+.sim-panel::before { top: -1px; left: -1px; border-right: 0; border-bottom: 0 }
+.sim-panel::after { top: -1px; right: -1px; border-left: 0; border-bottom: 0 }
+.sim-bar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding: 7px 12px; background: var(--reverse); color: #061221 }
+.detail .sim-bar h2 { margin: 0; padding: 0; border: 0; font: 22px/1.1 var(--serif); color: inherit }
+.sim-bar small { font: 11px/1.2 var(--mono); letter-spacing: .04em }
+.sim-body { padding: clamp(12px, 2.6vw, 22px) }
+.sim-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px }
+.sim-btn { min-height: 38px; padding: 5px 10px; border: 1px solid #476694; background: #0d1f3d; color: #cde2fc; font: 12px/1.2 var(--mono); cursor: pointer }
+.sim-btn:hover { background: #17315a; border-color: #88b5e8 }
+.sim-btn[aria-pressed="true"] { background: #2c1e13; border-color: #c88e55; color: #ffd4a3 }
+.sim-btn.primary { background: var(--reverse); color: #071327; border-color: var(--reverse) }
+.sim-btn.primary:hover { background: #172c51; color: var(--ink) }
+.sim-btn:active { transform: translate(1px, 1px) }
+
+.pipe-signals { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 1px; border: 1px solid #35507a; background: #263d63; margin: 12px 0 }
+.pipe-signals div { padding: 7px 9px; background: #0a1830 }
+.pipe-signals dt { font: 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.pipe-signals dd { margin: 4px 0 0; font: 24px/1 VT323, monospace; color: #d6e9ff }
+.pipe-signals dd.hi { color: #8be0ff }
+.pipe-signals dd.warn { color: var(--amber) }
+
+.fifo-wrap { border: 1px solid #35507a; background: #050e1f; padding: 10px; margin: 12px 0 }
+.fifo-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; margin-bottom: 8px; font: 11px/1.3 var(--mono); color: var(--muted) }
+.fifo-grid { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px }
+.fifo-slot { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 46px; padding: 4px 3px; border: 1px solid #24395c; background: #081429; font: 11px/1.2 var(--mono); color: #6e86ab }
+.fifo-slot b { font-weight: normal; font-size: 13px }
+.fifo-slot span { font-size: 9px; margin-top: 2px }
+.fifo-slot.occ { border-color: #5c8cc2; background: #10284d; color: #dff0ff }
+.fifo-slot.occ span { color: #9ec8fa }
+.fifo-slot.head { border-color: #93c8fa; box-shadow: inset 0 2px 0 #93c8fa }
+.fifo-slot.tail { box-shadow: inset 0 -2px 0 #8be0ff }
+.fifo-slot.drop-flash { border-color: #d69356; background: #2c1d12; color: #ffd4a3 }
+
+.sim-log { margin: 12px 0 0; padding: 10px 12px; border: 1px solid #2b436b; background: #050e1f; font: 12px/1.5 var(--mono); color: #c7defa; max-height: 190px; overflow: auto }
+.sim-log .ev-ok { color: #a8d8ff }
+.sim-log .ev-warn { color: #ffd4a3 }
+.sim-log .ev-dim { color: #8da6c7 }
+
+.block-table { width: 100%; border-collapse: collapse; margin: 14px 0 20px; border-top: 1px solid var(--line); font: 14px/1.45 var(--mono) }
+.block-table th, .block-table td { text-align: left; padding: 10px 10px 10px 0; border-bottom: 1px solid #2b436b; vertical-align: top }
+.block-table th { font-size: 11px; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); font-weight: normal }
+.block-table td:first-child { white-space: nowrap; color: #c7e2ff; padding-right: 16px }
+.block-table td:last-child { font: 17px/1.42 var(--serif); color: #d2e3fa; padding-right: 0 }
+
+@media (max-width: 680px) {
+  .fifo-grid { grid-template-columns: repeat(4, minmax(0, 1fr)) }
+  .block-table, .block-table tbody, .block-table tr, .block-table td { display: block; width: 100% }
+  .block-table thead { display: none }
+  .block-table tr { padding: 10px 0; border-bottom: 1px solid #2b436b }
+  .block-table td { border: 0; padding: 2px 0 }
+}

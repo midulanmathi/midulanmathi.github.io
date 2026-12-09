@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>FPGA protocol analyzer / midulan mathinathan</title>
+  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="analyzer.css?v=2">
+  <script defer src="analyzer.js?v=1"></script>
+  <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
+</head>
+<body>
+  <main class="term">
+    <header class="strip"><a href="files.html">← projects</a><span>fpga-analyzer / stage 2</span></header>
+    <article class="inside detail">
+      <p class="muted">INDEPENDENT BUILD / 02 · STAGE 2 HARDWARE RECEIVER</p>
+      <h1>FPGA protocol analyzer</h1>
+      <p class="lead">a four-stage SystemVerilog receive, CRC-checking, buffering, and monitoring pipeline targeting Intel MAX 10 (10M50). passively taps the STM32 UART line to verify framing, sequence integrity, and overflow behavior at 100 MHz without stalling the transmitter.</p>
+
+      <div class="tags" aria-label="Stage 2 status">
+        <span class="tag tag-open">architecture &amp; test plan locked</span>
+        <span class="tag tag-sim">behavioral FIFO model live</span>
+        <span class="tag tag-open">SystemVerilog RTL + cocotb next</span>
+      </div>
+
+      <div class="actions">
+        <a class="command" href="#fifo-sim">run FIFO &amp; monitor model ↓</a>
+        <a class="command command-ghost" href="protocol.html">← stage 1 STM32 protocol</a>
+        <a class="command command-ghost" href="https://github.com/midulanmathi/fpga-protocol-analyzer">github repo ↗</a>
+      </div>
+
+      <dl class="spec-strip" aria-label="Target hardware specifications">
+        <div><dt>target fpga</dt><dd>MAX 10 (10M50DAF484C7G)</dd></div>
+        <div><dt>clock domain</dt><dd>100 MHz (10 ns target)</dd></div>
+        <div><dt>buffer policy</dt><dd>16-entry FIFO · drop-newest</dd></div>
+        <div><dt>verification</dt><dd>cocotb + independent Python ref</dd></div>
+      </dl>
+
+      <section aria-labelledby="rtl-arch">
+        <span class="sec-idx">01 // RTL DATAPATH</span>
+        <h2 id="rtl-arch">four-stage RTL datapath</h2>
+        <p>a UART receiver only deserializes bytes—it knows nothing about packet boundaries, sequence continuity, or checksums. splitting the hardware receiver into four clean ready/valid stages isolates asynchronous pin synchronization from packet-level verification and telemetry.</p>
+
+        <figure class="plate">
+          <div class="plate-bar"><strong>fig. 01 / stage 2 receive pipeline</strong><span>100 MHZ SINGLE CLOCK DOMAIN AFTER 2-FF SYNC</span></div>
+          <div class="plate-body">
+            <svg viewBox="0 0 760 220" role="img" aria-labelledby="fpga-svg-title fpga-svg-desc" xmlns="http://www.w3.org/2000/svg" style="display:block;width:100%;height:auto">
+              <title id="fpga-svg-title">Four-stage SystemVerilog FPGA protocol analyzer datapath</title>
+              <desc id="fpga-svg-desc">Asynchronous UART RX enters uart_rx.sv with 2-FF synchronizer and 16x baud tick, feeds packet_decoder.sv for 0xAA sync and CRC-8 check, feeds 16-entry drop-newest stream_fifo.sv with ready/valid handshake and overflow pulse, and reports telemetry to protocol_monitor.sv.</desc>
+              <g fill="none" stroke-width="1.2">
+                <!-- Block 1: uart_rx -->
+                <rect x="26" y="28" width="152" height="106" fill="#0d2142" stroke="#7fb2e6"/>
+                <line x1="26" y1="52" x2="178" y2="52" stroke="#3c5d8a"/>
+                <!-- Block 2: packet_decoder -->
+                <rect x="212" y="28" width="160" height="106" fill="#0d2142" stroke="#7fb2e6"/>
+                <line x1="212" y1="52" x2="372" y2="52" stroke="#3c5d8a"/>
+                <!-- Block 3: stream_fifo -->
+                <rect x="406" y="28" width="156" height="106" fill="#0d2142" stroke="#7fb2e6"/>
+                <line x1="406" y1="52" x2="562" y2="52" stroke="#3c5d8a"/>
+                <!-- Block 4: protocol_monitor -->
+                <rect x="596" y="28" width="148" height="106" fill="#0d2142" stroke="#9ec8fa"/>
+                <line x1="596" y1="52" x2="744" y2="52" stroke="#3c5d8a"/>
+                <!-- Main arrows -->
+                <path d="M4 80H26M18 75l8 5-8 5" stroke="#c9a87a"/>
+                <path d="M178 80H212M204 75l8 5-8 5" stroke="#9ec8fa"/>
+                <path d="M372 80H406M398 75l8 5-8 5" stroke="#9ec8fa"/>
+                <path d="M562 72H596M588 67l8 5-8 5" stroke="#9ec8fa"/>
+                <!-- ready backpressure arrow from monitor to FIFO -->
+                <path d="M596 96H562M570 91l-8 5 8 5" stroke="#7fb2e6" stroke-dasharray="3 2"/>
+                <!-- Error/telemetry tap bus along bottom -->
+                <path d="M102 134V180H670V134" stroke="#c9a87a" stroke-dasharray="4 3"/>
+                <path d="M292 134V180M484 134V180" stroke="#c9a87a" stroke-dasharray="4 3"/>
+                <path d="M665 142l5-8 5 8" stroke="#c9a87a"/>
+              </g>
+              <g font-family="'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace" fill="#dcebff">
+                <text x="34" y="44" font-size="11" fill="#9ec8fa">1 · uart_rx.sv</text>
+                <text x="34" y="72" font-size="11">2-FF CDC sync</text>
+                <text x="34" y="90" font-size="11">16× baud tick</text>
+                <text x="34" y="108" font-size="11">8N1 + stop chk</text>
+                <text x="34" y="126" font-size="10" fill="#e8c796">framing_err →</text>
+
+                <text x="220" y="44" font-size="11" fill="#9ec8fa">2 · packet_decoder.sv</text>
+                <text x="220" y="72" font-size="11">0xAA frame sync</text>
+                <text x="220" y="90" font-size="11">seq/sample unpack</text>
+                <text x="220" y="108" font-size="11">CRC-8 (0x07) chk</text>
+                <text x="220" y="126" font-size="10" fill="#e8c796">crc_err →</text>
+
+                <text x="414" y="44" font-size="11" fill="#9ec8fa">3 · stream_fifo.sv</text>
+                <text x="414" y="72" font-size="11">16×32-bit sync</text>
+                <text x="414" y="90" font-size="11">ready / valid</text>
+                <text x="414" y="108" font-size="11">drop-newest full</text>
+                <text x="414" y="126" font-size="10" fill="#e8c796">overflow_pulse →</text>
+
+                <text x="604" y="44" font-size="11" fill="#9ec8fa">4 · monitor.sv</text>
+                <text x="604" y="72" font-size="11">seq gap / dup</text>
+                <text x="604" y="90" font-size="11">error counters</text>
+                <text x="604" y="108" font-size="11">cycle timestamp</text>
+                <text x="604" y="126" font-size="10" fill="#9cd4ff">CSR readout</text>
+
+                <text x="195" y="70" text-anchor="middle" font-size="9.5" fill="#b4d0f2">byte</text>
+                <text x="389" y="70" text-anchor="middle" font-size="9.5" fill="#b4d0f2">pkt</text>
+                <text x="579" y="64" text-anchor="middle" font-size="9.5" fill="#b4d0f2">valid</text>
+                <text x="579" y="109" text-anchor="middle" font-size="9.5" fill="#b4d0f2">ready</text>
+                <text x="386" y="198" text-anchor="middle" font-size="10.5" fill="#e8c796">sideband fault strobes: framing_err · crc_err · fifo_overflow_pulse</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>architecture from <code>fpga-protocol-analyzer/README.md</code>. each block has a narrow interface so unit testbenches can isolate baud drift, CRC failures, and FIFO backpressure independently.</figcaption>
+        </figure>
+
+        <table class="block-table" aria-label="RTL module responsibilities">
+          <thead>
+            <tr><th>module</th><th>responsibility &amp; key constraint</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>rtl/uart_rx.sv</code></td>
+              <td>two-flip-flop synchronizer on asynchronous <code>rx_i</code> to suppress metastability, 16× oversampled baud generator, start-bit mid-cell validation, and explicit stop-bit check emitting <code>framing_err</code> on break or baud drift.</td>
+            </tr>
+            <tr>
+              <td><code>rtl/packet_decoder.sv</code></td>
+              <td>matches the Stage 1 six-byte frame spec (<code>0xAA</code> + LE <code>seq</code> + LE <code>sample</code> + CRC-8/SMBUS <code>0x07</code>); shifts byte-by-byte on CRC failure so false <code>0xAA</code> bytes inside noise never swallow a real packet.</td>
+            </tr>
+            <tr>
+              <td><code>rtl/stream_fifo.sv</code></td>
+              <td>16-entry synchronous FIFO with standard <code>valid &amp;&amp; ready</code> drain handshake. because raw UART has no hardware flow control, writes when <code>full == 1</code> execute a <strong>drop-newest</strong> policy and pulse <code>overflow_o</code> for one clock cycle.</td>
+            </tr>
+            <tr>
+              <td><code>rtl/protocol_monitor.sv</code></td>
+              <td>tracks hardware counters for accepted frames, sequence gaps, duplicates, CRC faults, framing errors, and FIFO overflows alongside free-running 100 MHz cycle timestamps.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section aria-labelledby="decisions-title">
+        <span class="sec-idx">02 // HARDWARE TRADEOFFS</span>
+        <h2 id="decisions-title">key hardware design tradeoffs</h2>
+        <p><strong>why drop-newest instead of stalling upstream or overwriting oldest?</strong> an un-flow-controlled UART line cannot pause when downstream logic stalls. overwriting the oldest entry (drop-oldest) corrupts the read pointer under concurrent drain and complicates ready/valid formal invariants. dropping the incoming write on <code>full</code> keeps the read port completely clean, holds the oldest buffered timeline intact, and guarantees an observable, single-cycle <code>overflow_pulse</code> that the testbench checks against exact frame loss.</p>
+        <p><strong>why separate gap and duplicate counters instead of resynchronizing silently?</strong> comparing each decoded 16-bit sequence number against <code>prev_seq</code> via modular unsigned subtraction flags both missing bursts and duplicate transmissions without renumbering the stream—matching the host-side <code>SequenceTracker</code> contract in Stage 1.</p>
+        <p><strong>why 100 MHz timing closure matters on MAX 10 (speed grade 8):</strong> UART + 16-entry FIFO logic is small (~4% ALM target on 10M50), so hitting 100 MHz is straightforward; the real engineering receipt is the SDC constraint file, worst negative slack (WNS), total negative slack (TNS), and hold slack—not just claiming "100 MHz".</p>
+      </section>
+
+      <section id="fifo-sim" class="sim-panel" aria-labelledby="sim-title">
+        <div class="sim-bar">
+          <h2 id="sim-title">interactive behavioral model · 16-entry drop-newest FIFO &amp; monitor</h2>
+          <small>PRE-RTL SPEC MODEL · READY / VALID</small>
+        </div>
+        <div class="sim-body">
+          <p class="muted" style="margin-bottom:12px">behavioral simulation of the Stage 2 <code>packet_decoder → stream_fifo → protocol_monitor</code> boundary (not synthesized silicon). stall the downstream consumer (<code>ready = 0</code>), push bursts past 16 entries, and watch drop-newest overflow and error counters respond.</p>
+
+          <div class="sim-controls" id="sim-controls" hidden>
+            <button type="button" class="sim-btn primary" id="btn-push1">+ push 1 frame</button>
+            <button type="button" class="sim-btn" id="btn-burst6">+ burst 6 frames</button>
+            <button type="button" class="sim-btn" id="btn-drain">pop 1 (consumer)</button>
+            <button type="button" class="sim-btn" id="btn-stall" aria-pressed="false">downstream ready: 1 (open)</button>
+            <button type="button" class="sim-btn" id="btn-crc">inject CRC error</button>
+            <button type="button" class="sim-btn" id="btn-framing">inject framing error</button>
+            <button type="button" class="sim-btn" id="btn-gap">inject seq gap (+2)</button>
+            <button type="button" class="sim-btn" id="btn-reset">reset</button>
+          </div>
+
+          <div class="fifo-wrap">
+            <div class="fifo-head">
+              <span>stream_fifo[0..15] · 16-entry synchronous ring</span>
+              <span id="fifo-occ">occupancy: 0 / 16 · rd_ptr=0 wr_ptr=0</span>
+            </div>
+            <div class="fifo-grid" id="fifo-grid" aria-label="16-entry FIFO occupancy slots"></div>
+          </div>
+
+          <dl class="pipe-signals" aria-label="Hardware pipeline signals and monitor counters">
+            <div><dt>fifo full</dt><dd id="sig-full">0</dd></div>
+            <div><dt>out valid / ready</dt><dd id="sig-rv">0 / 1</dd></div>
+            <div><dt>accepted</dt><dd id="cnt-acc">0</dd></div>
+            <div><dt>overflow drops</dt><dd id="cnt-ovf">0</dd></div>
+            <div><dt>seq gaps</dt><dd id="cnt-gap">0</dd></div>
+            <div><dt>crc / frame err</dt><dd id="cnt-err">0 / 0</dd></div>
+          </dl>
+
+          <pre class="sim-log" id="sim-log" aria-label="Pipeline cycle trace"><code>[init] 16-entry drop-newest FIFO ready. try stalling downstream ready=0 and bursting frames past depth 16.</code></pre>
+        </div>
+      </section>
+
+      <section aria-labelledby="cocotb-title">
+        <span class="sec-idx">03 // VERIFICATION PLAN</span>
+        <h2 id="cocotb-title">verification plan (cocotb + independent Python model)</h2>
+        <p>the DUT never generates its own stimulus. an independent Python reference model drives randomized UART waveforms into cocotb and checks every output transaction and counter edge:</p>
+        <ul class="verify-list">
+          <li>
+            <span class="v-state v-open">tb · planned</span>
+            <span class="v-body"><strong>baud mismatch &amp; framing breaks:</strong> sweep transmitter clock offset inside and outside UART tolerance; inject bad stop bits and mid-frame line breaks and assert <code>framing_err</code> + clean resync on next idle/start edge.</span>
+          </li>
+          <li>
+            <span class="v-state v-open">tb · planned</span>
+            <span class="v-body"><strong>FIFO fill, backpressure &amp; drop-newest:</strong> hold <code>ready_i = 0</code> across 16+ arrivals, assert exact <code>full_o</code> assertion, verify slot <code>0..15</code> contents remain unmodified on the 17th frame, and assert <code>overflow_o</code> increments once per dropped frame.</span>
+          </li>
+          <li>
+            <span class="v-state v-open">tb · planned</span>
+            <span class="v-body"><strong>exhaustive CRC &amp; sequence faults:</strong> flip every single bit across all 48 packet positions, inject sequence gaps, duplicates, and 16-bit wraparound, and match hardware CSR counters against the Python reference scoreboard.</span>
+          </li>
+          <li>
+            <span class="v-state v-open">hw · target</span>
+            <span class="v-body"><strong>MAX 10 synthesis &amp; timing closure:</strong> Quartus Prime fit on <code>10M50DAF484C7G</code> at 100 MHz with SDC constraints, reporting ALM utilization (denominator 49,760), WNS/TNS, hold slack, and latency from stop bit to monitor commit.</span>
+          </li>
+        </ul>
+      </section>
+
+      <footer class="source">
+        <a href="protocol.html">← stage 1 STM32 notes</a>
+        <a href="inspect.html">stream fault bench →</a>
+        <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer repo ↗</a>
+        <a href="fpga.html">DE10-Lite coursework →</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

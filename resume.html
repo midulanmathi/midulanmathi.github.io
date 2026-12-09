@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>résumé / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="stylesheet" href="terminal.css?v=12">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -25,28 +25,50 @@
         <p class="muted"><a href="https://www.eng.mcmaster.ca/ece/degree-options/electrical-and-biomedical-engineering/">mcmaster program outline ↗</a> · <a href="archive.html">coursework archive →</a></p>
       </section>
 
+      <section aria-labelledby="stack-heading">
+        <h2 id="stack-heading">hardware &amp; toolchain stack</h2>
+        <dl class="spec-strip stack-2x2" aria-label="Technical stack by domain">
+          <div>
+            <dt>rtl &amp; digital verification</dt>
+            <dd>SystemVerilog · Verilog · Quartus Prime · Intel MAX 10 (DE10-Lite) · Icarus Verilog · cocotb · ready/valid &amp; FIFO design · SDC timing concepts</dd>
+          </div>
+          <div>
+            <dt>embedded &amp; firmware</dt>
+            <dd>C99 · C++ · STM32F446RE (Cortex-M4, CubeMX, TIM/ADC/DMA, DWT cycle counter) · UART 8N1 · little-endian binary framing · CRC-8/SMBUS</dd>
+          </div>
+          <div>
+            <dt>validation, analog &amp; em</dt>
+            <dd>Python · pytest · seeded fuzzing &amp; fault injection · oscilloscope · function gen · DMM · op-amp rails · Schmitt hysteresis · transmission lines / TDR</dd>
+          </div>
+          <div>
+            <dt>dsp &amp; tooling</dt>
+            <dd>MATLAB (FIR linear-phase vs. IIR SOS filter design, group delay) · Git · clang / gcc · Make · KiCad (learning)</dd>
+          </div>
+        </dl>
+      </section>
+
       <section aria-labelledby="skills-heading">
         <h2 id="skills-heading">technical evidence</h2>
         <dl class="skill-grid">
           <div class="skill-row">
             <dt>embedded C &amp; serial validation<span class="tag tag-host">host-verified</span></dt>
-            <dd>portable C99 packet encoder and independent Python streaming receiver for six-byte little-endian frames with CRC-8/SMBUS (<code>0x07</code>) and byte-by-byte <code>0xAA</code> resync. 1,000-packet cross-language fixture and 23 pytest/fuzz cases verified on host; STM32F446RE bring-up in progress. <a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>.</dd>
+            <dd>portable C99 packet encoder and independent Python streaming receiver for six-byte little-endian frames with CRC-8/SMBUS (<code>0x07</code>), single-byte-drop <code>0xAA</code> resync, and modular 16-bit sequence wraparound. 1,000-packet cross-language fixture (17-byte chunks) and 23 pytest/fuzz cases verified on host; STM32F446RE timer-ADC-DMA bring-up and DWT overhead benchmarks next. <a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>.</dd>
           </div>
           <div class="skill-row">
-            <dt>FPGA &amp; digital logic<span class="tag tag-bench">board + rtl sim</span></dt>
-            <dd>partnered DE10-Lite clock-divider lab in Quartus with 50, 25, 12.5, and 6.25 kHz outputs measured on hardware, plus a standalone Icarus Verilog BCD counter testbench catching an injected decade-carry fault (<a href="fpga.html">FPGA write-up</a>). companion MAX 10 protocol analyzer spec in <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</dd>
+            <dt>FPGA architecture &amp; RTL<span class="tag tag-bench">board + rtl sim</span></dt>
+            <dd>partnered DE10-Lite clock-divider lab in Quartus (50, 25, 12.5, 6.25 kHz measured on hardware) plus standalone Icarus Verilog BCD counter verification catching an injected decade-carry fault at cycle 71 (<a href="fpga.html">FPGA write-up</a>). designed Stage 2 100 MHz MAX 10 <a href="analyzer.html">FPGA protocol analyzer</a> (2-FF synced <code>uart_rx</code>, CRC decoder, 16-entry drop-newest FIFO, cocotb scoreboard) with interactive behavioral model.</dd>
           </div>
           <div class="skill-row">
             <dt>analog &amp; oscilloscope bench<span class="tag tag-bench">bench-measured</span></dt>
-            <dd>measured op-amp output rail saturation (13.47 V on a 15 V supply vs. 15.68 V ideal) and Schmitt trigger hysteresis thresholds (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>), plus Faraday induction pulses (+2.91 V / −3.31 V, 53.2 ms peak spacing) in <a href="trace.html">ELECENG 3FK4</a>.</dd>
+            <dd>measured real op-amp output rail saturation (13.47 V on a 15 V supply vs. 15.68 V ideal) and bidirectional Schmitt trigger hysteresis thresholds (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>), plus Faraday induction pulses (+2.91 V / −3.31 V, 53.2 ms peak spacing) and transmission-line echo models in <a href="trace.html">ELECENG 3FK4</a>.</dd>
           </div>
           <div class="skill-row">
             <dt>biomedical DSP<span class="tag tag-sim">matlab</span></dt>
-            <dd>team coursework comparing linear-phase FIR and second-order-section IIR 50 Hz EEG notch filters in MATLAB—quantifying fixed vs. frequency-dependent group delay and detuning sensitivity (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
+            <dd>team coursework comparing linear-phase FIR and lower-order second-order-section IIR 50 Hz EEG notch filters in MATLAB—quantifying fixed vs. frequency-dependent group delay, pole-radius stability, and detuning attenuation (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
           </div>
           <div class="skill-row">
-            <dt>C++ &amp; software testing<span class="tag tag-host">c++ · host</span></dt>
-            <dd>headless state and boundary tests in a <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">C++ snake project ↗</a> and open-addressing hash probing / list invariants in <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">data structures coursework ↗</a>.</dd>
+            <dt>C++ &amp; state verification<span class="tag tag-host">c++ · host</span></dt>
+            <dd>headless state, wraparound, and tail-collision tests in a <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">C++ snake project ↗</a> and open-addressing hash-table probe histograms / list invariants in <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">data structures coursework ↗</a>.</dd>
           </div>
         </dl>
       </section>

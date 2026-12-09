@@ -1,14 +1,33 @@
-.disc-shelf{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start;max-width:740px;margin:14px 0 8px}
-@media(min-width:650px){.disc-shelf{grid-template-columns:repeat(3,minmax(0,1fr));max-width:560px}}
-.detail .disc{min-width:0;margin:0;border:1px solid #52769d;background:#0a1930;box-shadow:2px 2px #050b17}
-.disc summary{display:block;cursor:pointer;list-style:none}.disc summary::-webkit-details-marker{display:none}
-.detail .disc svg{display:block;width:100%;height:auto;border:0;border-left:5px solid #365575}
-.disc summary span{display:flex;align-items:start;justify-content:space-between;gap:3px 8px;flex-wrap:wrap;padding:7px 8px;font:23px/1 VT323,monospace;background:#102644}
-.disc cite{font-style:normal}.disc small{font:11px/1.5 ui-monospace,monospace;color:inherit}
-.disc summary span{min-height:3.1em;align-content:start}.disc cite{overflow-wrap:anywhere}
-.disc summary:is(:hover,:focus-visible) span,.disc[open] summary span{background:#94bff8;color:#091222}
-.disc summary:focus-visible{outline:2px solid #ebf7ff;outline-offset:2px}.disc summary:active svg{opacity:.8}
-.detail .disc p{margin:0;padding:8px;font-size:12px;border-top:1px solid #52769d}
-@media(prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){.disc[open] summary span{animation:case-click .24s steps(2,end) 1}@keyframes case-click{0%{box-shadow:inset 0 -3px #d5efff}100%{box-shadow:inset 0 0 transparent}}}
-@media(forced-colors:active){.disc[open] summary span{border-bottom:2px solid Highlight}}
-.disc-header{display:flex;align-items:center;justify-content:space-between;gap:8px;max-width:400px;margin-top:14px}.disc-header h2{margin:0}.disc-header button:not([hidden]){min-height:44px;border:1px solid #52769d;background:#0a1930;color:inherit;padding:0 8px;font:12px ui-monospace,monospace;cursor:pointer}.disc-header button:is(:hover,:focus-visible,[aria-pressed="true"]){background:#94bff8;color:#091222}.disc-header button:focus-visible{outline:2px solid #ebf7ff;outline-offset:2px}
+.disc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 18px }
+.disc-header h2 { margin: 0; padding: 0; border: 0 }
+.disc-header button:not([hidden]) { min-height: 40px; border: 1px solid #52769d; background: #0a1930; color: var(--ink); padding: 0 10px; font: 12px var(--mono); cursor: pointer }
+.disc-header button:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--reverse); color: #091222; border-color: var(--reverse) }
+.disc-header button:focus-visible { outline: 2px solid #ebf7ff; outline-offset: 2px }
+
+.disc-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; margin: 14px 0 24px }
+@media (max-width: 760px) { .disc-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
+@media (max-width: 500px) { .disc-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } }
+
+.detail .disc { min-width: 0; margin: 0; border: 1px solid #476894; background: #09172e; box-shadow: 2px 2px #040a16 }
+.disc summary { display: block; cursor: pointer; list-style: none }
+.disc summary::-webkit-details-marker { display: none }
+.disc-art { display: block; border-left: 5px solid #2e4d78; background: #050d1e; overflow: hidden }
+.disc-art img { display: block; width: 100%; height: auto; aspect-ratio: 120 / 168; object-fit: cover; image-rendering: pixelated }
+.disc summary .disc-label { display: flex; align-items: start; justify-content: space-between; gap: 3px 6px; flex-wrap: wrap; min-height: 3.1em; padding: 7px 8px; font: 21px/1 VT323, monospace; background: #102444; border-top: 1px solid #35507a }
+.disc cite { font-style: normal; overflow-wrap: anywhere }
+.disc small { font: 10px/1.5 var(--mono); color: var(--muted) }
+.disc summary:is(:hover, :focus-visible) .disc-label,
+.disc[open] summary .disc-label { background: var(--reverse); color: #091222 }
+.disc summary:is(:hover, :focus-visible) small,
+.disc[open] summary small { color: #193152 }
+.disc summary:focus-visible { outline: 2px solid #ebf7ff; outline-offset: 2px }
+.disc summary:active img { opacity: .85 }
+.detail .disc p { margin: 0; padding: 9px 10px; font: 14px/1.44 var(--serif); color: #cde0f8; border-top: 1px solid #35507a; background: #071327 }
+
+@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  .disc[open] summary .disc-label { animation: case-click .22s steps(2, end) 1 }
+  @keyframes case-click { 0% { box-shadow: inset 0 -3px #d5efff } 100% { box-shadow: inset 0 0 transparent } }
+}
+@media (forced-colors: active) {
+  .disc[open] summary .disc-label { border-bottom: 2px solid Highlight }
+}
