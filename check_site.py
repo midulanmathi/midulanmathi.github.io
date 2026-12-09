@@ -22,9 +22,7 @@ class Page(HTMLParser):
                 self.urls.append(value)
 
 pages = {p.name: Page(p.read_text()) for p in root.glob('*.html')}
-# The display test is a legacy bookmark, not a destination in the directory.
-assert not any(urlsplit(url).path.lstrip('/') == 'display.html' for p in pages.values() for url in p.urls)
-queue, seen, remotes = deque(['index.html', '404.html', 'display.html']), set(), set()
+queue, seen, remotes = deque(['index.html', '404.html']), set(), set()
 checks = 0
 while queue:
     name = queue.popleft()

@@ -73,7 +73,7 @@
     }
     if (cmd === 'help' || cmd === '?') {
       renderLines([
-        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  neofetch  projects  inspect  fifo  resume  films  games  music  display  whoami  pwd  exit' },
+        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  neofetch  projects  inspect  fifo  resume  films  games  music  whoami  pwd  exit' },
       ]);
       return;
     }
@@ -92,7 +92,7 @@
         { kind: 'ok', text: 'host   : midulanmathi.github.io (static html · zero frameworks)' },
         { kind: 'ok', text: 'hw     : STM32F446RE (stage 1) · MAX 10 10M50 (stage 2)' },
         { kind: 'ok', text: 'font   : Times New Roman + IBM Plex Mono + VT323' },
-        { kind: 'amber', text: 'hidden : /home/midulan/.personal/  &  CRT .display' },
+        { kind: 'amber', text: 'hidden : /home/midulan/.personal/' },
       ]);
       return;
     }
@@ -120,10 +120,9 @@
             { label: 'resume.pdf', href: 'resume.html' },
             { label: 'user.txt', href: 'about.html' },
             { label: '.personal/', href: 'margins.html', cls: 'sh-amber' },
-            { label: '.display', cmd: 'display', cls: 'sh-amber' },
           ],
         },
-        { kind: 'dim', text: 'found hidden directory .personal/ (films, games, music, edits, interests) and CRT .display test.' },
+        { kind: 'dim', text: 'found hidden directory .personal/ (films, games, music, edits, interests).' },
       ]);
       return;
     }
@@ -149,9 +148,6 @@
       'music': ['listening.html', 'opening .personal/music/ ...'],
       'interests': ['interests.html', 'opening .personal/interests/ ...'],
       'edits': ['media.html', 'opening .personal/audio & video/ ...'],
-      'display': ['display.html', 'switching tube to CRT service patterns ...'],
-      'crt': ['display.html', 'switching tube to CRT service patterns ...'],
-      '.display': ['display.html', 'switching tube to CRT service patterns ...'],
     };
 
     if (routes[cmd]) {
