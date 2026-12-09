@@ -4,14 +4,25 @@
   const badge = document.getElementById('buf-state');
   const toggle = document.getElementById('alias-toggle');
   const rest = document.getElementById('bio-rest');
-  const portraitBtn = document.getElementById('portrait-toggle');
-  const portraitMode = document.getElementById('portrait-mode');
 
-  if (portraitBtn) {
+  // High-res CRT scan-in portrait modal
+  const portraitBtn = document.getElementById('portrait-toggle');
+  const modal = document.getElementById('portrait-modal');
+  const modalClose = document.getElementById('portrait-close');
+  const scanWrap = document.getElementById('portrait-scan');
+
+  if (portraitBtn && modal && typeof modal.showModal === 'function') {
     portraitBtn.addEventListener('click', () => {
-      const active = portraitBtn.classList.toggle('reticle-on');
-      portraitBtn.setAttribute('aria-pressed', String(active));
-      if (portraitMode) portraitMode.textContent = active ? 'GRID-8' : 'CRT-6';
+      if (scanWrap) {
+        scanWrap.classList.remove('scanning');
+        void scanWrap.offsetWidth;
+        scanWrap.classList.add('scanning');
+      }
+      modal.showModal();
+    });
+    modalClose?.addEventListener('click', () => modal.close());
+    modal.addEventListener('click', e => {
+      if (e.target === modal) modal.close();
     });
   }
 
@@ -20,11 +31,12 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
 
-  // Stays on real name for 10s so it reads like a quiet Easter egg for lingering visitors
+  // Full standalone phrases so grammar never breaks across edits; stays on real name for 10s
   const phrases = [
-    { text: 'midulan mathinathan.', mono: false, hold: 10000 },
-    { text: '0x6.mm.', mono: true, hold: 2800 },
-    { text: 'building from signals to silicon.', mono: false, hold: 2800 },
+    { text: 'i’m midulan mathinathan.', mono: false, hold: 10000 },
+    { text: 'i’m 0x6.mm.', mono: true, hold: 2600 },
+    { text: 'wait, are my personal files still on here?', mono: true, hold: 2800 },
+    { text: 'building from signals to silicon.', mono: false, hold: 2600 },
   ];
 
   let idx = 0;
@@ -62,7 +74,7 @@
         setEditing(false, 'saved');
         timer = window.setTimeout(step, cur.hold);
       } else {
-        const jitter = cur.text[pos - 1] === ' ' ? 52 : (32 + ((pos * 19) % 22));
+        const jitter = cur.text[pos - 1] === ' ' ? 50 : (30 + ((pos * 19) % 22));
         timer = window.setTimeout(step, jitter);
       }
       return;
@@ -81,9 +93,9 @@
       if (pos <= 0) {
         idx = (idx + 1) % phrases.length;
         phase = 'type';
-        timer = window.setTimeout(step, 280);
+        timer = window.setTimeout(step, 260);
       } else {
-        timer = window.setTimeout(step, 26);
+        timer = window.setTimeout(step, 22);
       }
     }
   }
