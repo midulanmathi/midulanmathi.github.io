@@ -1,16 +1,20 @@
-.home-page { padding-top: clamp(16px, 9vh, 94px) }
-.home-page .term { max-width: 1200px; background: transparent }
-.home-page .strip { background: #102449 }
-.console-link { gap: 10px; text-decoration: none }
-.console-link img { image-rendering: pixelated }
-.front { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .83fr) minmax(0, 1.17fr); align-items: center; min-height: min(64svh, 650px); padding: clamp(30px, 6vw, 80px) var(--inset); gap: 12px }
+.home-page { padding-top: clamp(16px, 6vh, 72px) }
+.home-page .term { max-width: 1320px }
+.home-page .strip, .contacts { padding-inline: 0 }
+.console-id, .front-nav { display: flex; align-items: center; gap: 9px }
+.console-id img { image-rendering: pixelated }
+.front-nav { gap: clamp(13px, 3vw, 32px) }
+.front { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; min-height: clamp(390px, 72svh, 760px); padding: clamp(30px, 5vw, 72px) clamp(0px, 2vw, 28px); gap: 12px }
 .login { position: relative; z-index: 1 }
-.login h1 { font-size: clamp(48px, 5.7vw, 84px); line-height: .95; letter-spacing: -.035em }
+.login h1 { margin: 0; font-size: clamp(46px, 6.65vw, 96px); line-height: .92; letter-spacing: -.043em }
 .name { display: inline-block; text-decoration: none }
 .name span { white-space: nowrap }
-.name i { font: normal 17px/1 var(--mono); letter-spacing: 0; color: var(--muted); vertical-align: top }
+.name i { display: inline-block; height: .68em; width: .24em; margin-left: .085em; background: var(--reverse); vertical-align: baseline }
+.name i::after { content: ''; display: block; width: 70%; height: 30%; margin: 17% auto 0; background: #14294d; clip-path: polygon(0 0,100% 0,100% 100%,78% 100%,78% 38%,20% 96%,4% 80%,62% 22%,0 22%) }
 .name:is(:hover,:focus-visible) { text-decoration: underline; text-decoration-thickness: 1px }
-.login p { max-width: 26ch; margin: 20px 0 32px; color: #ccddf3; font-size: clamp(19px, 2vw, 24px); line-height: 1.25 }
+.byline { margin: 20px 0 30px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
+.program { text-decoration: none; border-bottom: 1px dotted #7592b5 }
+.program:hover { border-bottom-style: solid }
 .enter { gap: 24px }
 .old-bookmark { display: none }
 .old-bookmark:target { display: flex; align-items: center; min-height: 44px }
@@ -19,12 +23,16 @@
 .field { width: 100%; aspect-ratio: 512 / 272; image-rendering: pixelated; background: url(field-still.png) center/100% 100% no-repeat; pointer-events: none }
 .engraving figcaption { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0 16px; font-size: 12px }
 .engraving cite { font: italic 17px var(--serif); color: #cbdbf2 }
+.figure-no { font-size: 10px; letter-spacing: .055em; color: #9bb5d9 }
 .hold { display: none; min-height: 44px; align-items: center; gap: 5px; cursor: pointer }
-.hold input { margin: 0; accent-color: var(--reverse) }
+.hold input { appearance: none; margin: 0; width: 10px; height: 12px; color: var(--muted); border: solid currentColor; border-width: 0 3px; border-radius: 0; cursor: pointer }
+.hold input:checked { border-width: 6px 0 6px 10px; border-color: transparent transparent transparent currentColor }
+.hold:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 2px }
+.hold input:focus-visible { outline: none }
 @media (min-width: 701px) {
   .front { overflow: clip }
-  .field { position: absolute; z-index: -1; width: 68%; right: -6%; top: 48%; transform: translateY(-50%) }
-  .engraving figcaption { position: absolute; right: var(--inset); bottom: 12px }
+  .field { position: absolute; z-index: -1; width: 65%; right: -2%; top: 49%; transform: translateY(-50%) }
+  .engraving figcaption { position: absolute; right: 0; bottom: 6px }
 }
 /* Eight cells per line of film. Both clocks stop at exactly the current cell. */
 @media screen and (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
@@ -34,12 +42,12 @@
   @keyframes columns { from { background-position-x: 0% } to { background-position-x: 100% } }
   @keyframes lines { from { background-position-y: 0% } to { background-position-y: 100% } }
 }
-.contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(10px, 3vw, 32px); padding-inline: var(--inset); border-top: 1px solid var(--line); font: 14px var(--serif) }
+.contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 3vw, 32px); border-top: 1px solid var(--line); font: 16px var(--serif) }
 .contacts a { min-height: 48px; display: inline-flex; align-items: center }
 @media (max-width: 700px) {
-  .front { grid-template-columns: 1fr; padding-block: 30px 14px; gap: 16px }
-  .login h1 { font-size: clamp(46px, 10vw, 65px) }
-  .login p { margin: 14px 0 20px }
+  .front { grid-template-columns: 1fr; min-height: 0; padding: clamp(36px, 7svh, 60px) 0 8px; gap: 16px }
+  .login h1 { font-size: clamp(49px, 13.7vw, 76px) }
+  .byline { margin: 16px 0 22px }
   .engraving { width: min(100%, 460px); justify-self: end }
   .home-page { padding-top: 16px }
 }

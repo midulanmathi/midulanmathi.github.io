@@ -7,9 +7,9 @@
 }
 * { box-sizing: border-box }
 body { margin: 0; min-height: 100svh; padding: clamp(16px, 7vh, 80px) clamp(12px, 4vw, 60px); color: var(--ink); font: 15px/1.5 var(--mono) }
-.term { position: relative; max-width: 996px; margin: auto; border: 1px solid var(--line); background: var(--face); box-shadow: 3px 3px 0 #060e24 }
+.term { position: relative; max-width: 996px; margin: auto }
 .strip, .menu { display: flex; flex-wrap: wrap; align-items: center; gap: 0 18px; padding: 0 var(--inset); color: var(--muted); font: 13px/1.4 var(--mono) }
-.strip { justify-content: space-between; min-height: 44px; border-bottom: 1px solid var(--line); background: #102449 }
+.strip { justify-content: space-between; min-height: 48px; border-bottom: 1px solid var(--line) }
 .menu { border-top: 1px solid var(--line) }
 .strip a, .menu a, .source a { display: inline-flex; align-items: center; min-height: 44px }
 .inside { padding: clamp(22px, 4vw, 46px) var(--inset) }
@@ -29,6 +29,14 @@ a:hover { color: white }
 .rows a { display: flex; align-items: center; min-height: 48px; gap: 10px; border-bottom: 1px solid var(--line) }
 .rows a:hover { background: #192f52 }
 .source { display: flex; gap: 0 18px; flex-wrap: wrap; font-size: 13px }
+.document { max-width: 76ch }
+.document h2 { margin-top: 1.2em }
+.document details { border-block: 1px solid var(--line); margin-block: 28px }
+.document summary { min-height: 48px; align-content: center; cursor: pointer; font: 20px/1.25 var(--serif); padding: 10px 0 }
+.document summary:hover { color: white }
+.document details p { margin: 0 0 18px }
+.document ul { padding-left: 1.1em; font: 19px/1.45 var(--serif) }
+.document li + li { margin-top: .4em }
 code, pre, button, input { font-family: var(--mono) }
 ::selection { background: var(--reverse); color: #0a1831 }
 @media (max-width: 470px) { body { padding-block: 16px } .strip, .menu { font-size: 12px } }
