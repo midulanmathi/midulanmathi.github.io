@@ -7,8 +7,8 @@
 .console-id kbd { margin-left: 2px; padding: 1px 5px; border: 1px solid #3c5d8a; background: #0a1a36; color: #8fb4df; font: 10px/1.2 var(--mono) }
 .console-id:is(:hover, :focus-visible) kbd { border-color: var(--amber-line); color: var(--amber); background: var(--amber-bg) }
 .front-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(10px, 2.4vw, 26px) }
-.front-nav a { color: var(--muted); text-decoration: none; box-shadow: inset 0 -2px 0 transparent }
-.front-nav a:is(:hover, :focus-visible) { color: #ffffff; box-shadow: inset 0 -1px 0 var(--line-hi) }
+.front-nav a { color: #b4cde9; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em; text-decoration-color: #4c6fa3 }
+.front-nav a:is(:hover, :focus-visible) { color: #ffffff; text-decoration-color: #ffffff }
 .front { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; min-height: clamp(390px, 70svh, 740px); padding: clamp(30px, 5vw, 72px) clamp(0px, 2vw, 28px); gap: 12px }
 .login { position: relative; z-index: 1 }
 .login h1 { margin: 0; font-size: clamp(46px, 6.65vw, 96px); line-height: .92; letter-spacing: -.043em }
