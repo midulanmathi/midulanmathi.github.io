@@ -4,22 +4,32 @@
   const badge = document.getElementById('buf-state');
   const toggle = document.getElementById('alias-toggle');
   const rest = document.getElementById('bio-rest');
+  const portraitBtn = document.getElementById('portrait-toggle');
+  const portraitMode = document.getElementById('portrait-mode');
+
+  if (portraitBtn) {
+    portraitBtn.addEventListener('click', () => {
+      const active = portraitBtn.classList.toggle('reticle-on');
+      portraitBtn.setAttribute('aria-pressed', String(active));
+      if (portraitMode) portraitMode.textContent = active ? 'GRID-8' : 'CRT-6';
+    });
+  }
+
   if (!target || !caret) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
 
-  // Phrases cycled as if someone is live-editing user.txt
+  // Stays on real name for 10s so it reads like a quiet Easter egg for lingering visitors
   const phrases = [
-    { text: 'midulan mathinathan', mono: false, hold: 3400 },
-    { text: '0x6.mm', mono: true, hold: 2300 },
-    { text: 'an EE student at mcmaster', mono: false, hold: 2400 },
-    { text: 'building from signals to silicon', mono: false, hold: 2500 },
+    { text: 'midulan mathinathan.', mono: false, hold: 10000 },
+    { text: '0x6.mm.', mono: true, hold: 2800 },
+    { text: 'building from signals to silicon.', mono: false, hold: 2800 },
   ];
 
   let idx = 0;
   let pos = 0;
-  let phase = 'intro'; // intro -> hold -> delete -> type -> hold ...
+  let phase = 'intro';
   let locked = false;
   let timer = null;
 
@@ -52,8 +62,7 @@
         setEditing(false, 'saved');
         timer = window.setTimeout(step, cur.hold);
       } else {
-        // Subtle human keystroke cadence
-        const jitter = cur.text[pos - 1] === ' ' ? 55 : (34 + ((pos * 19) % 24));
+        const jitter = cur.text[pos - 1] === ' ' ? 52 : (32 + ((pos * 19) % 22));
         timer = window.setTimeout(step, jitter);
       }
       return;
@@ -72,14 +81,13 @@
       if (pos <= 0) {
         idx = (idx + 1) % phrases.length;
         phase = 'type';
-        timer = window.setTimeout(step, 260);
+        timer = window.setTimeout(step, 280);
       } else {
         timer = window.setTimeout(step, 26);
       }
     }
   }
 
-  // Click the line to lock/resume live editing cleanly
   toggle?.addEventListener('click', () => {
     locked = !locked;
     if (timer) window.clearTimeout(timer);
@@ -92,12 +100,11 @@
       pos = phrases[0].text.length;
       phase = 'hold';
       setEditing(false, 'saved');
-      timer = window.setTimeout(step, 900);
+      timer = window.setTimeout(step, 1200);
     }
   });
 
-  // Start immediately with live typing of "midulan mathinathan" + graceful reveal of bio
   if (rest) rest.classList.add('entering');
   renderSlice(phrases[0], 0);
-  timer = window.setTimeout(step, 140);
+  timer = window.setTimeout(step, 120);
 })();

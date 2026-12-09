@@ -73,7 +73,7 @@
     }
     if (cmd === 'help' || cmd === '?') {
       renderLines([
-        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  projects  inspect  fifo  resume  films  games  music  display  whoami  pwd  exit' },
+        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  neofetch  projects  inspect  fifo  resume  films  games  music  display  whoami  pwd  exit' },
       ]);
       return;
     }
@@ -85,6 +85,15 @@
     }
     if (cmd === 'pwd') {
       renderLines([{ kind: 'ok', text: '/home/midulan' }]);
+      return;
+    }
+    if (cmd === 'neofetch' || cmd === 'uname' || cmd === 'sysinfo') {
+      renderLines([
+        { kind: 'ok', text: 'host   : midulanmathi.github.io (static html · zero frameworks)' },
+        { kind: 'ok', text: 'hw     : STM32F446RE (stage 1) · MAX 10 10M50 (stage 2)' },
+        { kind: 'ok', text: 'font   : Times New Roman + IBM Plex Mono + VT323' },
+        { kind: 'amber', text: 'hidden : /home/midulan/.personal/  &  CRT .display' },
+      ]);
       return;
     }
     if (cmd === 'ls') {

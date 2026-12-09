@@ -6,7 +6,7 @@
   <title>user.txt / midulan mathinathan</title>
   <link rel="stylesheet" href="terminal.css?v=13">
   <link rel="stylesheet" href="media.css?v=4">
-  <script defer src="user-edit.js?v=1"></script>
+  <script defer src="user-edit.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -18,15 +18,15 @@
       <div class="profile">
         <figure class="portrait-frame">
           <div class="portrait-head"><span>ID // 0x01</span><span>64×64</span></div>
-          <div class="portrait-glass">
+          <button type="button" class="portrait-glass portrait-btn" id="portrait-toggle" aria-pressed="false" title="toggle pixel reticle">
             <img src="media/portrait.png?v=4" alt="midulan mathinathan, 8-bit cobalt-dithered portrait" width="128" height="128">
-          </div>
-          <figcaption><span>USER // MM</span><span>CRT-6</span></figcaption>
+          </button>
+          <figcaption><span>USER // MM</span><span id="portrait-mode">CRT-6</span></figcaption>
         </figure>
         <div>
-          <p class="bio-lead"><button type="button" id="alias-toggle" title="click to pause or resume live buffer">i’m <span id="alias-text">midulan mathinathan</span><span class="edit-caret" id="edit-caret" aria-hidden="true"></span></button></p>
+          <p class="bio-lead"><button type="button" id="alias-toggle" title="click to lock or resume live buffer">i’m <span id="alias-text">midulan mathinathan.</span><span class="edit-caret" id="edit-caret" aria-hidden="true"></span></button></p>
           <div class="bio-rest" id="bio-rest">
-            <p>a third-year electrical engineering student at mcmaster, through the five-year <span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one year of biomedical engineering">iBioMed</span> (B.Eng.BME) program (hamilton / brampton, ontario). i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
+            <p>third-year electrical engineering student at mcmaster, through the five-year <span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one year of biomedical engineering">iBioMed</span> (B.Eng.BME) program (hamilton / brampton, ontario). i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
             <p>most of my focus right now is moving down the stack toward physical machinery: building deterministic C/Python hardware test harnesses (<a href="protocol.html">STM32 validation platform</a>), architecting ready/valid FPGA receive pipelines (<a href="analyzer.html">stage 2 analyzer</a>), and closing the gap between paper calculations and what actually shows up on an oscilloscope (<a href="archive.html">coursework archive</a>). longer term, i’m building toward verified FPGA compute datapaths and custom hardware bring-up.</p>
           </div>
         </div>

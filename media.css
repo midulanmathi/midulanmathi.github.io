@@ -13,6 +13,8 @@
 .portrait-frame{margin:0;border:1px solid var(--line);background:#071327;box-shadow:0 0 0 1px #193055 inset}
 .portrait-head{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;border-bottom:1px solid #2b436b;background:#0e2040;font:10px/1.2 var(--mono);letter-spacing:.05em;color:var(--muted)}
 .portrait-glass{position:relative;padding:8px 8px 0;background:radial-gradient(ellipse at 50% 42%,#173262 0%,#08142b 82%),repeating-linear-gradient(90deg,transparent 0 15px,#3b5e9418 15px 16px),repeating-linear-gradient(0deg,transparent 0 15px,#3b5e9418 15px 16px)}
+.portrait-btn{display:block;width:100%;border:0;cursor:pointer}
+.portrait-btn.reticle-on::after{top:8px;right:8px;bottom:0;left:8px;width:auto;height:auto;border:1px solid #7aa8de44;background:repeating-linear-gradient(90deg,transparent 0 15px,#8bc2ff28 15px 16px),repeating-linear-gradient(0deg,transparent 0 15px,#8bc2ff28 15px 16px)}
 .portrait-glass::before,.portrait-glass::after{content:"";position:absolute;width:8px;height:8px;border:1px solid #7aa8de;pointer-events:none}
 .portrait-glass::before{top:5px;left:5px;border-right:0;border-bottom:0}
 .portrait-glass::after{top:5px;right:5px;border-left:0;border-bottom:0}
