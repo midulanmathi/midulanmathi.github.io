@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FPGA protocol analyzer / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="terminal.css?v=13">
   <link rel="stylesheet" href="analyzer.css?v=2">
   <script defer src="analyzer.js?v=1"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
@@ -115,7 +115,7 @@
           <tbody>
             <tr>
               <td><code>rtl/uart_rx.sv</code></td>
-              <td>two-flip-flop synchronizer on asynchronous <code>rx_i</code> to suppress metastability, 16× oversampled baud generator, start-bit mid-cell validation, and explicit stop-bit check emitting <code>framing_err</code> on break or baud drift.</td>
+              <td><span class="tip" tabindex="0" data-tip="2 chained 100 MHz flip-flops reduce metastability before async RX feeds FSM logic">two-flip-flop synchronizer</span> on asynchronous <code>rx_i</code> to suppress metastability, 16× oversampled baud generator, start-bit mid-cell validation, and explicit stop-bit check emitting <code>framing_err</code> on break or baud drift.</td>
             </tr>
             <tr>
               <td><code>rtl/packet_decoder.sv</code></td>
@@ -123,7 +123,7 @@
             </tr>
             <tr>
               <td><code>rtl/stream_fifo.sv</code></td>
-              <td>16-entry synchronous FIFO with standard <code>valid &amp;&amp; ready</code> drain handshake. because raw UART has no hardware flow control, writes when <code>full == 1</code> execute a <strong>drop-newest</strong> policy and pulse <code>overflow_o</code> for one clock cycle.</td>
+              <td>16-entry synchronous FIFO with standard <code>valid &amp;&amp; ready</code> drain handshake. because raw UART has no hardware flow control, writes when <code>full == 1</code> execute a <strong class="tip" tabindex="0" data-tip="discards the incoming frame on full=1 so rd_ptr stays clean and pulses overflow_o for 1 cycle">drop-newest</strong> policy and pulse <code>overflow_o</code> for one clock cycle.</td>
             </tr>
             <tr>
               <td><code>rtl/protocol_monitor.sv</code></td>

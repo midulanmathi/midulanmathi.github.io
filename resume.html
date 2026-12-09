@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>résumé / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="terminal.css?v=13">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -21,7 +21,7 @@
 
       <section id="education" tabindex="-1">
         <h2>electrical engineering (B.Eng.BME)</h2>
-        <p>level III student in the electrical engineering stream of mcmaster’s five-year Bachelor of Engineering &amp; Biomedical Engineering (B.Eng.BME) program. circuits, electronics, electromagnetics, digital logic, and signal processing form the core of the degree, one year longer than standard EE to include biomedical instrumentation and biosignal work (such as EEG and blood-flow filter design).</p>
+        <p>level III student in the electrical engineering stream of mcmaster’s five-year Bachelor of Engineering &amp; Biomedical Engineering (<span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one additional year of biomedical engineering">B.Eng.BME</span>) program. circuits, electronics, electromagnetics, digital logic, and signal processing form the core of the degree, one year longer than standard EE to include biomedical instrumentation and biosignal work (such as EEG and blood-flow filter design).</p>
         <p class="muted"><a href="https://www.eng.mcmaster.ca/ece/degree-options/electrical-and-biomedical-engineering/">mcmaster program outline ↗</a> · <a href="archive.html">coursework archive →</a></p>
       </section>
 
@@ -52,7 +52,7 @@
         <dl class="skill-grid">
           <div class="skill-row">
             <dt>embedded C &amp; serial validation<span class="tag tag-host">host-verified</span></dt>
-            <dd>portable C99 packet encoder and independent Python streaming receiver for six-byte little-endian frames with CRC-8/SMBUS (<code>0x07</code>), single-byte-drop <code>0xAA</code> resync, and modular 16-bit sequence wraparound. 1,000-packet cross-language fixture (17-byte chunks) and 23 pytest/fuzz cases verified on host; STM32F446RE timer-ADC-DMA bring-up and DWT overhead benchmarks next. <a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>.</dd>
+            <dd>portable C99 packet encoder and independent Python streaming receiver for six-byte little-endian frames with CRC-8/SMBUS (<code>0x07</code>), single-byte-drop <code>0xAA</code> resync, and modular 16-bit sequence wraparound. 1,000-packet cross-language fixture (17-byte chunks) and 23 pytest/fuzz cases verified on host; STM32F446RE timer-ADC-DMA bring-up and <span class="tip" tabindex="0" data-tip="ARM Cortex-M4 hardware cycle counter (DWT->CYCCNT) for exact CPU load with zero timer ISR overhead">DWT</span> overhead benchmarks next. <a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>.</dd>
           </div>
           <div class="skill-row">
             <dt>FPGA architecture &amp; RTL<span class="tag tag-bench">board + rtl sim</span></dt>

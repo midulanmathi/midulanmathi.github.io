@@ -102,6 +102,36 @@ pre code { padding: 0; background: none; border: 0; font-size: inherit }
 .skill-row dt { font: 500 12.5px/1.4 var(--mono); color: #c9e0fc }
 .skill-row dt .tag { margin-top: 6px; display: table }
 .skill-row dd { margin: 0; font: 18px/1.46 var(--serif); color: #d4e4fa }
+
+/* Tasteful contextual hover/focus notes (zero JS, keyboard accessible) */
+.tip { position: relative; border-bottom: 1px dotted #7fa5d6; cursor: help }
+.tip:is(:hover, :focus-visible) { border-bottom-style: solid; color: #ffffff }
+.tip::after {
+  content: attr(data-tip); position: absolute; left: 0; bottom: calc(100% + 8px); z-index: 30;
+  width: max-content; max-width: min(34ch, calc(100vw - 44px));
+  padding: 6px 9px; border: 1px solid var(--line-hi); background: #0a1b3b; color: var(--ink);
+  font: 400 11px/1.42 var(--mono); letter-spacing: 0; text-transform: none; white-space: normal;
+  box-shadow: 0 6px 20px #020816cc; opacity: 0; visibility: hidden; pointer-events: none;
+}
+.tip.tip-right::after { left: auto; right: 0 }
+.tip:focus-visible::after { opacity: 1; visibility: visible }
+@media (hover: hover) {
+  .tip:hover::after { opacity: 1; visibility: visible }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tip::after { transform: translateY(3px); transition: opacity .14s ease, transform .14s ease, visibility 0s linear .14s }
+  .tip:focus-visible::after { transform: translateY(0); transition-delay: 0s }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .tip:hover::after { transform: translateY(0); transition-delay: 0s }
+}
+@media (max-width: 640px) {
+  .tip::after, .tip.tip-right::after { display: none; left: 0; right: auto; transform: none; max-width: min(24ch, calc(100vw - 48px)) }
+  .tip:is(:hover, :focus-visible)::after { display: block; transform: none }
+}
+@media (forced-colors: active) {
+  .tip::after { background: Canvas; color: CanvasText; border-color: CanvasText }
+}
 ::selection { background: var(--reverse); color: #09172e }
 @media (max-width: 680px) {
   .spec-strip.stack-2x2 { grid-template-columns: 1fr }

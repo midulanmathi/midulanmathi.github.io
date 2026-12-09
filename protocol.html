@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>STM32 validation platform / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="terminal.css?v=13">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -30,7 +30,7 @@
       <dl class="spec-strip" aria-label="Platform specifications">
         <div><dt>target mcu</dt><dd>STM32F446RE</dd></div>
         <div><dt>wire frame</dt><dd>6 B · little-endian</dd></div>
-        <div><dt>integrity</dt><dd>CRC-8/SMBUS (0x07)</dd></div>
+        <div><dt>integrity</dt><dd><span class="tip" tabindex="0" data-tip="poly x^8 + x^2 + x + 1 · init 0x00 · check vector &quot;123456789&quot; → 0xF4">CRC-8/SMBUS (0x07)</span></dd></div>
         <div><dt>paper link budget</dt><dd>600 kbit/s @ 921600 (65.1%)</dd></div>
       </dl>
 
@@ -145,7 +145,7 @@ else:                 self.missing += delta - 1; self.last = seq</code></pre>
       <section aria-labelledby="budget-title">
         <span class="sec-idx">04 // LINK BUDGET</span>
         <h2 id="budget-title">paper bandwidth budget</h2>
-        <p>target Stage 1 acquisition is 10,000 samples/s aggregate over 8N1 UART (10 bit periods per byte):</p>
+        <p>target Stage 1 acquisition is 10,000 samples/s aggregate over <span class="tip" tabindex="0" data-tip="1 start bit + 8 data bits + 1 stop bit = 10 bit periods per byte on the wire">8N1</span> UART (10 bit periods per byte):</p>
         <pre class="receipt" aria-label="UART bandwidth arithmetic"><code>10,000 samples/s × 6 B/sample × 10 bits/B = 600,000 bit/s (600 kbit/s)
 at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></pre>
         <p class="muted">calculated budget only, not a board measurement. the MCU USART peripheral is not the only bottleneck—the ST-LINK virtual COM bridge and host OS serial stack still have to be tested under sustained load.</p>

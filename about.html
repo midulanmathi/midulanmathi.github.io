@@ -4,15 +4,16 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>user.txt / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=12">
-  <link rel="stylesheet" href="media.css?v=3">
+  <link rel="stylesheet" href="terminal.css?v=13">
+  <link rel="stylesheet" href="media.css?v=4">
+  <script defer src="user-edit.js?v=1"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
     <header class="strip"><a href="index.html">← local console</a><span>user.txt</span></header>
     <article class="inside detail">
-      <p class="muted">/home/midulan/user.txt</p>
+      <div class="buf-meta"><span>/home/midulan/user.txt</span><span class="buf-state" id="buf-state" aria-live="off">saved</span></div>
       <h1>user.txt</h1>
       <div class="profile">
         <figure class="portrait-frame">
@@ -23,8 +24,11 @@
           <figcaption><span>USER // MM</span><span>CRT-6</span></figcaption>
         </figure>
         <div>
-          <p>i’m midulan mathinathan, a level III student in the electrical engineering stream of mcmaster’s iBioMed program (hamilton / brampton, ontario). i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
-          <p>most of my focus right now is moving down the stack toward physical machinery: building deterministic C/Python hardware test harnesses (<a href="protocol.html">STM32 validation platform</a>), architecting ready/valid FPGA receive pipelines (<a href="analyzer.html">Stage 2 analyzer</a>), and closing the gap between paper calculations and what actually shows up on an oscilloscope (<a href="archive.html">coursework archive</a>). longer term, i’m building toward verified FPGA compute datapaths and custom hardware bring-up.</p>
+          <p class="bio-lead"><button type="button" id="alias-toggle" title="click to pause or resume live buffer">i’m <span id="alias-text">midulan mathinathan</span><span class="edit-caret" id="edit-caret" aria-hidden="true"></span></button></p>
+          <div class="bio-rest" id="bio-rest">
+            <p>a level III student in the electrical engineering stream of mcmaster’s <span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one year of biomedical engineering">iBioMed</span> program (hamilton / brampton, ontario). i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
+            <p>most of my focus right now is moving down the stack toward physical machinery: building deterministic C/Python hardware test harnesses (<a href="protocol.html">STM32 validation platform</a>), architecting ready/valid FPGA receive pipelines (<a href="analyzer.html">Stage 2 analyzer</a>), and closing the gap between paper calculations and what actually shows up on an oscilloscope (<a href="archive.html">coursework archive</a>). longer term, i’m building toward verified FPGA compute datapaths and custom hardware bring-up.</p>
+          </div>
         </div>
       </div>
 

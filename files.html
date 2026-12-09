@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>projects / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="terminal.css?v=13">
   <link rel="stylesheet" href="disk.css?v=7">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
@@ -23,7 +23,7 @@
               <div>
                 <div class="project-head">
                   <a class="project-title" href="protocol.html">STM32 validation platform</a>
-                  <span class="tag tag-host">stage 1 · host-verified</span>
+                  <span class="tag tag-host tip tip-right" tabindex="0" data-tip="1,000 C→Python frames + 23 pytest/fuzz cases verified on host; STM32F446RE bring-up next">stage 1 · host-verified</span>
                 </div>
                 <p class="project-desc">a microcontroller test instrument that drives a target circuit, samples its response, and streams measurements to a Python host over UART—built so dropped, duplicated, or corrupted data is caught and accounted for instead of silently slipping through.</p>
                 <div class="project-meta">
@@ -41,7 +41,7 @@
               <div>
                 <div class="project-head">
                   <a class="project-title" href="analyzer.html">FPGA protocol analyzer</a>
-                  <span class="tag tag-open">stage 2 · architecture + model</span>
+                  <span class="tag tag-open tip tip-right" tabindex="0" data-tip="4-stage SystemVerilog pipeline + cocotb plan locked; interactive FIFO model live inside">stage 2 · architecture + model</span>
                 </div>
                 <p class="project-desc">a companion hardware receiver on a MAX 10 FPGA that passively taps the STM32 serial line, verifies every frame at 100 MHz, buffers bursts in a 16-entry FIFO, and logs checksum, framing, and sequence errors without stalling the transmitter.</p>
                 <div class="project-meta">

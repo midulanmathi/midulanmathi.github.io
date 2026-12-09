@@ -1,4 +1,15 @@
 .detail details{border:1px solid #446890;margin:7px 0;padding:0 12px 8px;background:#08162c}.detail details:not([open]){padding-bottom:0}.detail summary{cursor:pointer;min-height:44px;align-content:center;color:#c8e2ff}.detail summary:focus-visible{outline:2px solid #e2f5ff}.detail details p{margin-top:4px}.detail video,.detail audio{display:block;margin:8px 0;width:min(100%,620px)}.detail video{height:auto;aspect-ratio:16/9;background:#040b16}.detail video.portrait-video{width:min(100%,290px);aspect-ratio:9/16}.detail details img{display:block;max-width:100%;height:auto}.detail details a{display:inline-block;padding-bottom:4px}.profile{display:grid;grid-template-columns:152px minmax(0,1fr);gap:24px;align-items:start;margin:20px 0 24px}.profile p{margin:0 0 12px}
+.buf-meta{display:flex;align-items:center;gap:10px;margin:0 0 .9em;font:11.5px/1.4 var(--mono);color:var(--muted)}
+.buf-state{padding:1px 6px;border:1px solid #35527d;background:#0b1b38;color:#9cc8f7;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.buf-state.editing{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber)}
+.bio-lead{margin:0 0 12px;min-height:1.45em;font:clamp(21px,2.2vw,25px)/1.32 var(--serif);color:var(--ink)}
+.bio-lead button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.bio-lead .alias-mono{font:500 .82em/1 var(--mono);color:var(--amber);letter-spacing:.02em}
+.edit-caret{display:inline-block;width:.42em;height:.88em;margin-left:3px;vertical-align:-.1em;background:var(--reverse);box-shadow:0 0 10px #8bc2ff66}
+.edit-caret.active{background:var(--amber);box-shadow:0 0 12px #f2cf9b80}
+.bio-rest{transition:opacity .32s steps(3,end)}
+.bio-rest.entering{opacity:0}
+@media(prefers-reduced-motion:reduce){.bio-rest.entering{opacity:1}.edit-caret{display:none}}
 .portrait-frame{margin:0;border:1px solid var(--line);background:#071327;box-shadow:0 0 0 1px #193055 inset}
 .portrait-head{display:flex;justify-content:space-between;align-items:center;padding:4px 7px;border-bottom:1px solid #2b436b;background:#0e2040;font:10px/1.2 var(--mono);letter-spacing:.05em;color:var(--muted)}
 .portrait-glass{position:relative;padding:8px 8px 0;background:radial-gradient(ellipse at 50% 42%,#173262 0%,#08142b 82%),repeating-linear-gradient(90deg,transparent 0 15px,#3b5e9418 15px 16px),repeating-linear-gradient(0deg,transparent 0 15px,#3b5e9418 15px 16px)}
