@@ -4,20 +4,91 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>projects / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=8">
-  <link rel="stylesheet" href="disk.css?v=6">
-  <link rel="icon" href="console.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="stylesheet" href="disk.css?v=7">
+  <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body class="project-index">
   <main class="term">
-    <header class="strip"><a href="index.html">← local console</a><span>midulan mathinathan</span></header>
+    <header class="strip"><a href="index.html">← local console</a><span>projects/</span></header>
     <div class="inside">
+      <p class="muted">INDEPENDENT HARDWARE &amp; SYSTEMS WORK</p>
       <h1><svg class="opening-folder" viewBox="0 0 24 18" aria-hidden="true" shape-rendering="crispEdges"><path fill="#7799c5" d="M1 2h8v2h11v13H1z"/><path fill="#d6e6ff" d="M3 6h14v6H3z"/><path class="folder-lid" fill="#99bbe8" d="M1 10h2V8h19v3h-1v3h-1v3H1z"/></svg>projects</h1>
-      <nav id="project-directory" aria-label="Projects"><ol class="ledger">
-        <li id="reader-title"><a href="protocol.html"><small aria-hidden="true">01</small><strong>STM32 data acquisition</strong><span>six bytes on the wire. 1,000 packets checked on the host; board timing still unmeasured.</span></a></li>
-      </ol></nav>
+
+      <nav id="project-directory" aria-label="Independent projects">
+        <ol class="ledger">
+          <li id="reader-title">
+            <div class="project-row">
+              <span class="project-no" aria-hidden="true">01</span>
+              <div>
+                <div class="project-head">
+                  <a class="project-title" href="protocol.html">STM32 validation platform</a>
+                  <span class="tag tag-host">stage 1 · host-verified</span>
+                </div>
+                <p class="project-desc">fixed six-byte binary protocol and automated host validation pipeline for an STM32F446RE test instrument: C99 encoder, independent Python streaming parser with byte-by-byte <code>0xAA</code> resync, CRC-8/SMBUS, and 16-bit rollover accounting. verified across 1,000 cross-language frames and 23 pytest/fuzz cases; NUCLEO-F446RE bring-up in progress.</p>
+                <div class="project-meta">
+                  <span>C99 · Python · STM32F446RE · UART</span>
+                  <a href="protocol.html">technical notes →</a>
+                  <a href="inspect.html">live stream fault bench →</a>
+                  <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform">source ↗</a>
+                </div>
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="project-row">
+              <span class="project-no" aria-hidden="true">02</span>
+              <div>
+                <div class="project-head">
+                  <a class="project-title" href="https://github.com/midulanmathi/fpga-protocol-analyzer">FPGA protocol analyzer ↗</a>
+                  <span class="tag tag-open">stage 2 · architecture</span>
+                </div>
+                <p class="project-desc">companion hardware receiver for the STM32 stream: four-stage SystemVerilog pipeline (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) with an independent cocotb testbench plan targeting MAX 10. architecture and verification spec in place; RTL implementation next.</p>
+                <div class="project-meta">
+                  <span>SystemVerilog · cocotb · MAX 10 (planned)</span>
+                  <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">spec &amp; roadmap ↗</a>
+                </div>
+              </div>
+            </div>
+          </li>
+        </ol>
+      </nav>
+
+      <section class="sub-section" aria-labelledby="coursework-heading">
+        <div class="sub-head">
+          <h2 id="coursework-heading">coursework &amp; bench notes (separate from independent projects)</h2>
+          <a href="archive.html">full coursework archive →</a>
+        </div>
+        <ul class="catalog">
+          <li>
+            <a href="fpga.html">
+              <span class="cat-code">COMPENG 2DI4</span>
+              <span class="cat-main"><strong>four clocks on a DE10-Lite</strong><span>100 kHz input divided to 50, 25, 12.5, and 6.25 kHz on hardware + follow-up Verilog BCD carry testbench.</span></span>
+              <span class="tag tag-bench">board + sim</span>
+            </a>
+          </li>
+          <li>
+            <a href="trace.html">
+              <span class="cat-code">ELECENG 3FK4</span>
+              <span class="cat-main"><strong>one magnet, two pulses</strong><span>Faraday induction scope peaks (+2.91 V / −3.31 V, 53.2 ms apart) and transmission-line reflections.</span></span>
+              <span class="tag tag-bench">bench-measured</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">
+              <span class="cat-code">ELECENG 2CJ4</span>
+              <span class="cat-main"><strong>analog bench: op-amp saturation &amp; Schmitt trigger ↗</strong><span>13.47 V measured output vs. 15.68 V ideal on ±15 V rails, plus measured hysteresis thresholds.</span></span>
+              <span class="tag tag-bench">bench-measured</span>
+            </a>
+          </li>
+        </ul>
+      </section>
     </div>
-    <footer class="menu"><a href="archive.html">coursework archive →</a><a href="https://github.com/midulanmathi">github ↗</a></footer>
+    <footer class="menu">
+      <a href="archive.html">coursework archive →</a>
+      <a href="resume.html">résumé</a>
+      <a href="https://github.com/midulanmathi">github ↗</a>
+    </footer>
   </main>
 </body>
 </html>

@@ -9,20 +9,20 @@
 .login h1 { margin: 0; font-size: clamp(46px, 6.65vw, 96px); line-height: .92; letter-spacing: -.043em }
 .login h1 span { white-space: nowrap }
 .login h1 i { display: inline-block; height: .68em; width: .24em; margin-left: .085em; background: var(--reverse); vertical-align: baseline }
-.byline { margin: 20px 0 14px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
+.byline { margin: 18px 0 26px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
 .program { text-decoration: none; border-bottom: 1px dotted #7592b5 }
 .program:is(:hover,:focus-visible) { border-bottom-style: solid }
-.program-note { display: block; margin-top: 8px; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 12px/1.35 var(--mono); letter-spacing: 0; opacity: 0; visibility: hidden; pointer-events: none }
-.program:focus-visible ~ .program-note { opacity: 1; visibility: visible }
+.program-note { display: block; margin: 14px 0 0; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 12px/1.35 var(--mono); letter-spacing: 0; opacity: 0; visibility: hidden; pointer-events: none }
+.login:has(.program:focus-visible) .program-note { opacity: 1; visibility: visible }
 @media (hover: hover) {
-  .program:hover ~ .program-note { opacity: 1; visibility: visible }
+  .login:has(.program:hover) .program-note { opacity: 1; visibility: visible }
 }
 @media (prefers-reduced-motion: no-preference) {
   .program-note { transform: translateY(-2px); transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s }
-  .program:focus-visible ~ .program-note { transform: translateY(0); transition-delay: 0s }
+  .login:has(.program:focus-visible) .program-note { transform: translateY(0); transition-delay: 0s }
 }
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .program:hover ~ .program-note { transform: translateY(0); transition-delay: 0s }
+  .login:has(.program:hover) .program-note { transform: translateY(0); transition-delay: 0s }
 }
 @media (forced-colors: active) {
   .program-note { background: Canvas; color: CanvasText; border-color: CanvasText }

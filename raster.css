@@ -1,10 +1,16 @@
 /* The face belongs to the viewport, not the height of the current file. */
 html {
   min-height: 100%; color-scheme: dark;
-  background: #080e24 radial-gradient(ellipse at 57% 40%, #172f64, #0e1e43 55%, #080e24 100%) fixed;
+  background: #080e24;
+}
+body::before {
+  content: ''; position: fixed; inset: 0; z-index: -1; pointer-events: none;
+  background: radial-gradient(ellipse 82% 72% at 57% 36%, #172f64 0%, #0e1e43 52%, #080e24 94%);
 }
 body::after {
   content: ''; position: fixed; inset: 0; z-index: 10; pointer-events: none;
   background: repeating-linear-gradient(0deg, transparent 0 2px, #02091e19 2px 3px);
 }
-@media (forced-colors: active), (prefers-contrast: more), print { body::after { display: none } }
+@media (forced-colors: active), (prefers-contrast: more), print {
+  body::before, body::after { display: none }
+}

@@ -1,11 +1,137 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>packet inspector / midulan mathinathan</title><link rel="stylesheet" href="terminal.css"><link rel="stylesheet" href="inspect.css"><script defer src="inspect.js"></script><link rel="icon" href="console.svg" type="image/svg+xml"></head><body>
-<main class="term"><header class="strip"><a href="protocol.html">← STM32 notes</a><span>inspect / UART</span></header><article class="inside detail">
-<p class="muted">HOST FIXTURE / C ENCODER OUTPUT</p><h1>six bytes.</h1><p>four frames from the 1,000-packet desktop run. change one sample bit and leave the transmitted checksum alone. what does the receiver see?</p>
-<section class="dump" aria-labelledby="dump-title"><div class="dumpbar"><h2 id="dump-title">frame buffer</h2><small>HEX / LITTLE ENDIAN</small></div><div class="dumpbody">
-<div class="dumpcontrols" hidden><label for="frame">frame</label><select id="frame"><option value="0">0000</option><option value="1">0001</option><option value="2">0002</option><option value="3">0003</option></select><label><input id="flip" type="checkbox"> flip sample bit 0</label></div>
-<dl class="cells"><div><dt>sync</dt><dd id="sync">AA</dd></div><div><dt>sequence</dt><dd id="seq">00 00</dd></div><div><dt>sample</dt><dd id="sample">00 00</dd></div><div><dt>CRC</dt><dd id="wire">2E</dd></div></dl>
-<div class="bit-view"><span>sample low byte <small>bit 7 → 0</small></span><code id="sample-bits"><span id="upper-bits">0000000</span><span id="low-bit">0</span></code></div>
-<output id="result" for="frame flip" aria-live="polite">CRC match · sent 2E / calculated 2E</output></div></section>
-<noscript><p>static example: changing the sample from 00 00 to 01 00 while leaving the sent CRC at 2E produces a mismatch. enable javascript to try the switch.</p></noscript><p class="muted">this viewer checks a single frame in the browser. it doesn’t model UART timing or stream recovery. the bytes came from the host fixture, not a board capture.</p><p><a href="protocol.html">back to project notes ↗</a></p>
-</article></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>stream fault bench / midulan mathinathan</title>
+  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="stylesheet" href="inspect.css?v=3">
+  <script defer src="inspect.js?v=2"></script>
+  <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
+</head>
+<body>
+  <main class="term">
+    <header class="strip"><a href="protocol.html">← STM32 notes</a><span>inspect / stream bench</span></header>
+    <article class="inside detail">
+      <p class="muted">BROWSER PORT OF host/protocol.py + host/stream.py · HOST FIXTURES</p>
+      <h1>stream fault bench</h1>
+      <p class="lead">this runs the exact CRC-8/SMBUS (<code>0x07</code>) check, byte-by-byte <code>0xAA</code> resync loop, and 16-bit <code>SequenceTracker</code> from the STM32 repository on deterministic host frames. inject a fault or split the receive chunk size to watch how the parser recovers.</p>
+
+      <section class="bench" aria-labelledby="stream-title">
+        <div class="bench-bar">
+          <h2 id="stream-title">01 / streaming parser &amp; fault injection</h2>
+          <small>6-BYTE FRAMES · ROLLING BUFFER</small>
+        </div>
+        <div class="bench-body">
+          <div class="control-row" id="stream-controls" hidden>
+            <span class="control-label">scenario</span>
+            <button type="button" class="fault-btn" data-scenario="clean" aria-pressed="true">clean</button>
+            <button type="button" class="fault-btn" data-scenario="flip" aria-pressed="false">flip bit</button>
+            <button type="button" class="fault-btn" data-scenario="delete" aria-pressed="false">delete byte</button>
+            <button type="button" class="fault-btn" data-scenario="insert" aria-pressed="false">insert 0x99</button>
+            <button type="button" class="fault-btn" data-scenario="false-sync" aria-pressed="false">false 0xAA noise</button>
+            <button type="button" class="fault-btn" data-scenario="sequence" aria-pressed="false">wrap + dup + stale</button>
+          </div>
+          <div class="control-row" id="chunk-controls" hidden>
+            <label class="control-label" for="chunk-size">receive chunk size</label>
+            <select id="chunk-size" class="chunk-select">
+              <option value="1">1 byte (worst-case split)</option>
+              <option value="5">5 bytes (misaligned)</option>
+              <option value="6">6 bytes (frame-aligned)</option>
+              <option value="17" selected>17 bytes (validate.py default)</option>
+            </select>
+          </div>
+
+          <p class="scenario-note" id="scenario-note">six consecutive host frames (seq 0..5, sample = seq × 3) fed in 17-byte chunks. every byte resolves into a valid frame with zero loss.</p>
+
+          <div class="tape-wrap">
+            <div class="tape-head">
+              <span>wire byte tape</span>
+              <span id="tape-meta">36 bytes · 3 chunks of ≤17 B</span>
+            </div>
+            <div class="wire-tape" id="wire-tape" aria-label="Wire byte stream">
+              <span class="byte-cell b-sync"><b>AA</b><span>sync</span></span>
+              <span class="byte-cell"><b>00</b><span>seq</span></span>
+              <span class="byte-cell"><b>00</b><span>seq</span></span>
+              <span class="byte-cell"><b>00</b><span>smp</span></span>
+              <span class="byte-cell"><b>00</b><span>smp</span></span>
+              <span class="byte-cell b-crc"><b>2E</b><span>crc</span></span>
+            </div>
+            <div class="tape-legend" aria-hidden="true">
+              <span><i class="lg-sync"></i>accepted sync</span>
+              <span><i class="lg-data"></i>accepted payload/crc</span>
+              <span><i class="lg-bad"></i>rejected 0xAA candidate (-1 B)</span>
+              <span><i class="lg-drop"></i>discarded noise</span>
+            </div>
+          </div>
+
+          <dl class="metrics" aria-label="Parser and sequence counters">
+            <div><dt>decoded</dt><dd id="m-decoded">6</dd></div>
+            <div><dt>missing</dt><dd id="m-missing">0</dd></div>
+            <div><dt>duplicates</dt><dd id="m-dup">0</dd></div>
+            <div><dt>stale</dt><dd id="m-stale">0</dd></div>
+            <div><dt>invalid cand.</dt><dd id="m-invalid">0</dd></div>
+            <div><dt>discarded B</dt><dd id="m-discard">0</dd></div>
+          </dl>
+
+          <output class="invariant" id="invariant" aria-live="polite">
+            <span>byte conservation: discarded (0) + decoded×6 (36) + buffered (0) = 36 / 36 fed</span>
+            <strong>INVARIANT PASS</strong>
+          </output>
+
+          <pre class="trace-log" id="trace-log" aria-label="Parser event trace"><code>[ok] @00 seq=0000 sample=0000 crc=2E
+[ok] @06 seq=0001 sample=0003 crc=07
+[ok] @12 seq=0002 sample=0006 crc=7C
+[ok] @18 seq=0003 sample=0009 crc=A9
+[ok] @24 seq=0004 sample=0012 crc=8A
+[ok] @30 seq=0005 sample=0015 crc=A3</code></pre>
+        </div>
+      </section>
+
+      <section class="bench" aria-labelledby="probe-title">
+        <div class="bench-bar">
+          <h2 id="probe-title">02 / 48-bit single-frame CRC probe</h2>
+          <small>HEX + BINARY · CLICK ANY BIT</small>
+        </div>
+        <div class="bench-body">
+          <div class="control-row" id="probe-controls" hidden>
+            <label class="control-label" for="frame">fixture</label>
+            <select id="frame" class="chunk-select">
+              <option value="0">0000 · sample 0 (AA 00 00 00 00 2E)</option>
+              <option value="1">0001 · sample 3 (AA 01 00 03 00 07)</option>
+              <option value="2">0002 · sample 6 (AA 02 00 06 00 7C)</option>
+              <option value="3">0003 · sample 9 (AA 03 00 09 00 A9)</option>
+              <option value="4">5000 · sample 50000 (AA 88 13 50 C3 FB)</option>
+            </select>
+            <button type="button" class="fault-btn" id="flip-bit0">flip sample bit 0</button>
+            <button type="button" class="fault-btn" id="reset-bits">reset frame</button>
+          </div>
+
+          <dl class="cells">
+            <div><dt>sync [0]</dt><dd id="sync">AA</dd></div>
+            <div><dt>seq LE [1..2]</dt><dd id="seq">00 00</dd></div>
+            <div><dt>sample LE [3..4]</dt><dd id="sample">00 00</dd></div>
+            <div><dt>crc8 [5]</dt><dd id="wire">2E</dd></div>
+          </dl>
+
+          <div class="bit-matrix" id="bit-matrix" aria-label="Interactive 48-bit frame toggles"></div>
+
+          <output class="probe-out" id="result" aria-live="polite">CRC match · sent 2E / calculated 2E · 0 bits flipped (sync 0xAA ok)</output>
+        </div>
+      </section>
+
+      <noscript>
+        <p class="muted">javascript is disabled. static example: frame 0000 is <code>AA 00 00 00 00 2E</code>. flipping bit 0 of byte 3 yields <code>AA 00 00 01 00 2E</code>, whose CRC-8/SMBUS over bytes 0..4 is <code>3B</code> ≠ <code>2E</code>, so <code>StreamParser</code> drops byte 0 and scans forward for the next valid <code>0xAA</code> header.</p>
+      </noscript>
+
+      <p class="muted">browser implementation of the host protocol stack using C-encoder fixture bytes—not a live UART capture or hardware timing trace.</p>
+
+      <footer class="source">
+        <a href="protocol.html">← STM32 protocol notes</a>
+        <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform/blob/master/host/stream.py">host/stream.py ↗</a>
+        <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform/blob/master/firmware/stm32-validation/Core/Src/protocol.c">protocol.c ↗</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

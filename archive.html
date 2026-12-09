@@ -1,1 +1,77 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>coursework / midulan mathinathan</title><link rel="stylesheet" href="terminal.css"><link rel="icon" href="console.svg" type="image/svg+xml"></head><body><main class="term"><header class="strip"><a href="files.html">← projects</a><span>coursework/</span></header><article class="inside detail"><h1>coursework archive</h1><p>bench notes, class projects and follow-up tests.</p><ul class="rows"><li><a href="fpga.html">2DI4 / four clocks on a DE10-Lite</a></li><li><a href="trace.html">3FK4 / one magnet, two pulses</a></li><li><a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">2CJ4 / analog bench ↗</a></li><li><a href="https://github.com/midulanmathi/engineering-coursework">full chronological archive ↗</a></li></ul></article></main></body></html>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>coursework archive / midulan mathinathan</title>
+  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
+</head>
+<body>
+  <main class="term">
+    <header class="strip"><a href="files.html">← projects</a><span>coursework/</span></header>
+    <article class="inside detail">
+      <p class="muted">MCMASTER UNIVERSITY · ELECTRICAL &amp; BIOMEDICAL ENGINEERING</p>
+      <h1>coursework archive</h1>
+      <p class="lead">bench measurements, partnered labs, and follow-up verification exercises kept separate from independent builds. each entry notes whether the result came from physical hardware or simulation.</p>
+
+      <ul class="catalog">
+        <li>
+          <a href="fpga.html">
+            <span class="cat-code">COMPENG 2DI4</span>
+            <span class="cat-main"><strong>four clocks on a DE10-Lite</strong><span>100 kHz input divided to 50, 25, 12.5, and 6.25 kHz on hardware, plus an Icarus Verilog BCD counter follow-up testing a broken decade carry at cycle 71.</span></span>
+            <span class="tag tag-bench">board + rtl sim</span>
+          </a>
+        </li>
+        <li>
+          <a href="trace.html">
+            <span class="cat-code">ELECENG 3FK4</span>
+            <span class="cat-main"><strong>one magnet, two pulses</strong><span>Faraday induction pulses measured on the scope (+2.91 V / −3.31 V, 53.2 ms peak spacing), paired with Python transmission-line reflection demos.</span></span>
+            <span class="tag tag-bench">bench-measured</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">
+            <span class="cat-code">ELECENG 2CJ4</span>
+            <span class="cat-main"><strong>analog bench: op-amp rails &amp; Schmitt hysteresis ↗</strong><span>ideal calculation predicted 15.68 V; scope measured 13.47 V saturation on a 15 V rail. includes bidirectional Schmitt trigger threshold measurements and Python model.</span></span>
+            <span class="tag tag-bench">bench-measured</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">
+            <span class="cat-code">BIOMED DSP</span>
+            <span class="cat-main"><strong>FIR vs. IIR EEG notch filtering ↗</strong><span>team MATLAB study comparing linear-phase FIR against lower-order second-order-section IIR filtering for 50 Hz interference and detuning behavior.</span></span>
+            <span class="tag tag-sim">matlab</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">
+            <span class="cat-code">COMPENG 2SI3</span>
+            <span class="cat-main"><strong>C++ data structures &amp; hash probing ↗</strong><span>linked-list invariants and open-addressing probe-count experiments across load factors.</span></span>
+            <span class="tag tag-host">c++ · host</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">
+            <span class="cat-code">COMPENG 2SH4</span>
+            <span class="cat-main"><strong>C++ snake &amp; headless state tests ↗</strong><span>course project extended with headless movement, tail-collision, wraparound, and growth-length tests.</span></span>
+            <span class="tag tag-host">c++ · host</span>
+          </a>
+        </li>
+        <li>
+          <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2024-11-robotics-and-cad">
+            <span class="cat-code">IBEHS 1P10</span>
+            <span class="cat-main"><strong>robotics, CAD &amp; linkage sweep ↗</strong><span>first-year mechanical/CAD project with geometric moment-arm sweep notes.</span></span>
+            <span class="tag tag-sim">cad · sim</span>
+          </a>
+        </li>
+      </ul>
+
+      <footer class="source">
+        <a href="https://github.com/midulanmathi/engineering-coursework">full chronological repo ↗</a>
+        <a href="files.html">← independent projects</a>
+      </footer>
+    </article>
+  </main>
+</body>
+</html>

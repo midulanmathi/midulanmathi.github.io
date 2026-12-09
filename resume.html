@@ -4,33 +4,51 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>résumé / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=9">
-  <link rel="icon" href="console.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="terminal.css?v=11">
+  <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><a href="index.html">← local console</a><span>midulan mathinathan</span></header>
+    <header class="strip"><a href="index.html">← local console</a><span>résumé</span></header>
     <article class="inside document">
+      <p class="muted">AVAILABLE FOR SUMMER 2027 INTERNSHIPS · ONTARIO / CANADA</p>
       <h1>résumé</h1>
-      <p>available for summer 2027 internships.</p>
-      <a class="command" href="resume.pdf?v=5" download="midulan-mathinathan-resume.pdf">download pdf ↓</a>
+      <p class="lead">targeting embedded firmware, hardware test &amp; validation, and FPGA/RTL design or verification roles.</p>
+      <div class="actions">
+        <a class="command" href="resume.pdf?v=5" download="midulan-mathinathan-resume.pdf">download pdf ↓</a>
+        <a class="command command-ghost" href="files.html">view projects →</a>
+      </div>
+
       <section id="education" tabindex="-1">
         <h2>electrical + biomedical engineering</h2>
-        <p>i’m in my third year of iBioMed at mcmaster, in the electrical engineering stream. circuits, electronics, electromagnetics and signal processing are the core of my degree. it’s a five-year Bachelor of Engineering &amp; Biomedical Engineering (BEngBME), one year longer than mcmaster’s standard EE program, with biomedical work built in. in signal processing, for example, that means designing filters for EEG and blood-flow signals.</p>
-        <p><a href="https://www.eng.mcmaster.ca/ece/degree-options/electrical-and-biomedical-engineering/">mcmaster’s program outline</a> · <a href="archive.html">coursework archive</a></p>
+        <p>level III student in the electrical engineering stream of mcmaster’s five-year Bachelor of Engineering &amp; Biomedical Engineering (BEngBME) program. circuits, electronics, electromagnetics, digital logic, and signal processing form the core of the degree, one year longer than standard EE to include biomedical instrumentation and biosignal work (such as EEG and blood-flow filter design).</p>
+        <p class="muted"><a href="https://www.eng.mcmaster.ca/ece/degree-options/electrical-and-biomedical-engineering/">mcmaster program outline ↗</a> · <a href="archive.html">coursework archive →</a></p>
       </section>
-      <section>
-        <h2>technical skills</h2>
-        <h3>embedded C &amp; serial tests</h3>
-        <p>i wrote a portable C encoder and a Python receiver for six-byte packets with CRC-8/SMBUS. the receiver decoded 1,000 test packets on the host; separate pytest cases check recovery after bytes are dropped, inserted or corrupted. <a href="protocol.html">protocol write-up and live packet inspector</a>. board timing is still unmeasured.</p>
-        <h3>FPGA &amp; digital logic</h3>
-        <p>partnered DE10-Lite lab in Quartus with divided outputs measured on hardware, plus a separate Verilog follow-up simulation covering the missing carry (<a href="fpga.html">FPGA write-up</a>).</p>
-        <h3>analog &amp; lab</h3>
-        <p>in our <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog lab</a>, an ideal op-amp calculation predicted 15.68 V. the scope showed 13.47 V on a 15 V supply. we also measured Schmitt trigger hysteresis and compared it with the calculated thresholds.</p>
-        <h3>biomedical DSP</h3>
-        <p>in <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">team coursework</a>, we compared FIR and IIR EEG filters in MATLAB. both suppressed 50 Hz interference. the FIR had a fixed delay; the smaller IIR used second-order sections and its delay varied with frequency.</p>
-        <h3>C++</h3>
-        <p>movement tests in a <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">C++ snake project</a> and <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">data structures coursework</a>.</p>
+
+      <section aria-labelledby="skills-heading">
+        <h2 id="skills-heading">technical evidence</h2>
+        <dl class="skill-grid">
+          <div class="skill-row">
+            <dt>embedded C &amp; serial validation<span class="tag tag-host">host-verified</span></dt>
+            <dd>portable C99 packet encoder and independent Python streaming receiver for six-byte little-endian frames with CRC-8/SMBUS (<code>0x07</code>) and byte-by-byte <code>0xAA</code> resync. 1,000-packet cross-language fixture and 23 pytest/fuzz cases verified on host; STM32F446RE bring-up in progress. <a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>.</dd>
+          </div>
+          <div class="skill-row">
+            <dt>FPGA &amp; digital logic<span class="tag tag-bench">board + rtl sim</span></dt>
+            <dd>partnered DE10-Lite clock-divider lab in Quartus with 50, 25, 12.5, and 6.25 kHz outputs measured on hardware, plus a standalone Icarus Verilog BCD counter testbench catching an injected decade-carry fault (<a href="fpga.html">FPGA write-up</a>). companion MAX 10 protocol analyzer spec in <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</dd>
+          </div>
+          <div class="skill-row">
+            <dt>analog &amp; oscilloscope bench<span class="tag tag-bench">bench-measured</span></dt>
+            <dd>measured op-amp output rail saturation (13.47 V on a 15 V supply vs. 15.68 V ideal) and Schmitt trigger hysteresis thresholds (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>), plus Faraday induction pulses (+2.91 V / −3.31 V, 53.2 ms peak spacing) in <a href="trace.html">ELECENG 3FK4</a>.</dd>
+          </div>
+          <div class="skill-row">
+            <dt>biomedical DSP<span class="tag tag-sim">matlab</span></dt>
+            <dd>team coursework comparing linear-phase FIR and second-order-section IIR 50 Hz EEG notch filters in MATLAB—quantifying fixed vs. frequency-dependent group delay and detuning sensitivity (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
+          </div>
+          <div class="skill-row">
+            <dt>C++ &amp; software testing<span class="tag tag-host">c++ · host</span></dt>
+            <dd>headless state and boundary tests in a <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">C++ snake project ↗</a> and open-addressing hash probing / list invariants in <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">data structures coursework ↗</a>.</dd>
+          </div>
+        </dl>
       </section>
     </article>
     <footer class="menu"><a href="mailto:midulanmathi@gmail.com">email</a><a href="https://github.com/midulanmathi">github</a><a href="https://www.linkedin.com/in/midulan/">linkedin</a></footer>
