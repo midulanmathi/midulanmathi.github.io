@@ -9,60 +9,40 @@
   <meta property="og:title" content="midulan mathinathan">
   <meta property="og:description" content="embedded systems, digital logic, and lab notes. engineering at mcmaster.">
   <meta property="og:url" content="https://midulanmathi.github.io/">
-  <meta property="og:image" content="https://midulanmathi.github.io/link-card.jpg?v=4">
+  <meta property="og:image" content="https://midulanmathi.github.io/link-card.jpg?v=5">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Midulan Mathinathan’s portfolio, with an STM32 packet and links to selected work on a dark blue screen.">
+  <meta property="og:image:alt" content="Midulan Mathinathan’s name beside a blue character-cell drawing of two interfering waves.">
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="console.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="terminal.css?v=7">
-  <link rel="stylesheet" href="home.css?v=3">
+  <link rel="stylesheet" href="terminal.css?v=8">
+  <link rel="stylesheet" href="home.css?v=4">
 </head>
 <body class="home-page">
-  <div class="home-shell">
-    <header class="home-header">
-      <a class="console-id" href="display.html" aria-label="Local console: CRT display test"><span aria-hidden="true">■</span> local console</a>
-      <nav aria-label="Main navigation">
-        <a class="project-tab" href="files.html">projects <span aria-hidden="true">↵</span></a>
-        <a class="personal-tab" href="margins.html">personal</a>
-      </nav>
+  <main class="term">
+    <header class="strip">
+      <a class="console-link" href="display.html" aria-label="local console: display test"><img src="console.svg" alt="" width="24" height="24">local console</a>
+      <a href="about.html">user.txt</a>
     </header>
-    <main class="home-layout">
-      <div class="home-lead">
-        <details class="profile-note">
-          <summary aria-label="midulan mathinathan, learn more about me"><h1>midulan mathinathan <span class="profile-mark" aria-hidden="true"></span><span class="profile-hint" aria-hidden="true">learn more about me</span></h1></summary>
-          <div class="profile-panel"><a href="margins.html">learn more about me →</a></div>
-        </details>
+    <div class="front">
+      <div class="login">
+        <h1><a class="name" href="margins.html" aria-label="midulan mathinathan, open personal folder">midulan<br><span>mathinathan <i aria-hidden="true">↗</i></span></a></h1>
         <p>electrical + biomedical engineering at mcmaster</p>
-        <section class="home-project" aria-labelledby="home-stm32">
-          <h2 id="home-stm32"><a href="protocol.html">STM32 data acquisition</a></h2>
-          <p>a C encoder and a Python receiver passed 1,000 packets in a desktop test. board timing is still unmeasured.</p>
-          <a class="packet-link" href="inspect.html">
-            <span>inspect a test packet <span aria-hidden="true">→</span></span>
-            <code aria-hidden="true"><span>AA</span> 00 00 <span>00 00</span> 2E</code>
-          </a>
-        </section>
+        <a class="command enter" href="files.html">open session <small>projects ↵</small></a>
+        <a class="old-bookmark" id="home-stm32" href="protocol.html">STM32 data acquisition →</a>
+        <a class="old-bookmark" id="home-more" href="files.html">project directory →</a>
       </div>
-      <section class="home-index" aria-labelledby="home-more">
-        <h2 id="home-more">more work</h2>
-        <ul>
-          <li><a href="fpga.html">FPGA logic</a><p>divider measurements on a DE10-Lite and a BCD counter test.</p></li>
-          <li><a href="trace.html">electromagnetic induction</a><p>two voltage peaks, 53.2 ms apart, from a magnet falling through a coil.</p></li>
-          <li><a href="archive.html">coursework archive</a><p>engineering projects and lab notes by course.</p></li>
-        </ul>
-      </section>
-    </main>
-    <footer class="home-footer">
+      <figure class="engraving">
+        <div class="field" aria-hidden="true"></div>
+        <figcaption><cite>two-source interference</cite><label class="hold"><input type="checkbox"> pause field</label></figcaption>
+      </figure>
+    </div>
+    <footer class="contacts" aria-label="Contact links">
+      <a href="https://www.linkedin.com/in/midulan/">linkedin</a>
       <a href="https://github.com/midulanmathi">github</a>
-      <span>mcmaster / engineering</span>
+      <a href="https://www.instagram.com/0x6.mm/">instagram</a>
+      <a href="mailto:midulanmathi@gmail.com">email</a>
     </footer>
-  </div>
-  <pre class="ambient-trace" aria-hidden="true">                        .-.                               .
-                       /   \                             :
-                   _.-'     `-._                         .           .-.
-  .............---'             `---...........          :       _.-'   `-.__
-   .           .             .                 ``--..__..'``---''
-   :           :             :                           :
-   .           .             .                           .</pre>
+  </main>
 </body>
 </html>

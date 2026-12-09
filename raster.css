@@ -1,9 +1,10 @@
-/* Paint the blue face on the root so short pages don't leave a seam. */
-html{min-height:100%;background:#050916 radial-gradient(ellipse at 48% 40%,#132652 0,#0a1430 57%,#050916 93%) fixed}
-/* One static raster across the whole display, never on the hit-testing plane. */
-body::after{content:"";position:fixed;inset:0;z-index:10;pointer-events:none;background:repeating-linear-gradient(0deg,transparent 0 2px,#02041416 2px 3px),repeating-linear-gradient(90deg,transparent 0 3px,#6f9fff06 3px 4px);box-shadow:inset 0 0 clamp(20px,8vw,100px) #02051150}
-body .term::after,body .unit::after,html body.login-screen .term::after{background:none;opacity:1}
-@media(max-width:550px){body::after{opacity:.6;box-shadow:inset 0 0 24px #02051132}}
-@media(forced-colors:active),(prefers-contrast:more),print{body::after{display:none}}
-html body,html body.login-screen{background:transparent}
-body .term,body .unit,body .sheet{position:relative}
+/* The face belongs to the viewport, not the height of the current file. */
+html {
+  min-height: 100%; color-scheme: dark;
+  background: #080e24 radial-gradient(ellipse at 57% 40%, #172f64, #0e1e43 55%, #080e24 100%) fixed;
+}
+body::after {
+  content: ''; position: fixed; inset: 0; z-index: 10; pointer-events: none;
+  background: repeating-linear-gradient(0deg, transparent 0 2px, #02091e19 2px 3px);
+}
+@media (forced-colors: active), (prefers-contrast: more), print { body::after { display: none } }
