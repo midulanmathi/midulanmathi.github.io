@@ -15,8 +15,8 @@
 .portrait-glass{position:relative;padding:8px 8px 0;background:radial-gradient(ellipse at 50% 42%,#173262 0%,#08142b 82%),repeating-linear-gradient(90deg,transparent 0 15px,#3b5e9418 15px 16px),repeating-linear-gradient(0deg,transparent 0 15px,#3b5e9418 15px 16px)}
 .portrait-btn{display:block;width:100%;border:0;cursor:zoom-in}
 .portrait-btn:hover img{filter:brightness(1.08)}
-.portrait-modal{padding:0;border:1px solid var(--line-hi);background:#071327;color:var(--ink);width:min(340px,calc(100vw - 32px));box-shadow:0 16px 48px #010510e0,0 0 28px #4a88d828}
-.portrait-modal::backdrop{background:#030816c8;backdrop-filter:blur(2px)}
+.portrait-modal{padding:0;border:1px solid var(--line-hi);background:#071327;color:var(--ink);width:min(340px,calc(100vw - 32px));box-shadow:8px 8px 0 #020714}
+.portrait-modal::backdrop{background:repeating-linear-gradient(0deg,#020714dc 0 2px,#050f24cc 2px 4px)}
 .modal-bar{display:flex;justify-content:space-between;align-items:center;padding:7px 10px;border-bottom:1px solid #2b436b;background:#0e2142;font:500 10.5px/1.2 var(--mono);letter-spacing:.05em;color:var(--ink)}
 .modal-close{min-width:30px;min-height:30px;border:1px solid #436494;background:#09172e;color:var(--ink);font:16px/1 var(--mono);cursor:pointer}
 .modal-close:is(:hover,:focus-visible){background:var(--reverse);color:#09172e;border-color:var(--reverse)}
