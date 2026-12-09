@@ -4,7 +4,7 @@
 .buf-state.editing{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber)}
 .bio-lead{margin:0 0 12px;min-height:1.45em;font:clamp(21px,2.2vw,25px)/1.32 var(--serif);color:var(--ink)}
 .bio-lead button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
-.bio-lead .alias-mono{font:500 .82em/1 var(--mono);color:var(--amber);letter-spacing:.02em}
+.bio-lead .alias-aside{color:var(--amber)}
 .edit-caret{display:inline-block;width:.42em;height:.88em;margin-left:3px;vertical-align:-.1em;background:var(--reverse);box-shadow:0 0 10px #8bc2ff66}
 .edit-caret.active{background:var(--amber);box-shadow:0 0 12px #f2cf9b80}
 .bio-rest{transition:opacity .32s steps(3,end)}

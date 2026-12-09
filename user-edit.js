@@ -31,12 +31,12 @@
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (reduceMotion) return;
 
-  // Full standalone phrases so grammar never breaks across edits; stays on real name for 10s
+  // Full standalone phrases in one consistent serif font; stays on real name for 10s
   const phrases = [
-    { text: 'i’m midulan mathinathan.', mono: false, hold: 10000 },
-    { text: 'i’m 0x6.mm.', mono: true, hold: 2600 },
-    { text: 'wait, are my personal files still on here?', mono: true, hold: 2800 },
-    { text: 'building from signals to silicon.', mono: false, hold: 2600 },
+    { text: 'i’m midulan mathinathan.', aside: false, hold: 10000 },
+    { text: 'i’m 0x6.mm.', aside: false, hold: 2600 },
+    { text: 'wait, are my personal files still on here?', aside: true, hold: 2800 },
+    { text: 'building from signals to silicon.', aside: false, hold: 2600 },
   ];
 
   let idx = 0;
@@ -55,7 +55,7 @@
 
   function renderSlice(phrase, n) {
     target.textContent = phrase.text.slice(0, n);
-    target.classList.toggle('alias-mono', Boolean(phrase.mono));
+    target.classList.toggle('alias-aside', Boolean(phrase.aside));
   }
 
   function step() {
