@@ -145,7 +145,7 @@ else:                 self.missing += delta - 1; self.last = seq</code></pre>
       <section aria-labelledby="budget-title">
         <span class="sec-idx">04 // LINK BUDGET</span>
         <h2 id="budget-title">paper bandwidth budget</h2>
-        <p>target Stage 1 acquisition is 10,000 samples/s aggregate over <span class="tip" tabindex="0" data-tip="1 start bit + 8 data bits + 1 stop bit = 10 bit periods per byte on the wire">8N1</span> UART (10 bit periods per byte):</p>
+        <p>target stage 1 acquisition is 10,000 samples/s aggregate over <span class="tip" tabindex="0" data-tip="1 start bit + 8 data bits + 1 stop bit = 10 bit periods per byte on the wire">8N1</span> UART (10 bit periods per byte):</p>
         <pre class="receipt" aria-label="UART bandwidth arithmetic"><code>10,000 samples/s × 6 B/sample × 10 bits/B = 600,000 bit/s (600 kbit/s)
 at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></pre>
         <p class="muted">calculated budget only, not a board measurement. the MCU USART peripheral is not the only bottleneck—the ST-LINK virtual COM bridge and host OS serial stack still have to be tested under sustained load.</p>
@@ -174,7 +174,7 @@ at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></p
           </li>
           <li>
             <span class="v-state v-open">stage 2 → 3</span>
-            <span class="v-body"><strong>FPGA analyzer into compute hardware:</strong> <a href="analyzer.html">Stage 2 (FPGA protocol analyzer)</a> taps the live UART bus on a MAX 10 (100 MHz SystemVerilog + cocotb). once closed in hardware, the longer-term trajectory applies the same verification discipline to an FPGA-deployed INT8 accelerator datapath and custom hardware PCB bring-up.</span>
+            <span class="v-body"><strong>FPGA analyzer into compute hardware:</strong> <a href="analyzer.html">stage 2 (FPGA protocol analyzer)</a> taps the live UART bus on a MAX 10 (100 MHz SystemVerilog + cocotb). once closed in hardware, the longer-term trajectory applies the same verification discipline to an FPGA-deployed INT8 accelerator datapath and custom hardware PCB bring-up.</span>
           </li>
         </ul>
       </section>
@@ -182,7 +182,7 @@ at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></p
       <section aria-labelledby="verify-title">
         <span class="sec-idx">06 // VERIFICATION LEDGER</span>
         <h2 id="verify-title">verification ledger</h2>
-        <p>current host verification results alongside the next hardware milestones on the NUCLEO-F446RE and Stage 2 FPGA tap.</p>
+        <p>current host verification results alongside the next hardware milestones on the NUCLEO-F446RE and stage 2 FPGA tap.</p>
         <ul class="verify-list">
           <li>
             <span class="v-state v-pass">host · pass</span>
@@ -202,7 +202,7 @@ at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></p
           </li>
           <li>
             <span class="v-state v-open">stage 2 · rtl</span>
-            <span class="v-body"><strong>FPGA protocol analyzer:</strong> four-stage architecture (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) and cocotb verification plan live in <a href="analyzer.html">Stage 2 notes</a> and <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</span>
+            <span class="v-body"><strong>FPGA protocol analyzer:</strong> four-stage architecture (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) and cocotb verification plan live in <a href="analyzer.html">stage 2 notes</a> and <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</span>
           </li>
         </ul>
       </section>

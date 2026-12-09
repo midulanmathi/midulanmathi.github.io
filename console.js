@@ -79,7 +79,7 @@
     }
     if (cmd === 'whoami') {
       renderLines([
-        { kind: 'ok', text: 'midulan mathinathan · Electrical Engineering (B.Eng.BME), Level III @ mcmaster · embedded / FPGA / validation' },
+        { kind: 'ok', text: 'midulan mathinathan · electrical engineering (B.Eng.BME), level III @ mcmaster · embedded / FPGA / validation' },
       ]);
       return;
     }
@@ -130,7 +130,7 @@
       'stm32': ['protocol.html', 'opening STM32 validation notes ...'],
       'inspect': ['inspect.html', 'launching stream fault bench ...'],
       'uart': ['inspect.html', 'launching stream fault bench ...'],
-      'fpga': ['analyzer.html', 'opening Stage 2 FPGA analyzer ...'],
+      'fpga': ['analyzer.html', 'opening stage 2 FPGA analyzer ...'],
       'fifo': ['analyzer.html#fifo-sim', 'launching 16-entry drop-newest FIFO model ...'],
       'resume': ['resume.html', 'opening résumé ...'],
       'user.txt': ['about.html', 'opening user.txt ...'],
