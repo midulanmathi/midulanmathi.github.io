@@ -40,7 +40,7 @@ while queue:
             assert part.scheme == 'https' and part.path in {'/in/midulan/', '/0x6.mm/'}, url
             continue
         if part.scheme or part.netloc:
-            assert part.scheme == 'https' and part.netloc == 'github.com', url
+            assert part.scheme == 'https' and (part.netloc == 'github.com' or url == 'https://www.eng.mcmaster.ca/ece/degree-options/electrical-and-biomedical-engineering/'), url
             remotes.add(url)
             continue
         target = ('index.html' if part.path == '/' else unquote(part.path).lstrip('/')) or name
@@ -56,9 +56,9 @@ for css in root.glob('*.css'):
         path = (root / unquote(urlsplit(asset).path)).resolve()
         assert path.is_relative_to(root) and path.is_file(), (css.name, asset)
         checks += 1
-print(f'{len(seen)} reachable pages; {checks} local URL checks; {len(remotes)} unique GitHub links')
+print(f'{len(seen)} reachable pages; {checks} local URL checks; {len(remotes)} unique external links to verify')
 if '--external' in __import__('sys').argv:
     import subprocess
     for url in sorted(remotes):
         subprocess.run(['curl', '-fsSL', '--max-time', '12', '-o', '/dev/null', url], check=True)
-    print('GitHub links resolved')
+    print('Checked external links resolved')

@@ -7,14 +7,26 @@
 .front { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; min-height: clamp(390px, 72svh, 760px); padding: clamp(30px, 5vw, 72px) clamp(0px, 2vw, 28px); gap: 12px }
 .login { position: relative; z-index: 1 }
 .login h1 { margin: 0; font-size: clamp(46px, 6.65vw, 96px); line-height: .92; letter-spacing: -.043em }
-.name { display: inline-block; text-decoration: none }
-.name span { white-space: nowrap }
-.name i { display: inline-block; height: .68em; width: .24em; margin-left: .085em; background: var(--reverse); vertical-align: baseline }
-.name i::after { content: ''; display: block; width: 70%; height: 30%; margin: 17% auto 0; background: #14294d; clip-path: polygon(0 0,100% 0,100% 100%,78% 100%,78% 38%,20% 96%,4% 80%,62% 22%,0 22%) }
-.name:is(:hover,:focus-visible) { text-decoration: underline; text-decoration-thickness: 1px }
-.byline { margin: 20px 0 30px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
+.login h1 span { white-space: nowrap }
+.login h1 i { display: inline-block; height: .68em; width: .24em; margin-left: .085em; background: var(--reverse); vertical-align: baseline }
+.byline { margin: 20px 0 14px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
 .program { text-decoration: none; border-bottom: 1px dotted #7592b5 }
-.program:hover { border-bottom-style: solid }
+.program:is(:hover,:focus-visible) { border-bottom-style: solid }
+.program-note { display: block; margin-top: 8px; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 12px/1.35 var(--mono); letter-spacing: 0; opacity: 0; visibility: hidden; pointer-events: none }
+.program:focus-visible ~ .program-note { opacity: 1; visibility: visible }
+@media (hover: hover) {
+  .program:hover ~ .program-note { opacity: 1; visibility: visible }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .program-note { transform: translateY(-2px); transition: opacity .15s ease, transform .15s ease, visibility 0s linear .15s }
+  .program:focus-visible ~ .program-note { transform: translateY(0); transition-delay: 0s }
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .program:hover ~ .program-note { transform: translateY(0); transition-delay: 0s }
+}
+@media (forced-colors: active) {
+  .program-note { background: Canvas; color: CanvasText; border-color: CanvasText }
+}
 .enter { gap: 24px }
 .old-bookmark { display: none }
 .old-bookmark:target { display: flex; align-items: center; min-height: 44px }
@@ -47,7 +59,7 @@
 @media (max-width: 700px) {
   .front { grid-template-columns: 1fr; min-height: 0; padding: clamp(36px, 7svh, 60px) 0 8px; gap: 16px }
   .login h1 { font-size: clamp(49px, 13.7vw, 76px) }
-  .byline { margin: 16px 0 22px }
+  .byline { margin: 16px 0 14px }
   .engraving { width: min(100%, 460px); justify-self: end }
   .home-page { padding-top: 16px }
 }
