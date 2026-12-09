@@ -25,7 +25,7 @@
                   <a class="project-title" href="protocol.html">STM32 validation platform</a>
                   <span class="tag tag-host">stage 1 · host-verified</span>
                 </div>
-                <p class="project-desc">fixed six-byte binary protocol and automated host validation pipeline for an STM32F446RE test instrument: C99 encoder, independent Python streaming parser with byte-by-byte <code>0xAA</code> resync, CRC-8/SMBUS, and 16-bit rollover accounting. verified across 1,000 cross-language frames and 23 pytest/fuzz cases; NUCLEO-F446RE bring-up in progress.</p>
+                <p class="project-desc">a microcontroller test instrument that drives a target circuit, samples its response, and streams measurements to a Python host over UART—built so dropped, duplicated, or corrupted data is caught and accounted for instead of silently slipping through.</p>
                 <div class="project-meta">
                   <span>C99 · Python · STM32F446RE · UART</span>
                   <a href="protocol.html">technical notes →</a>
@@ -43,7 +43,7 @@
                   <a class="project-title" href="analyzer.html">FPGA protocol analyzer</a>
                   <span class="tag tag-open">stage 2 · architecture + model</span>
                 </div>
-                <p class="project-desc">companion 100 MHz SystemVerilog hardware receiver for the STM32 stream: 2-FF synchronized <code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code> with ready/valid backpressure, and <code>protocol_monitor</code> targeting MAX 10 + cocotb. architecture locked with an interactive behavioral FIFO model; RTL &amp; timing closure next.</p>
+                <p class="project-desc">a companion hardware receiver on a MAX 10 FPGA that passively taps the STM32 serial line, verifies every frame at 100 MHz, buffers bursts in a 16-entry FIFO, and logs checksum, framing, and sequence errors without stalling the transmitter.</p>
                 <div class="project-meta">
                   <span>SystemVerilog · cocotb · MAX 10 (100 MHz target)</span>
                   <a href="analyzer.html">RTL architecture →</a>
@@ -58,14 +58,14 @@
 
       <section class="sub-section" aria-labelledby="coursework-heading">
         <div class="sub-head">
-          <h2 id="coursework-heading">coursework &amp; bench notes (separate from independent projects)</h2>
+          <h2 id="coursework-heading">coursework &amp; lab measurements</h2>
           <a href="archive.html">full coursework archive →</a>
         </div>
         <ul class="catalog">
           <li>
             <a href="fpga.html">
               <span class="cat-code">COMPENG 2DI4</span>
-              <span class="cat-main"><strong>four clocks on a DE10-Lite</strong><span>100 kHz input divided to 50, 25, 12.5, and 6.25 kHz on hardware + follow-up Verilog BCD carry testbench.</span></span>
+              <span class="cat-main"><strong>four clocks on a DE10-Lite</strong><span>100 kHz input divided to 50, 25, 12.5, and 6.25 kHz on hardware, plus a follow-up Verilog testbench.</span></span>
               <span class="tag tag-bench">board + sim</span>
             </a>
           </li>

@@ -73,14 +73,18 @@
     }
     if (cmd === 'help' || cmd === '?') {
       renderLines([
-        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  projects  inspect  fifo  resume  display  whoami  exit' },
+        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  projects  inspect  fifo  resume  films  games  music  display  whoami  pwd  exit' },
       ]);
       return;
     }
     if (cmd === 'whoami') {
       renderLines([
-        { kind: 'ok', text: 'midulan mathinathan · BEngBME (EE stream, L3) @ mcmaster · embedded / FPGA / validation' },
+        { kind: 'ok', text: 'midulan mathinathan · Electrical Engineering (B.Eng.BME), Level III @ mcmaster · embedded / FPGA / validation' },
       ]);
+      return;
+    }
+    if (cmd === 'pwd') {
+      renderLines([{ kind: 'ok', text: '/home/midulan' }]);
       return;
     }
     if (cmd === 'ls') {
@@ -131,6 +135,11 @@
       'resume': ['resume.html', 'opening résumé ...'],
       'user.txt': ['about.html', 'opening user.txt ...'],
       'cat user.txt': ['about.html', 'opening user.txt ...'],
+      'films': ['films.html', 'opening .personal/films/ ...'],
+      'games': ['games.html', 'opening .personal/games/ ...'],
+      'music': ['listening.html', 'opening .personal/music/ ...'],
+      'interests': ['interests.html', 'opening .personal/interests/ ...'],
+      'edits': ['media.html', 'opening .personal/audio & video/ ...'],
       'display': ['display.html', 'switching tube to CRT service patterns ...'],
       'crt': ['display.html', 'switching tube to CRT service patterns ...'],
       '.display': ['display.html', 'switching tube to CRT service patterns ...'],
