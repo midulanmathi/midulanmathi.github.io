@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>stream fault bench / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=12">
+  <link rel="stylesheet" href="terminal.css?v=14">
   <link rel="stylesheet" href="inspect.css?v=4">
   <script defer src="inspect.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><a href="protocol.html">← STM32 notes</a><span>inspect / stream bench</span></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a href="index.html" aria-label="local console home" title="local console (home)">~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><a href="protocol.html">stm32</a><span class="sep" aria-hidden="true">/</span><b>bench</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects</a><a href="archive.html">coursework</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
     <article class="inside detail">
       <p class="muted">BROWSER PORT OF host/protocol.py + host/stream.py · HOST FIXTURES</p>
       <h1>stream fault bench</h1>
@@ -124,7 +124,7 @@
         <p class="muted">javascript is disabled. static example: frame 0000 is <code>AA 00 00 00 00 2E</code>. flipping bit 0 of byte 3 yields <code>AA 00 00 01 00 2E</code>, whose CRC-8/SMBUS over bytes 0..4 is <code>3B</code> ≠ <code>2E</code>, so <code>StreamParser</code> drops byte 0 and scans forward for the next valid <code>0xAA</code> header.</p>
       </noscript>
 
-      <p class="muted">browser implementation of the host protocol stack using C-encoder fixture bytes—not a live UART capture or hardware timing trace.</p>
+      <p class="muted">browser implementation of the host protocol stack using C-encoder fixture bytes — not a live UART capture or hardware timing trace.</p>
 
       <footer class="source">
         <a href="protocol.html">← STM32 protocol notes</a>

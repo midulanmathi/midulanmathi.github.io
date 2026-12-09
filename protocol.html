@@ -4,12 +4,12 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>STM32 validation platform / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=13">
+  <link rel="stylesheet" href="terminal.css?v=14">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><a href="files.html">← projects</a><span>stm32-validation / stage 1</span></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a href="index.html" aria-label="local console home" title="local console (home)">~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>stm32</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects</a><a href="archive.html">coursework</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 01 · STAGE 1 HOST SLICE</p>
       <h1>STM32 validation platform</h1>
@@ -117,14 +117,14 @@
               <div><span>BITS 11..0</span>12-bit ADC sample payload</div>
             </div>
           </div>
-          <figcaption>packing the 2-bit channel ID and 2 status flags into the four unused bits of the 12-bit ADC sample keeps the frame at 6 bytes when acquisition expands from single-channel to multi-channel—otherwise the receiver would have to infer channel from packet order, which breaks on loss or wraparound.</figcaption>
+          <figcaption>packing the 2-bit channel ID and 2 status flags into the four unused bits of the 12-bit ADC sample keeps the frame at 6 bytes when acquisition expands from single-channel to multi-channel — otherwise the receiver would have to infer channel from packet order, which breaks on loss or wraparound.</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="resync-title">
         <span class="sec-idx">03 // STREAM PARSER &amp; SEQUENCE ACCOUNTING</span>
         <h2 id="resync-title">resynchronization &amp; sequence accounting</h2>
-        <p>raw UART gives bytes, not frames—and payload bytes can legitimately contain <code>0xAA</code>. in <code>host/stream.py</code>, <code>StreamParser</code> keeps a rolling buffer and scans for <code>0xAA</code>, discarding leading noise into <code>discarded_bytes</code>. when six bytes are buffered, <code>decode_packet</code> checks sync and CRC-8.</p>
+        <p>raw UART gives bytes, not frames — and payload bytes can legitimately contain <code>0xAA</code>. in <code>host/stream.py</code>, <code>StreamParser</code> keeps a rolling buffer and scans for <code>0xAA</code>, discarding leading noise into <code>discarded_bytes</code>. when six bytes are buffered, <code>decode_packet</code> checks sync and CRC-8.</p>
         <p>the load-bearing detail is the failure path: on a CRC mismatch, the parser increments <code>invalid_candidates</code> and drops <strong>only byte 0</strong> (<code>del buffer[0]</code>), never the whole six-byte slice. dropping six bytes at once would swallow a real frame whenever a stray <code>0xAA</code> appeared 1–5 bytes before a valid header.</p>
         <pre class="receipt" aria-label="Core resynchronization and sequence delta logic from host/stream.py"><code># host/stream.py — CRC reject drops 1 byte, not 6
 except ValueError:
@@ -138,7 +138,7 @@ delta = (seq - self.last) &amp; 0xFFFF
 if delta == 0:        self.duplicates += 1       # duplicate
 elif delta &gt;= 0x8000: self.stale += 1            # out-of-order / stale
 else:                 self.missing += delta - 1; self.last = seq</code></pre>
-        <p>splitting the 16-bit difference at <code>0x8000</code> distinguishes forward gaps (including <code>65535 → 0</code> rollover) from duplicates and stale packets. because <code>uint16</code> wraps every 65,536 packets (15 times per million frames), sequence gaps alone cannot prove zero loss on long hardware soak runs—independent TX and RX counters are required once the board is running.</p>
+        <p>splitting the 16-bit difference at <code>0x8000</code> distinguishes forward gaps (including <code>65535 → 0</code> rollover) from duplicates and stale packets. because <code>uint16</code> wraps every 65,536 packets (15 times per million frames), sequence gaps alone cannot prove zero loss on long hardware soak runs — independent TX and RX counters are required once the board is running.</p>
         <p><a class="command" href="inspect.html">inject faults in the live parser →</a></p>
       </section>
 
@@ -148,7 +148,7 @@ else:                 self.missing += delta - 1; self.last = seq</code></pre>
         <p>target stage 1 acquisition is 10,000 samples/s aggregate over <span class="tip" tabindex="0" data-tip="1 start bit + 8 data bits + 1 stop bit = 10 bit periods per byte on the wire">8N1</span> UART (10 bit periods per byte):</p>
         <pre class="receipt" aria-label="UART bandwidth arithmetic"><code>10,000 samples/s × 6 B/sample × 10 bits/B = 600,000 bit/s (600 kbit/s)
 at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></pre>
-        <p class="muted">calculated budget only, not a board measurement. the MCU USART peripheral is not the only bottleneck—the ST-LINK virtual COM bridge and host OS serial stack still have to be tested under sustained load.</p>
+        <p class="muted">calculated budget only, not a board measurement. the MCU USART peripheral is not the only bottleneck — the ST-LINK virtual COM bridge and host OS serial stack still have to be tested under sustained load.</p>
       </section>
 
       <section aria-labelledby="roadmap-title">
@@ -170,7 +170,7 @@ at 921,600 baud (8N1): 65.1% line utilisation · 321.6 kbit/s headroom</code></p
           </li>
           <li>
             <span class="v-state v-open">soak · 1M</span>
-            <span class="v-body"><strong>sustained soak accounting:</strong> at 1,000,000 frames a 16-bit sequence counter wraps 15.26×, so sequence gaps alone cannot prove zero loss—long runs pair the stream parser with independent firmware TX and host RX counters over a bounded start/stop window.</span>
+            <span class="v-body"><strong>sustained soak accounting:</strong> at 1,000,000 frames a 16-bit sequence counter wraps 15.26×, so sequence gaps alone cannot prove zero loss — long runs pair the stream parser with independent firmware TX and host RX counters over a bounded start/stop window.</span>
           </li>
           <li>
             <span class="v-state v-open">stage 2 → 3</span>

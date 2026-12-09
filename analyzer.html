@@ -4,14 +4,14 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FPGA protocol analyzer / midulan mathinathan</title>
-  <link rel="stylesheet" href="terminal.css?v=13">
+  <link rel="stylesheet" href="terminal.css?v=14">
   <link rel="stylesheet" href="analyzer.css?v=2">
   <script defer src="analyzer.js?v=1"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><a href="files.html">← projects</a><span>fpga-analyzer / stage 2</span></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a href="index.html" aria-label="local console home" title="local console (home)">~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>fpga</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects</a><a href="archive.html">coursework</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 02 · STAGE 2 HARDWARE RECEIVER</p>
       <h1>FPGA protocol analyzer</h1>
@@ -39,7 +39,7 @@
       <section aria-labelledby="rtl-arch">
         <span class="sec-idx">01 // RTL DATAPATH</span>
         <h2 id="rtl-arch">four-stage RTL datapath</h2>
-        <p>a UART receiver only deserializes bytes—it knows nothing about packet boundaries, sequence continuity, or checksums. splitting the hardware receiver into four clean ready/valid stages isolates asynchronous pin synchronization from packet-level verification and telemetry.</p>
+        <p>a UART receiver only deserializes bytes — it knows nothing about packet boundaries, sequence continuity, or checksums. splitting the hardware receiver into four clean ready/valid stages isolates asynchronous pin synchronization from packet-level verification and telemetry.</p>
 
         <figure class="plate">
           <div class="plate-bar"><strong>fig. 01 / stage 2 receive pipeline</strong><span>100 MHZ SINGLE CLOCK DOMAIN AFTER 2-FF SYNC</span></div>
@@ -137,8 +137,8 @@
         <span class="sec-idx">02 // HARDWARE TRADEOFFS</span>
         <h2 id="decisions-title">key hardware design tradeoffs</h2>
         <p><strong>why drop-newest instead of stalling upstream or overwriting oldest?</strong> an un-flow-controlled UART line cannot pause when downstream logic stalls. overwriting the oldest entry (drop-oldest) corrupts the read pointer under concurrent drain and complicates ready/valid formal invariants. dropping the incoming write on <code>full</code> keeps the read port completely clean, holds the oldest buffered timeline intact, and guarantees an observable, single-cycle <code>overflow_pulse</code> that the testbench checks against exact frame loss.</p>
-        <p><strong>why separate gap and duplicate counters instead of resynchronizing silently?</strong> comparing each decoded 16-bit sequence number against <code>prev_seq</code> via modular unsigned subtraction flags both missing bursts and duplicate transmissions without renumbering the stream—matching the host-side <code>SequenceTracker</code> contract in stage 1.</p>
-        <p><strong>why 100 MHz timing closure matters on MAX 10 (speed grade 8):</strong> UART + 16-entry FIFO logic is small (~4% ALM target on 10M50), so hitting 100 MHz is straightforward; the real engineering receipt is the SDC constraint file, worst negative slack (WNS), total negative slack (TNS), and hold slack—not just claiming "100 MHz".</p>
+        <p><strong>why separate gap and duplicate counters instead of resynchronizing silently?</strong> comparing each decoded 16-bit sequence number against <code>prev_seq</code> via modular unsigned subtraction flags both missing bursts and duplicate transmissions without renumbering the stream — matching the host-side <code>SequenceTracker</code> contract in stage 1.</p>
+        <p><strong>why 100 MHz timing closure matters on MAX 10 (speed grade 8):</strong> UART + 16-entry FIFO logic is small (~4% ALM target on 10M50), so hitting 100 MHz is straightforward; the real engineering receipt is the SDC constraint file, worst negative slack (WNS), total negative slack (TNS), and hold slack — not just claiming "100 MHz".</p>
       </section>
 
       <section id="fifo-sim" class="sim-panel" aria-labelledby="sim-title">
