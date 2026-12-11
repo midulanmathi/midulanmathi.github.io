@@ -8,9 +8,9 @@
 }
 .record-shelf:not(.spines) summary { padding: 8px }
 .record-shelf:not(.spines) .catalogue { display: none }
-.record-shelf:not(.spines) cite { margin: 9px 0 4px; min-height: 2.1em }
+.record-shelf:not(.spines) summary cite { margin: 9px 0 4px; min-height: 2.1em }
 @container (max-width: 190px) {
-  .record-shelf:not(.spines) cite { min-height: 3.15em }
+  .record-shelf:not(.spines) summary cite { min-height: 3.15em }
 }
 @container (max-width: 144px) {
   .record-shelf:not(.spines) summary { padding: 6px }
@@ -31,7 +31,7 @@
   .sleeve::before { transition: transform .18s steps(3, end) }
 }
 @media (max-width: 500px) {
-  .record-shelf:has(> :nth-child(4):last-child):not(.spines) cite { min-height: 2.1em }
+  .record-shelf:has(> :nth-child(4):last-child):not(.spines) summary cite { min-height: 2.1em }
   .record-shelf:not(.spines) details:last-child:nth-child(odd) { flex-basis: 100% }
   .record-shelf:not(.spines) details:last-child:nth-child(odd) summary {
     display: grid; grid-template-columns: calc(50% - 12px) 1fr; column-gap: 18px; align-items: end;

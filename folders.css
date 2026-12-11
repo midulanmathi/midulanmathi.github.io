@@ -32,7 +32,7 @@
 .game-art img, .game-art svg { display: block; width: 100%; height: auto; aspect-ratio: 184 / 86; object-fit: cover; image-rendering: pixelated }
 .game-meta { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 5px; flex: 1 }
 .game-meta header { display: flex; justify-content: space-between; flex-wrap: wrap; align-items: baseline; gap: 4px 8px }
-.game-meta cite { font: 23px/1.05 VT323, monospace; color: var(--ink) }
+.game-meta header cite { font: 23px/1.05 VT323, monospace; color: var(--ink) }
 .game-meta small { font: 11px/1.3 var(--mono); color: var(--muted); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap }
 .game-meta p { margin: 0; font: 16px/1.45 var(--serif); color: var(--prose) }
 

@@ -9,7 +9,7 @@
 .disc-shelf:not(.spines) .disc-label {
   display: block; padding: 7px 8px; background: #6c9ee514; border-top: 1px solid #35507a;
 }
-.disc-shelf:not(.spines) cite { min-height: 2em; font: 21px/1 VT323, monospace }
+.disc-shelf:not(.spines) summary cite { min-height: 2em; font: 21px/1 VT323, monospace }
 .disc-shelf:not(.spines) .catalogue { position: absolute; bottom: 7px; right: 8px }
 @container (max-width: 135px) {
   .disc-shelf:not(.spines) .disc-label { padding-inline: 5px }
