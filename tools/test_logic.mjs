@@ -384,3 +384,81 @@ test('disc sound waits for the summary default action and skips a closed case', 
   await summary.click({ isTrusted: true });
   assert.equal(starts, 1);
 });
+
+test('both shelves keep the liner notes readable without scripting', () => {
+  for (const [page, count] of [['films', 18], ['listening', 22]]) {
+    const html = read(page + '.html');
+    assert.match(html, /class="view-switch"[^>]* hidden>/);
+    assert.match(html, /src="shelf\.js\?v=\d+" defer/);
+    const items = [...html.matchAll(/<details\b[^>]*>([\s\S]*?)<\/details>/g)];
+    assert.equal(items.length, count);
+    const ids = new Set();
+    for (const [, body] of items) {
+      assert.match(body, /^\s*<summary\b[^>]*>.*<cite>.+<\/cite>.*<\/summary>\s*<p>.+<\/p>\s*$/s);
+      ids.add(body.match(/class="catalogue"[^>]*>([^<]+)/)[1]);
+    }
+    assert.equal(ids.size, count);
+  }
+});
+
+test('shelf views keep the open note below its row and re-centre the tab on resize', () => {
+  const buttons = ['covers', 'spines'].map(view => ({
+    dataset: { view },
+    addEventListener(type, fn) { this[type] = fn; },
+    setAttribute(key, value) { this[key] = value; },
+  }));
+  const controls = { hidden: true, querySelectorAll: () => buttons };
+  let width = 900, resize;
+  const shelf = {
+    classList: { toggle(name, value) { this[name] = value; } },
+    getBoundingClientRect: () => ({ left: 32, width }),
+  };
+  function item(left, top, height) {
+    const summary = { offsetHeight: height };
+    const p = { style: { setProperty(key, value) { this[key] = value; } } };
+    return {
+      parentElement: shelf, offsetTop: top, open: false, summary, p,
+      getBoundingClientRect: () => shelf.classList.spines ? { left: 80, width: 46 } : { left, width: 216 },
+      querySelector: name => ({ summary, p })[name],
+      addEventListener(type, fn) { this[type] = fn; },
+    };
+  }
+  const active = item(260, 0, 210);
+  shelf.children = [item(32, 0, 231), active, item(32, 250, 300)];
+  const document = {
+    querySelector: () => controls,
+    querySelectorAll: selector => selector === '.shelf' ? [shelf] : shelf.children,
+  };
+  class ResizeObserver {
+    constructor(fn) { resize = fn; }
+    observe() {}
+  }
+  const window = { addEventListener(type, fn) { this[type] = fn; } };
+  runInNewContext(read('shelf.js'), { document, window, ResizeObserver });
+  assert.equal(controls.hidden, false);
+  active.open = true;
+  active.toggle();
+  const { style } = active.p;
+  assert.equal(style.width, '900px');
+  assert.equal(style.marginLeft, '-228px');
+  assert.equal(style.marginTop, '33px');
+  assert.equal(style['--tab'], '336px');
+  buttons[1].click();
+  assert.deepEqual(buttons.map(b => b['aria-pressed']), ['false', 'true']);
+  assert.equal(shelf.classList.spines, true);
+  assert.equal(style['--tab'], '71px');
+  assert.equal(active.open, true);
+  width = 262;
+  window.resize();
+  assert.equal(style.width, '262px');
+  buttons[0].click();
+  assert.equal(shelf.classList.spines, false);
+  assert.deepEqual(buttons.map(b => b['aria-pressed']), ['true', 'false']);
+  shelf.children[0].summary.offsetHeight = 245;
+  resize();
+  assert.equal(style.marginTop, '47px');
+  active.open = false;
+  width = 350;
+  resize();
+  assert.equal(style.width, '262px');
+});

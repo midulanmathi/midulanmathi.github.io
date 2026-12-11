@@ -13,6 +13,19 @@
     const full = ui.querySelector('.video-full');
     const time = ui.querySelector('output');
     const note = ui.querySelector('.video-status');
+    const transport = deck.closest('.cut').querySelector('.transport');
+    const state = transport.querySelector('span');
+    const signal = status => {
+      state.textContent = status;
+      state.classList.toggle('running', status === 'playing');
+      deck.classList.toggle('signal', status === 'playing');
+    };
+    transport.hidden = false;
+    v.addEventListener('playing', () => signal('playing'));
+    v.addEventListener('waiting', () => { if (!v.paused) signal('buffering'); });
+    v.addEventListener('pause', () => signal(v.ended ? 'ended' : 'paused'));
+    v.addEventListener('ended', () => signal('ended'));
+    v.addEventListener('emptied', () => signal('ready'));
     const update = () => {
       play.textContent = v.paused ? 'play' : 'pause';
       mute.textContent = v.muted ? 'unmute' : 'mute';
@@ -24,6 +37,7 @@
     };
     for (const event of ['durationchange','timeupdate','play','pause','ended','volumechange']) v.addEventListener(event, update);
     const restore = () => {
+      signal('unavailable');
       const hadFocus = ui.contains(document.activeElement);
       v.controls = true;
       ui.hidden = true;

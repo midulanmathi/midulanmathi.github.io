@@ -1,0 +1,21 @@
+/* Keep the terminal's peak ink for headings, selections and controls. */
+.inside {
+  --prose: #cadcf5;
+  --muted: #94afd3;
+  color: var(--prose);
+}
+.inside .lead, .catalog .cat-main span { color: var(--prose) }
+.inside .tag { font-size: 11px }
+.inside .tag-bench, .inside .tag-host { color: #afcaeb }
+.inside .spec-strip dt { color: var(--muted); font-size: 11px }
+.inside .spec-strip dd { color: #b3cbea }
+.source { color: var(--muted) }
+
+/* A single pair of sights at the outer edge of a directory or media frame. */
+.sights { position: relative }
+.sights::before, .sights::after {
+  content: ""; position: absolute; z-index: 1; pointer-events: none;
+  top: -1px; width: 7px; height: 7px; border-top: 1px solid var(--line-hi);
+}
+.sights::before { left: -1px; border-left: 1px solid var(--line-hi) }
+.sights::after { right: -1px; border-right: 1px solid var(--line-hi) }

@@ -1,33 +1,21 @@
-.disc-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-top: 18px }
-.disc-header h2 { margin: 0; padding: 0; border: 0 }
-.disc-header button:not([hidden]) { min-height: 40px; border: 1px solid #52769d; background: #0a1930; color: var(--ink); padding: 0 10px; font: 12px var(--mono); cursor: pointer }
-.disc-header button:is(:hover, :focus-visible, [aria-pressed="true"]) { background: var(--reverse); color: #091222; border-color: var(--reverse) }
-.disc-header button:focus-visible { outline: 2px solid #ebf7ff; outline-offset: 2px }
-
-.disc-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; align-items: start; margin: 14px 0 24px }
-@media (max-width: 760px) { .disc-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
-@media (max-width: 500px) { .disc-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } }
-
-.detail .disc { min-width: 0; margin: 0; border: 1px solid #476894; background: #09172e; box-shadow: 2px 2px #040a16 }
-.disc summary { display: block; cursor: pointer; list-style: none }
-.disc summary::-webkit-details-marker { display: none }
-.disc-art { display: block; border-left: 5px solid #2e4d78; background: #050d1e; overflow: hidden }
-.disc-art img { display: block; width: 100%; height: auto; aspect-ratio: 120 / 168; object-fit: cover; image-rendering: pixelated }
-.disc summary .disc-label { display: flex; align-items: start; justify-content: space-between; gap: 3px 6px; flex-wrap: wrap; min-height: 3.1em; padding: 7px 8px; font: 21px/1 VT323, monospace; background: #102444; border-top: 1px solid #35507a }
-.disc cite { font-style: normal; overflow-wrap: anywhere }
-.disc small { font: 10px/1.5 var(--mono); color: var(--muted) }
-.disc summary:is(:hover, :focus-visible) .disc-label,
-.disc[open] summary .disc-label { background: var(--reverse); color: #091222 }
-.disc summary:is(:hover, :focus-visible) small,
-.disc[open] summary small { color: #193152 }
-.disc summary:focus-visible { outline: 2px solid #ebf7ff; outline-offset: 2px }
-.disc summary:active img { opacity: .85 }
-.detail .disc p { margin: 0; padding: 9px 10px; font: 14px/1.44 var(--serif); color: #cde0f8; border-top: 1px solid #35507a; background: #071327 }
-
-@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  .disc[open] summary .disc-label { animation: case-click .22s steps(2, end) 1 }
-  @keyframes case-click { 0% { box-shadow: inset 0 -3px #d5efff } 100% { box-shadow: inset 0 0 transparent } }
+.disc-art { position: relative; display: block; background: #050d1e }
+.disc-art::after {
+  content: ""; position: absolute; inset: 0 auto 0 0; width: 10px;
+  background: linear-gradient(90deg, #07132799, #07132755), #7aaae222;
+  border-right: 1px solid #d2eaff70;
+  box-shadow: inset 2px 0 #10234988, inset 3px 0 #dfedff77, inset 6px 0 #10234988, inset 7px 0 #dfedff55;
 }
-@media (forced-colors: active) {
-  .disc[open] summary .disc-label { border-bottom: 2px solid Highlight }
+.disc-art img { aspect-ratio: 120 / 168 }
+.disc-shelf:not(.spines) .disc-label {
+  display: block; padding: 7px 8px; background: #6c9ee514; border-top: 1px solid #35507a;
+}
+.disc-shelf:not(.spines) cite { min-height: 2em; font: 21px/1 VT323, monospace }
+.disc-shelf:not(.spines) .catalogue { position: absolute; bottom: 7px; right: 8px }
+@container (max-width: 135px) {
+  .disc-shelf:not(.spines) .disc-label { padding-inline: 5px }
+  .disc-shelf:not(.spines) .catalogue { right: 5px }
+}
+@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
+  .disc[open] .disc-label { animation: case-click .22s steps(2, end) }
+  @keyframes case-click { from { box-shadow: inset 0 -3px #d5efff } to { box-shadow: inset 0 0 transparent } }
 }

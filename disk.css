@@ -1,14 +1,15 @@
 .ledger { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--line) }
-.ledger > li { border-bottom: 1px solid var(--line); padding: 18px 0 }
+.ledger > li { border-bottom: 1px solid var(--line); padding: 16px 0 12px }
 .project-row { display: grid; grid-template-columns: 4ch minmax(0, 1fr); gap: 8px 16px; align-items: baseline }
-.project-no { color: var(--muted); font: 12px/1.4 var(--mono) }
+.project-no { color: #b9d6fc; font: 500 12px/1.4 var(--mono) }
 .project-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px }
+.project-head .tag { display: block; align-self: first baseline; line-height: 1.4 }
 .project-title { font: 26px/1.15 var(--serif); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em }
 .project-title:is(:hover,:focus-visible) { color: white }
-.project-desc { margin: 8px 0 10px; font: 18px/1.42 var(--serif); color: #c4d7f1; max-width: 64ch }
-.project-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font: 12px/1.4 var(--mono); color: var(--muted) }
-.project-meta a { display: inline-flex; align-items: center; min-height: 36px; color: #b7d2f2 }
-.project-meta a[href*="inspect"], .project-meta a[href*="fifo-sim"] { color: var(--ink) }
+.project-desc { margin: 7px 0 4px; font: 18px/1.42 var(--serif); color: var(--prose); max-width: 64ch }
+.project-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; font: 12px/1.4 var(--mono); color: var(--muted) }
+.project-meta a { display: inline-flex; align-items: center; min-height: 32px; color: #b7d2f2 }
+.project-meta a[href*="inspect"], .project-meta a[href*="fifo-sim"] { color: var(--prose) }
 .project-meta a:hover { color: white }
 .sub-section { margin-top: 34px }
 .sub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 6px }

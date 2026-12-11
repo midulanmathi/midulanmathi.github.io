@@ -1,0 +1,76 @@
+.shelf-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px }
+.view-switch:not([hidden]) { display: inline-flex }
+.shelf-tools button {
+  min-height: 40px; padding: 0 12px; border: 1px solid #52769d;
+  background: var(--panel); color: var(--muted); cursor: pointer; font: 12px var(--mono);
+}
+.view-switch button + button { margin-left: -1px }
+.shelf-tools button:is(:hover, :focus-visible) { color: var(--ink); background: #19365a }
+.shelf-tools button[aria-pressed="true"] {
+  color: #071327; background: var(--reverse); border-color: var(--reverse); box-shadow: inset 0 -3px #88a9d2;
+}
+.shelf-tools button:active { box-shadow: inset 2px 2px #44658a }
+.shelf-tools button:focus-visible { z-index: 1 }
+.detail section:has(> .record-shelf):first-of-type { margin-top: 0 }
+
+.detail .shelf {
+  --columns: 4;
+  --gap: 12px;
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 18px var(--gap);
+  margin: 14px 0 26px;
+}
+.shelf details {
+  flex: 0 0 calc((100% + var(--gap)) / var(--columns) - var(--gap));
+  min-width: 0; container-type: inline-size;
+}
+@media (max-width: 760px) {
+  .detail .shelf { --columns: 3 }
+}
+@media (max-width: 500px) {
+  .detail .shelf { --columns: 2; --gap: 10px }
+}
+.shelf summary {
+  position: relative; display: block; list-style: none; cursor: pointer;
+  border: 1px solid #476894; background: #09172e; color: var(--ink); box-shadow: 2px 2px #040a16;
+}
+.shelf summary::-webkit-details-marker { display: none }
+.shelf summary:focus-visible { z-index: 1 }
+.shelf summary:active img { opacity: .85 }
+.shelf img { display: block; width: 100%; height: auto; object-fit: cover; image-rendering: pixelated }
+.shelf summary cite { display: block; font: 20px/1.05 VT323, monospace; overflow-wrap: anywhere; text-wrap: balance }
+.shelf small, .catalogue { display: block; font: 11px/1.35 var(--mono); color: var(--muted) }
+.shelf details[open] summary, .shelf summary:is(:hover, :focus-visible) {
+  color: #091222; background: var(--reverse); border-color: var(--reverse);
+}
+.shelf details[open] :is(small, .catalogue), .shelf summary:is(:hover, :focus-visible) :is(small, .catalogue) { color: #193152 }
+.shelf p {
+  position: relative; max-width: none; margin: 12px 0 0; padding: 12px clamp(12px, 2vw, 20px);
+  font: 16px/1.48 var(--serif); color: var(--prose); background: #071327;
+  border: 1px solid var(--line); border-top-color: var(--line-hi); overflow-wrap: anywhere; text-wrap: pretty;
+}
+.shelf p::before {
+  content: ""; position: absolute; left: var(--tab, 50%); top: -5px; width: 8px; height: 8px;
+  background: #071327; border: solid var(--line-hi); border-width: 1px 0 0 1px;
+  transform: translateX(-50%) rotate(45deg);
+}
+
+/* Each shade is the sleeve's mean RGB mixed into the cobalt base. */
+.detail .spines { gap: 14px 2px }
+.spines details { flex-basis: 46px }
+.spines summary {
+  height: 248px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  padding: 8px 0 10px; background: var(--shade); border-color: #53749f;
+  box-shadow: inset 2px 0 #bedfff24, inset -3px 0 #030c225e, 0 2px #050c1b;
+}
+.spines :is(.sleeve, .disc-art, small) { display: none }
+.spines .disc-label { display: contents }
+.spines summary cite { writing-mode: vertical-rl; text-orientation: sideways; font: 20px/1 VT323, monospace; height: calc(100% - 34px); min-height: 0 }
+.spines .catalogue { width: 100%; padding-bottom: 6px; text-align: center; border-bottom: 1px solid #87aedd70; color: #b8d0ee }
+.spines details[open] summary { transform: translateY(-3px); box-shadow: inset 2px 0 #eef8ff, 0 5px #52769d }
+@media (max-width: 500px) {
+  .spines details { flex-basis: 42px }
+  .shelf-tools button { padding-inline: 7px; font-size: 11.5px }
+}
+@media (forced-colors: active) {
+  .shelf-tools button[aria-pressed="true"], .shelf details[open] summary { outline: 2px solid Highlight }
+}

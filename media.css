@@ -1,6 +1,6 @@
 .detail details{border:1px solid #446890;margin:7px 0;padding:0 12px 8px;background:#08162c}.detail details:not([open]){padding-bottom:0}.detail summary{cursor:pointer;min-height:44px;align-content:center;color:#c8e2ff}.detail summary:focus-visible{outline:2px solid #e2f5ff}.detail details p{margin-top:4px}.detail video,.detail audio{display:block;margin:8px 0;width:min(100%,620px)}.detail video{height:auto;aspect-ratio:16/9;background:#040b16}.detail video.portrait-video{width:min(100%,290px);aspect-ratio:9/16}.detail details img{display:block;max-width:100%;height:auto}.detail details a{display:inline-block;padding-bottom:4px}.profile{display:grid;grid-template-columns:152px minmax(0,1fr);gap:24px;align-items:start;margin:20px 0 24px}.profile p{margin:0 0 12px}
 .buf-meta{display:flex;align-items:center;gap:10px;margin:0 0 .9em;font:11.5px/1.4 var(--mono);color:var(--muted)}
-.buf-state{padding:1px 6px;border:1px solid #35527d;background:#0b1b38;color:#9cc8f7;font-size:10px;letter-spacing:.05em;text-transform:uppercase}
+.buf-state{padding:1px 6px;border:1px solid #35527d;background:#0b1b38;color:var(--muted);font-size:11px;letter-spacing:.05em;text-transform:uppercase}
 .buf-state.editing{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber)}
 .bio-lead{margin:0 0 12px;min-height:1.45em;font:clamp(21px,2.2vw,25px)/1.32 var(--serif);color:var(--ink)}
 .bio-lead button{padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
@@ -36,27 +36,52 @@
 .portrait-frame figcaption{padding:5px 7px;border-top:1px solid #2b436b;background:#091730;font:10px/1.3 var(--mono);color:var(--muted);display:flex;justify-content:space-between}
 .dir-block{margin:24px 0 0;border:1px solid var(--line);background:#071327}
 .dir-cmd{padding:7px 12px;border-bottom:1px solid #2b436b;background:#0e2040;font:12px/1.3 var(--mono);color:var(--muted)}
-.dir-cmd b{font-weight:normal;color:var(--ink)}
+.dir-cmd b{font-weight:normal;color:var(--prose)}
 .dir-list{list-style:none;margin:0;padding:0;font:13px/1.4 var(--mono)}
 .dir-list li{border-bottom:1px solid #1e3357}
 .dir-list li:last-child{border-bottom:0}
 .dir-list a{display:grid;grid-template-columns:12ch 14ch minmax(0,1fr) auto;gap:4px 12px;align-items:baseline;min-height:44px;padding:10px 12px;text-decoration:none}
 .dir-list a:is(:hover,:focus-visible){background:#142b52}
-.dir-list .perm{color:#6f8eb8;font-size:11px}
-.dir-list .name{color:var(--ink);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
-.dir-list .desc{color:var(--muted);font-family:var(--serif);font-size:16px}
+.dir-list .perm{color:#86a4cb;font-size:11px}
+.dir-list .name{color:var(--prose);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:.16em}
+.dir-list a:is(:hover,:focus-visible) .name{color:var(--ink)}
+.dir-list .desc{color:#afc6e5;font-family:var(--serif);font-size:16px}
 .dir-list .dot-entry a{background:#0b1a36}
 .dir-list .dot-entry a:is(:hover,:focus-visible){background:#1a335c}
 .dir-list .dot-entry .name{color:var(--amber)}
-.dir-list .dot-badge{font-size:10px;letter-spacing:.05em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-line);background:var(--amber-bg);padding:1px 6px}
+.dir-list .dot-badge{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:var(--amber);border:1px solid var(--amber-line);background:var(--amber-bg);padding:1px 6px}
 @media(max-width:640px){.profile{grid-template-columns:1fr;gap:16px}.portrait-frame{width:152px}.dir-list a{grid-template-columns:1fr auto}.dir-list .perm{display:none}.dir-list .desc{grid-column:1/-1}}
 .wave{max-width:620px;background:#070f22;border:1px solid #446890;padding:8px}.detail .wave img{width:100%;height:56px}.seek-control:not([hidden]){display:grid;grid-template-columns:1fr auto;gap:0 8px;align-items:center;font-size:12px}.seek-control output{font-variant-numeric:tabular-nums}.seek-control input{grid-column:1/-1;width:100%;height:34px;margin:0;accent-color:#98d4f8}.seek-control input:focus-visible{outline:2px solid #e2f5ff}
 .cue-bank{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:6px}.cue-bank button{min-height:44px;padding:4px 8px;border:1px solid #446890;background:#112442;color:#c8e2ff;font:inherit;text-align:left;cursor:pointer}.cue-bank button:hover{background:#1b3658}.cue-bank button:focus-visible{outline:2px solid #e2f5ff}
 .detail audio[hidden]{display:none}.deck-play{grid-column:1;grid-row:1;justify-self:start;min-height:44px;padding:4px 10px;border:1px solid #446890;background:#112442;color:#c8e2ff;font:inherit;cursor:pointer}.deck-play:hover{background:#1b3658}.deck-play:focus-visible{outline:2px solid #e2f5ff}.seek-control label{grid-column:1/-1;grid-row:2;margin-top:4px;color:#a0c3df}.seek-control output{grid-column:2;grid-row:1}
-.seek-control:not([hidden]){grid-template-columns:1fr auto auto}.deck-led{grid-column:2;grid-row:1;width:6px;height:6px;background:#37516c}.seek-control output{grid-column:3}.signal .deck-led{background:#b2e4ff;box-shadow:0 0 5px #80c8ff80}
+.seek-control:not([hidden]){grid-template-columns:minmax(0,1fr) auto auto}.deck-led{grid-column:2;grid-row:1;width:6px;height:6px;background:#37516c}.seek-control output{grid-column:3}.signal .deck-led{background:#b2e4ff;box-shadow:0 0 5px #80c8ff80}
 @media(prefers-reduced-motion:no-preference) and (prefers-contrast:no-preference) and (forced-colors:none){.signal .deck-led{animation:deck-lock .6s steps(1,end) 1}@keyframes deck-lock{0%{opacity:.4}35%{opacity:.7}70%{opacity:1}}}
 @media(forced-colors:active){.deck-led{display:none}}
-.deck-plot{position:relative;grid-column:1/-1;margin:4px 0 8px;border:1px solid #37516c}.deck-plot::after{content:"";position:absolute;top:0;bottom:0;left:clamp(0px,var(--head,0%),calc(100% - 2px));width:2px;background:#caecff;pointer-events:none}.detail .deck-plot img{display:block;pointer-events:none}.seek-control .deck-plot input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}.deck-plot:focus-within{outline:2px solid #e2f5ff;outline-offset:2px}.deck-plot:hover{border-color:#98d4f8}
+.deck-plot{position:relative;grid-column:1/-1;margin:4px 0 14px;border:1px solid #37516c}.deck-plot::after{content:"";position:absolute;top:0;pointer-events:none}.detail .deck-plot img{display:block;pointer-events:none}.seek-control .deck-plot input{position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:ew-resize;opacity:0}.deck-plot:focus-within{outline:2px solid #e2f5ff;outline-offset:2px}.deck-plot:hover{border-color:#98d4f8}
 @media(forced-colors:active){.deck-plot{border-color:CanvasText}.deck-plot:focus-within{outline-color:Highlight}.deck-plot::after{background:CanvasText;forced-color-adjust:none}}
-.cut summary small{display:inline-block;margin-inline-start:.35em;color:#a0c3df;font-variant-numeric:tabular-nums;white-space:nowrap}.cut p{max-width:48ch}
+.cut summary small{display:inline-block;margin-inline-start:.35em;color:#a0c3df;font-variant-numeric:tabular-nums;white-space:nowrap}
 .cut:target{border-color:#a0cef0}.cut{scroll-margin-top:12px}
+
+/* One ruler for both transports. The waveform keeps its full seek target. */
+.media-links { padding-inline: 13px }
+.detail details p { font: 16px/1.46 var(--serif); color: var(--prose); max-width: 620px }
+.detail details[open] summary { color: var(--ink) }
+.detail details a { font-size: 12px; color: var(--muted) }
+.detail details a:is(:hover, :focus-visible) { color: var(--ink) }
+.detail .wave + audio + p { margin: 10px 0 6px }
+.detail #audio details > a + p { margin-top: 22px }
+.detail details {
+  --ticks: repeating-linear-gradient(to right, #688bb6 0 1px, transparent 1px 4%);
+  --thumb: #cae2ff;
+}
+.deck-plot::before {
+  content: ""; position: absolute; inset: 100% 0 auto; height: 5px; background: var(--ticks);
+}
+.deck-plot::after {
+  width: 10px; left: clamp(0px, calc(var(--head, 0%) - 5px), calc(100% - 10px)); bottom: -6px;
+  background: linear-gradient(var(--thumb) 0 0) center / 2px 100% no-repeat,
+    linear-gradient(var(--thumb) 0 0) bottom / 10px 10px no-repeat;
+}
+@media (forced-colors: active) {
+  .deck-plot::after { width: 2px; background: CanvasText; left: min(var(--head, 0%), calc(100% - 2px)) }
+}

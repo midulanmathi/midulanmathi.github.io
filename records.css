@@ -1,27 +1,41 @@
-.record-shelf { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: start; gap: 12px; margin: 14px 0 22px }
-@media (max-width: 740px) { .record-shelf { grid-template-columns: repeat(3, minmax(0, 1fr)) } }
-@media (max-width: 500px) { .record-shelf { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px } }
+@media (min-width: 761px) {
+  .detail .record-shelf:has(> :nth-child(5):last-child) { --columns: 5 }
+  .detail .record-shelf:has(> :nth-child(3n):last-child) { --columns: 3 }
+}
+@media (min-width: 501px) and (max-width: 760px) {
+  .detail .record-shelf:has(> :nth-child(4):last-child) { --columns: 2 }
+  .record-shelf:has(> :nth-child(5):last-child):not(.spines) { justify-content: center }
+}
+.record-shelf:not(.spines) summary { padding: 8px }
+.record-shelf:not(.spines) .catalogue { display: none }
+.record-shelf:not(.spines) cite { margin: 9px 0 4px; min-height: 2.1em }
+@container (max-width: 190px) {
+  .record-shelf:not(.spines) cite { min-height: 3.15em }
+}
+@container (max-width: 144px) {
+  .record-shelf:not(.spines) summary { padding: 6px }
+  .record-shelf:not(.spines) small { min-height: 2.7em }
+}
 
-.detail .record { margin: 0; min-width: 0; border: 1px solid #41618b; background: #09172e }
-.record summary { display: block; cursor: pointer; padding: 8px; list-style: none }
-.record summary::-webkit-details-marker { display: none }
-.record summary cite { display: block; min-height: 2.15em; margin-top: 8px; font: 20px/1.05 VT323, monospace; font-style: normal; overflow-wrap: anywhere; color: var(--ink) }
-.record summary small { display: block; margin-top: 2px; font: 10px/1.2 var(--mono); color: var(--muted) }
-.record summary:is(:hover, :focus-visible),
-.record[open] summary { background: var(--reverse); color: #091222 }
-.record summary:is(:hover, :focus-visible) cite,
-.record[open] summary cite { color: #091222 }
-.record summary:is(:hover, :focus-visible) small,
-.record[open] summary small { color: #193152 }
-.record summary:focus-visible { outline: 2px solid #ebf7ff; outline-offset: 2px }
-.detail .record p { margin: 0; padding: 8px 10px; font: 14px/1.44 var(--serif); color: #cde0f8; border-top: 1px solid #35507a; background: #071327 }
-
-.sleeve { position: relative; display: block; aspect-ratio: 1; margin-right: 10%; isolation: isolate }
-.sleeve::before { content: ""; position: absolute; z-index: -1; inset: 7% 0; border-radius: 100%; background: repeating-radial-gradient(circle, #22324d 0 2px, #0d1626 2px 4px); transform: translateX(7%) }
-.record[open] .sleeve::before { transform: translateX(15%) }
-.sleeve img { display: block; width: 100%; height: 100%; object-fit: cover; border: 1px solid #7fa2cc; box-shadow: inset 3px 0 #ffffff24; image-rendering: pixelated }
-
-@media (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
-  .record[open] .sleeve::before { animation: record-out .16s steps(2, end) 1 }
-  @keyframes record-out { from { transform: translateX(7%) } to { transform: translateX(15%) } }
+.sleeve { position: relative; display: block; aspect-ratio: 1; width: 78%; isolation: isolate }
+.sleeve::before {
+  content: ""; position: absolute; z-index: -1; inset: 2%; border-radius: 50%;
+  border: 1px solid #537199; transform: translateX(11%);
+  background: radial-gradient(circle, #091427 2%, #a7caed 2% 5%, #335685 5% 35%, #96b8e1 35% 36%, transparent 36%),
+    conic-gradient(from 45deg, transparent, #b6def933 12%, transparent 21% 50%, #b6def933 62%, transparent 71%),
+    repeating-radial-gradient(circle, #20324e 0 1px, #0c172b 1px 3px);
+}
+.record[open] .sleeve::before { transform: translateX(31%) }
+.sleeve img { position: relative; border: 1px solid #7fa2cc; aspect-ratio: 1 }
+@media (prefers-reduced-motion: no-preference) {
+  .sleeve::before { transition: transform .18s steps(3, end) }
+}
+@media (max-width: 500px) {
+  .record-shelf:has(> :nth-child(4):last-child):not(.spines) cite { min-height: 2.1em }
+  .record-shelf:not(.spines) details:last-child:nth-child(odd) { flex-basis: 100% }
+  .record-shelf:not(.spines) details:last-child:nth-child(odd) summary {
+    display: grid; grid-template-columns: calc(50% - 12px) 1fr; column-gap: 18px; align-items: end;
+  }
+  .record-shelf details:last-child:nth-child(odd) .sleeve { grid-row: 1/3 }
+  .record-shelf:not(.spines) details:last-child:nth-child(odd) small { align-self: start }
 }
