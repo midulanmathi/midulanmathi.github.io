@@ -6,8 +6,9 @@
 .project-title { font: 26px/1.15 var(--serif); color: var(--ink); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .15em }
 .project-title:is(:hover,:focus-visible) { color: white }
 .project-desc { margin: 8px 0 10px; font: 18px/1.42 var(--serif); color: #c4d7f1; max-width: 64ch }
-.project-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font: 12px/1.4 var(--mono); color: var(--muted) }
-.project-meta a { display: inline-flex; align-items: center; min-height: 36px; color: #c9e1ff }
+.project-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 18px; font: 12px/1.4 var(--mono); color: var(--muted) }
+.project-meta a { display: inline-flex; align-items: center; min-height: 36px; color: #b7d2f2 }
+.project-meta a[href*="inspect"], .project-meta a[href*="fifo-sim"] { color: var(--ink) }
 .project-meta a:hover { color: white }
 .sub-section { margin-top: 34px }
 .sub-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px; margin-bottom: 6px }

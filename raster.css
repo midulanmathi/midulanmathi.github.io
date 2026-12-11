@@ -16,6 +16,11 @@ body::after {
     repeating-linear-gradient(0deg, transparent 0 2px, #02091e22 2px 3px),
     repeating-linear-gradient(90deg, transparent 0 3px, #02091e0b 3px 4px);
 }
+body:not(.home-page)::after {
+  background:
+    repeating-linear-gradient(0deg, transparent 0 2px, #02091e14 2px 3px),
+    repeating-linear-gradient(90deg, transparent 0 3px, #02091e08 3px 4px);
+}
 @media (forced-colors: active), (prefers-contrast: more), print {
   body::before, body::after { display: none }
 }

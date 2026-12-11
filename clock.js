@@ -7,8 +7,10 @@
     // Sample the middle of each 10 µs cell, not the transition itself.
     const x = 93 + 26 * cycle;
     const time = 5 + 10 * cycle;
-    const states = [2, 4, 8, 16].map(d => `÷${d} ${Math.floor(cycle / (d / 2)) % 2 ? 'low' : 'high'}`);
-    const text = `${time} µs · ${states.join(' · ')}`;
+    const bits = [16, 8, 4, 2].map(d => (Math.floor(cycle / (d / 2)) % 2 ? 0 : 1));
+    const word = bits.join('');
+    const states = [2, 4, 8, 16].map((d, i) => `÷${d} ${bits[3 - i] ? 'high' : 'low'}`);
+    const text = `${time} µs · ÷16..÷2 = ${word} · ${states.join(' · ')}`;
     cursor.setAttribute('x1', x);
     cursor.setAttribute('x2', x);
     readout.value = text;

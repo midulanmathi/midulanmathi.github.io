@@ -23,11 +23,21 @@
       time.textContent = `${clock(v.currentTime)} / ${seek.disabled ? '–:––' : clock(v.duration)}`;
     };
     for (const event of ['durationchange','timeupdate','play','pause','ended','volumechange']) v.addEventListener(event, update);
-    const restore = () => { v.controls = true; ui.hidden = true; deck.classList.remove('enhanced'); };
+    const restore = () => {
+      const hadFocus = ui.contains(document.activeElement);
+      v.controls = true;
+      ui.hidden = true;
+      deck.classList.remove('enhanced');
+      if (hadFocus) v.focus();
+    };
     play.addEventListener('click', async () => {
       if (!v.paused) return v.pause();
       try { note.textContent = ''; await v.play(); }
-      catch { if(v.error) restore(); else note.textContent = 'could not start playback. try again.'; }
+      catch (err) {
+        if (err && err.name === 'AbortError' && (!deck.closest('details')?.open || v.paused)) return;
+        if (v.error) restore();
+        else note.textContent = 'could not start playback. try again.';
+      }
     });
     v.addEventListener('error', restore);
     seek.addEventListener('input', () => { v.currentTime = Number(seek.value); update(); });

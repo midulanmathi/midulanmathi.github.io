@@ -4,7 +4,7 @@
   const hex = b => (b & 0xFF).toString(16).toUpperCase().padStart(2, '0');
   const get = id => document.getElementById(id);
 
-  // Exact port of host/protocol.py and Core/Src/protocol.c (CRC-8/SMBUS, poly 0x07)
+  // Port of host/protocol.py and Core/Src/protocol.c (CRC-8/SMBUS, poly 0x07)
   function crc8(bytes) {
     let r = 0;
     for (const byte of bytes) {
@@ -34,14 +34,41 @@
     };
   }
 
-  // Exact port of host/stream.py StreamParser + SequenceTracker with wire provenance
-  function runStream(wireItems, chunkSize) {
+  // Independent literal bytes emitted by Core/Src/protocol.c (test_encoder.c / test_known_packet)
+  const C_FIXTURES = [
+    [0xAA, 0x00, 0x00, 0x00, 0x00, 0x2E], // seq=0, sample=0
+    [0xAA, 0x01, 0x00, 0x03, 0x00, 0x07], // seq=1, sample=3
+    [0xAA, 0x02, 0x00, 0x06, 0x00, 0x7C], // seq=2, sample=6
+    [0xAA, 0x03, 0x00, 0x09, 0x00, 0xA9], // seq=3, sample=9
+    [0xAA, 0x04, 0x00, 0x0C, 0x00, 0x8A], // seq=4, sample=12
+    [0xAA, 0x05, 0x00, 0x0F, 0x00, 0xA3], // seq=5, sample=15
+  ];
+  const KNOWN_PACKET = [0xAA, 0x88, 0x13, 0x50, 0xC3, 0xFB]; // seq=5000, sample=50000 (16-bit serialization test)
+
+  // Startup oracle self-check against independent SMBUS vector & C-encoded literal fixture
+  const smbusCheck = crc8([0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39]) === 0xF4;
+  const knownDecoded = decodePacket(KNOWN_PACKET);
+  const knownEncoded = encodePacket(5000, 50000);
+  const oracleOk = smbusCheck
+    && knownDecoded?.seq === 5000
+    && knownDecoded?.sample === 50000
+    && KNOWN_PACKET.every((b, i) => b === knownEncoded[i]);
+  console.assert(oracleOk, 'Protocol oracle self-check failed');
+  const oracleWarn = get('oracle-warn');
+  if (oracleWarn && !oracleOk) {
+    oracleWarn.hidden = false;
+    oracleWarn.textContent = 'self-check failed: browser CRC/packet port diverged from C fixture.';
+  }
+
+  // Exact port of host/stream.py StreamParser + SequenceTracker with incremental chunk stepping
+  function runStream(wireItems, chunkSize, maxChunks = Infinity) {
     const buffer = [];
     let discarded = 0;
     let invalidCandidates = 0;
     const accepted = [];
     const events = [];
-    const fates = wireItems.map(() => ({ cls: 'b-discard', tag: 'drop' }));
+    const fates = wireItems.map(() => ({ cls: 'b-pending', tag: 'wait' }));
+    const chunkStarts = new Set();
 
     let last = null;
     let missing = 0;
@@ -76,10 +103,15 @@
       last = seq;
     }
 
-    let chunksFed = 0;
-    for (let offset = 0; offset < wireItems.length; offset += chunkSize) {
-      chunksFed += 1;
+    const totalChunks = Math.ceil(wireItems.length / chunkSize);
+    const limitChunks = Math.min(totalChunks, maxChunks);
+    let totalFed = 0;
+
+    for (let c = 0; c < limitChunks; c++) {
+      const offset = c * chunkSize;
+      chunkStarts.add(offset);
       const slice = wireItems.slice(offset, offset + chunkSize);
+      totalFed += slice.length;
       for (const item of slice) buffer.push(item);
 
       while (true) {
@@ -130,10 +162,17 @@
         observeSeq(pkt.seq, pkt.sample, pkt.crc, candItems[0].idx);
         buffer.splice(0, PACKET_SIZE);
       }
+
+      if (maxChunks !== Infinity) {
+        events.push({
+          kind: 'dim',
+          text: `[read ${String(c + 1).padStart(2, '0')}] fed ${totalFed}/${wireItems.length} B -> decoded ${accepted.length}, buffered ${buffer.length} B`,
+        });
+      }
     }
 
     for (const rem of buffer) {
-      fates[rem.idx] = { cls: 'b-discard', tag: 'buf' };
+      fates[rem.idx] = { cls: 'b-buffered', tag: 'buf' };
     }
 
     return {
@@ -144,25 +183,28 @@
       invalidCandidates,
       discarded,
       buffered: buffer.length,
-      totalFed: wireItems.length,
-      chunksFed,
+      totalFed,
+      totalBytes: wireItems.length,
+      chunksFed: limitChunks,
+      totalChunks,
+      chunkStarts,
       fates,
       events,
     };
   }
 
   function buildScenario(name) {
-    const baseFrames = Array.from({ length: 6 }, (_, i) => encodePacket(i, i * 3));
+    const baseFrames = C_FIXTURES.map(f => f.slice());
     if (name === 'clean') {
       const bytes = baseFrames.flat().map((val, idx) => ({ val, fault: false, idx }));
       return {
-        note: 'six deterministic C-encoder frames (seq 0..5, sample = seq × 3). every byte resolves cleanly regardless of chunk split.',
+        note: 'six literal C-encoder frames (seq 0..5, sample = seq × 3). click "reset" then "feed next chunk" to watch partial frames wait in the rolling buffer across misaligned reads.',
         wire: bytes,
       };
     }
     if (name === 'flip') {
       const mod = baseFrames.map(f => f.slice());
-      mod[2][3] ^= 0x01; // mirrors test_fault_recovery["flip"]
+      mod[2][3] ^= 0x01;
       const flat = mod.flat();
       return {
         note: 'bit 0 flipped in frame 2 sample byte (offset 15). CRC-8 fails, parser drops 1 byte at a time across the damaged frame, resyncs on frame 3, and reports missing = 1.',
@@ -171,7 +213,7 @@
     }
     if (name === 'delete') {
       const mod = baseFrames.map(f => f.slice());
-      mod[2].splice(3, 1); // mirrors test_fault_recovery["delete"]
+      mod[2].splice(3, 1);
       const flat = mod.flat();
       return {
         note: 'one byte deleted from frame 2 (offset 15). the remaining stream shifts by 1 byte; CRC rejects the malformed 6-byte window, parser slides byte-by-byte until frame 3 0xAA, and reports missing = 1.',
@@ -180,7 +222,7 @@
     }
     if (name === 'insert') {
       const mod = baseFrames.map(f => f.slice());
-      mod[2].splice(3, 0, 0x99); // mirrors test_fault_recovery["insert"]
+      mod[2].splice(3, 0, 0x99);
       const flat = mod.flat();
       return {
         note: 'spurious byte 0x99 inserted inside frame 2 (offset 15). CRC fails, damaged bytes are discarded, and resync locks onto frame 3 with missing = 1.',
@@ -188,7 +230,6 @@
       };
     }
     if (name === 'false-sync') {
-      // Prepends noise including duplicated 0xAA bytes + stray 0xAA mid-stream
       const lead = [0x11, 0xAA, 0xAA, 0x99];
       const pieces = [
         ...lead.map(v => ({ val: v, fault: true })),
@@ -201,7 +242,22 @@
         ...baseFrames[5].map(v => ({ val: v, fault: false })),
       ];
       return {
-        note: 'noise containing false 0xAA headers (11 AA AA 99 before frame 0, plus stray AA before frame 3). because CRC failure drops only 1 byte instead of 6, zero real frames are swallowed (decoded = 6, missing = 0).',
+        note: 'noise containing false 0xAA headers (11 AA AA 99 before frame 0, plus stray AA before frame 3). because CRC failure drops 1 byte instead of 6, these overlapping candidates reject cleanly and all 6 real frames decode.',
+        wire: pieces.map((x, idx) => ({ ...x, idx })),
+      };
+    }
+    if (name === 'crc-collision') {
+      // Concrete counterexample: 2-byte noise AA D2 before genuine frame 0 (AA 00 00 00 00 2E)
+      // produces AA D2 AA 00 00 00 whose CRC-8/SMBUS is 0x00, swallowing frame 0 with 0 invalid candidates!
+      const pieces = [
+        { val: 0xAA, fault: true },
+        { val: 0xD2, fault: true },
+        ...baseFrames[0].map(v => ({ val: v, fault: false })),
+        ...baseFrames[1].map(v => ({ val: v, fault: false })),
+        ...baseFrames[2].map(v => ({ val: v, fault: false })),
+      ];
+      return {
+        note: 'prefix frame 0 with AA D2 and the first six bytes (AA D2 AA 00 00 00) pass CRC. the parser accepts a false sequence of 43730 and loses frame 0. the jump to 1 looks like 21,806 missing frames — even though every byte is accounted for.',
         wire: pieces.map((x, idx) => ({ ...x, idx })),
       };
     }
@@ -210,29 +266,56 @@
     const frames = seqs.map((s, i) => encodePacket(s, (i + 1) * 100));
     const flat = frames.flat();
     return {
-      note: 'exact tests/test_protocol.py sequence vector: [65534, 65535, 0, 2, 2, 1, 3]. proves 65535 → 0 rollover succeeds while separating gap at 1 (missing = 1), duplicate 2 (duplicates = 1), and late 1 (stale = 1).',
+      note: 'exact tests/test_protocol.py sequence vector: [65534, 65535, 0, 2, 2, 1, 3]. verifies 65535 → 0 rollover while separating gap at 1 (missing = 1), duplicate 2 (duplicates = 1), and late 1 (stale = 1).',
       wire: flat.map((val, idx) => ({ val, fault: idx >= 18 && idx < 36, idx })),
     };
   }
 
+  const HASH_MAP = {
+    'clean': 'clean',
+    'flip': 'flip',
+    'delete': 'delete',
+    'insert': 'insert',
+    'false-sync': 'false-sync',
+    'crc-collision': 'crc-collision',
+    'wrap': 'sequence',
+    'sequence': 'sequence',
+  };
+
   let currentScenario = 'clean';
+  let stepLimit = Infinity;
   const chunkSelect = get('chunk-size');
   const scenarioBtns = [...document.querySelectorAll('.fault-btn[data-scenario]')];
+  const stepNextBtn = get('step-next');
+  const stepAllBtn = get('step-all');
+  const stepResetBtn = get('step-reset');
+
+  function syncScenarioButtons() {
+    scenarioBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.scenario === currentScenario)));
+  }
 
   function renderStream() {
     const chunkSize = parseInt(chunkSelect.value, 10) || 17;
     const { note, wire } = buildScenario(currentScenario);
-    const res = runStream(wire, chunkSize);
+    const res = runStream(wire, chunkSize, stepLimit);
 
     get('scenario-note').textContent = note;
-    get('tape-meta').textContent = `${res.totalFed} bytes · ${res.chunksFed} chunk${res.chunksFed === 1 ? '' : 's'} of ≤${chunkSize} B`;
+    get('tape-meta').textContent = stepLimit === Infinity
+      ? `${res.totalFed} bytes · ${res.chunksFed} chunk${res.chunksFed === 1 ? '' : 's'} of ≤${chunkSize} B`
+      : `step ${res.chunksFed}/${res.totalChunks} · fed ${res.totalFed}/${res.totalBytes} B · buffered ${res.buffered} B`;
+
+    const done = res.chunksFed === res.totalChunks;
+    const moveFocus = done && (document.activeElement === stepNextBtn || document.activeElement === stepAllBtn);
+    stepNextBtn.disabled = stepAllBtn.disabled = done;
+    if (moveFocus) stepResetBtn.focus({ preventScroll: true });
 
     const tape = get('wire-tape');
     tape.textContent = '';
     wire.forEach((item, i) => {
       const fate = res.fates[i];
       const cell = document.createElement('span');
-      cell.className = `byte-cell ${fate.cls}${item.fault ? ' b-fault' : ''}`.trim();
+      const chunkMark = res.chunkStarts.has(i) && i > 0 ? ' b-chunk-start' : '';
+      cell.className = `byte-cell ${fate.cls}${item.fault ? ' b-fault' : ''}${chunkMark}`.trim();
       cell.title = `byte ${i}: 0x${hex(item.val)} (${fate.tag})`;
       const b = document.createElement('b');
       b.textContent = hex(item.val);
@@ -256,45 +339,121 @@
 
     const accounted = res.discarded + res.accepted.length * PACKET_SIZE + res.buffered;
     const pass = accounted === res.totalFed;
-    const inv = get('invariant');
-    inv.innerHTML = `<span>byte conservation: discarded (${res.discarded}) + decoded×6 (${res.accepted.length * PACKET_SIZE}) + buffered (${res.buffered}) = ${accounted} / ${res.totalFed} fed</span><strong>${pass ? 'INVARIANT PASS' : 'INVARIANT FAIL'}</strong>`;
+    get('byte-sum').textContent = `${res.discarded} discarded + ${res.accepted.length} × ${PACKET_SIZE} decoded + ${res.buffered} buffered = ${accounted} / ${res.totalFed} B fed`;
+    get('byte-check').textContent = pass ? 'INVARIANT PASS' : 'INVARIANT FAIL';
 
     const log = get('trace-log');
     log.textContent = '';
     const code = document.createElement('code');
-    res.events.forEach((ev, idx) => {
+    if (res.events.length === 0) {
       const line = document.createElement('span');
-      line.className = ev.kind === 'warn' ? 'ev-warn' : ev.kind === 'dim' ? 'ev-dim' : 'ev-ok';
-      line.textContent = ev.text + (idx < res.events.length - 1 ? '\n' : '');
+      line.className = 'ev-dim';
+      line.textContent = '[ready] 0 chunks fed — click "feed next chunk" or "run all".';
       code.appendChild(line);
-    });
+    } else {
+      res.events.forEach((ev, idx) => {
+        const line = document.createElement('span');
+        line.className = ev.kind === 'warn' ? 'ev-warn' : ev.kind === 'dim' ? 'ev-dim' : 'ev-ok';
+        line.textContent = ev.text + (idx < res.events.length - 1 ? '\n' : '');
+        code.appendChild(line);
+      });
+    }
     log.appendChild(code);
+    log.scrollTop = log.scrollHeight;
+  }
+
+  function selectScenario(name, updateHash = false) {
+    currentScenario = name;
+    stepLimit = Infinity;
+    syncScenarioButtons();
+    renderStream();
+    if (updateHash && window.history?.replaceState) {
+      const frag = name === 'sequence' ? 'wrap' : name;
+      const url = new URL(window.location.href);
+      url.hash = frag === 'clean' ? '' : frag;
+      window.history.replaceState(null, '', url.href);
+    }
   }
 
   scenarioBtns.forEach(btn => {
-    btn.addEventListener('click', () => {
-      currentScenario = btn.dataset.scenario;
-      scenarioBtns.forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
-      renderStream();
-    });
+    btn.addEventListener('click', () => selectScenario(btn.dataset.scenario, true));
   });
-  chunkSelect.addEventListener('change', renderStream);
+  chunkSelect.addEventListener('change', () => {
+    if (stepLimit !== Infinity) stepLimit = 0;
+    renderStream();
+  });
+  stepNextBtn.addEventListener('click', () => {
+    stepLimit += 1;
+    renderStream();
+  });
+  stepAllBtn.addEventListener('click', () => {
+    stepLimit = Infinity;
+    renderStream();
+  });
+  stepResetBtn.addEventListener('click', () => {
+    stepLimit = 0;
+    renderStream();
+    stepNextBtn.focus({ preventScroll: true });
+  });
 
-  // Panel 02: 48-bit single-frame CRC probe
-  const fixtures = [
-    encodePacket(0, 0),       // AA 00 00 00 00 2E
-    encodePacket(1, 3),       // AA 01 00 03 00 07
-    encodePacket(2, 6),       // AA 02 00 06 00 7C
-    encodePacket(3, 9),       // AA 03 00 09 00 A9
-    encodePacket(5000, 50000) // AA 88 13 50 C3 FB (test_known_packet)
+  function applyHash() {
+    const raw = window.location.hash.replace(/^#/, '').toLowerCase();
+    selectScenario(Object.hasOwn(HASH_MAP, raw) ? HASH_MAP[raw] : 'clean');
+  }
+  window.addEventListener('hashchange', applyHash);
+
+  // Panel 02: 48-bit single-frame CRC probe (in-place DOM updates preserve focus & animation state)
+  const probeFixtures = [
+    C_FIXTURES[0],
+    C_FIXTURES[1],
+    C_FIXTURES[2],
+    C_FIXTURES[3],
+    KNOWN_PACKET,
   ];
   const byteLabels = ['byte 0 · sync', 'byte 1 · seq lo', 'byte 2 · seq hi', 'byte 3 · sample lo', 'byte 4 · sample hi', 'byte 5 · wire crc'];
 
   const frameSelect = get('frame');
   const flipMask = [0, 0, 0, 0, 0, 0];
+  const byteHexEls = [];
+  const bitBtnMatrix = [];
+
+  function initProbeMatrix() {
+    const matrix = get('bit-matrix');
+    matrix.textContent = '';
+    for (let byteIdx = 0; byteIdx < PACKET_SIZE; byteIdx++) {
+      const box = document.createElement('div');
+      box.className = 'byte-box';
+      const head = document.createElement('header');
+      const lbl = document.createElement('span');
+      lbl.textContent = byteLabels[byteIdx];
+      const hexStrong = document.createElement('strong');
+      head.append(lbl, hexStrong);
+      byteHexEls.push(hexStrong);
+
+      const row = document.createElement('div');
+      row.className = 'bit-row';
+      const rowBtns = [];
+
+      for (let bit = 7; bit >= 0; bit--) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'bit-btn';
+        btn.addEventListener('click', () => {
+          flipMask[byteIdx] ^= (1 << bit);
+          renderProbe();
+        });
+        row.appendChild(btn);
+        rowBtns.push({ bit, btn });
+      }
+
+      bitBtnMatrix.push(rowBtns);
+      box.append(head, row);
+      matrix.appendChild(box);
+    }
+  }
 
   function renderProbe() {
-    const base = fixtures[parseInt(frameSelect.value, 10) || 0];
+    const base = probeFixtures[parseInt(frameSelect.value, 10) || 0];
     const data = base.map((b, i) => b ^ flipMask[i]);
     const calc = crc8(data.slice(0, 5));
     const syncOk = data[0] === SYNC;
@@ -314,37 +473,18 @@
     smpEl.classList.toggle('changed', (flipMask[3] | flipMask[4]) !== 0);
     wireEl.classList.toggle('changed', flipMask[5] !== 0);
 
-    const matrix = get('bit-matrix');
-    matrix.textContent = '';
     let totalFlips = 0;
-
     data.forEach((byteVal, byteIdx) => {
-      const box = document.createElement('div');
-      box.className = 'byte-box';
-      const head = document.createElement('header');
-      head.innerHTML = `<span>${byteLabels[byteIdx]}</span><strong>0x${hex(byteVal)}</strong>`;
-      const row = document.createElement('div');
-      row.className = 'bit-row';
-
-      for (let bit = 7; bit >= 0; bit--) {
+      byteHexEls[byteIdx].textContent = `0x${hex(byteVal)}`;
+      bitBtnMatrix[byteIdx].forEach(({ bit, btn }) => {
         const bitVal = (byteVal >> bit) & 1;
         const isFlipped = ((flipMask[byteIdx] >> bit) & 1) === 1;
         if (isFlipped) totalFlips += 1;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `bit-btn${isFlipped ? ' flipped' : ''}`;
         btn.textContent = String(bitVal);
+        btn.classList.toggle('flipped', isFlipped);
         btn.setAttribute('aria-label', `${byteLabels[byteIdx]} bit ${bit}, value ${bitVal}${isFlipped ? ', flipped' : ''}`);
         btn.setAttribute('aria-pressed', String(isFlipped));
-        btn.addEventListener('click', () => {
-          flipMask[byteIdx] ^= (1 << bit);
-          renderProbe();
-        });
-        row.appendChild(btn);
-      }
-
-      box.append(head, row);
-      matrix.appendChild(box);
+      });
     });
 
     const out = get('result');
@@ -365,7 +505,7 @@
     renderProbe();
   });
   get('flip-bit0').addEventListener('click', () => {
-    flipMask[3] ^= 1;
+    flipMask[3] ^= 0x01;
     renderProbe();
   });
   get('reset-bits').addEventListener('click', () => {
@@ -373,10 +513,10 @@
     renderProbe();
   });
 
-  // Reveal progressive controls & render initial state
   get('stream-controls').hidden = false;
   get('chunk-controls').hidden = false;
   get('probe-controls').hidden = false;
-  renderStream();
+  initProbeMatrix();
+  applyHash();
   renderProbe();
 })();

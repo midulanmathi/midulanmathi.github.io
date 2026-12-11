@@ -3,7 +3,6 @@
   const caret = document.getElementById('edit-caret');
   const badge = document.getElementById('buf-state');
   const toggle = document.getElementById('alias-toggle');
-  const rest = document.getElementById('bio-rest');
 
   // High-res CRT scan-in portrait modal
   const portraitBtn = document.getElementById('portrait-toggle');
@@ -29,7 +28,16 @@
   if (!target || !caret) return;
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (reduceMotion) return;
+  if (reduceMotion) {
+    // Replace inert button with static text for reduced-motion users
+    if (toggle && toggle.parentNode) {
+      const span = document.createElement('span');
+      span.id = 'alias-text';
+      span.textContent = target.textContent;
+      toggle.replaceWith(span);
+    }
+    return;
+  }
 
   // Full standalone phrases in one consistent serif font; stays on real name for 10s
   const phrases = [
@@ -67,9 +75,6 @@
       pos += 1;
       renderSlice(cur, pos);
       if (pos >= cur.text.length) {
-        if (phase === 'intro' && rest) {
-          rest.classList.remove('entering');
-        }
         phase = 'hold';
         setEditing(false, 'saved');
         timer = window.setTimeout(step, cur.hold);
@@ -100,23 +105,25 @@
     }
   }
 
-  toggle?.addEventListener('click', () => {
-    locked = !locked;
-    if (timer) window.clearTimeout(timer);
-    if (locked) {
-      renderSlice(phrases[0], phrases[0].text.length);
-      if (rest) rest.classList.remove('entering');
-      setEditing(false, 'locked');
-    } else {
-      idx = 0;
-      pos = phrases[0].text.length;
-      phase = 'hold';
-      setEditing(false, 'saved');
-      timer = window.setTimeout(step, 1200);
-    }
-  });
+  if (toggle) {
+    toggle.setAttribute('aria-pressed', 'false');
+    toggle.addEventListener('click', () => {
+      locked = !locked;
+      toggle.setAttribute('aria-pressed', String(locked));
+      if (timer) window.clearTimeout(timer);
+      if (locked) {
+        renderSlice(phrases[0], phrases[0].text.length);
+        setEditing(false, 'locked');
+      } else {
+        idx = 0;
+        pos = phrases[0].text.length;
+        phase = 'hold';
+        setEditing(false, 'saved');
+        timer = window.setTimeout(step, phrases[0].hold);
+      }
+    });
+  }
 
-  if (rest) rest.classList.add('entering');
   renderSlice(phrases[0], 0);
   timer = window.setTimeout(step, 120);
 })();

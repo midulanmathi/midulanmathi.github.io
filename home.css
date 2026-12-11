@@ -15,10 +15,11 @@
 .login h1 span { white-space: nowrap }
 .cursor-trigger { display: inline-block; font: inherit; height: .68em; width: .24em; margin-left: .085em; padding: 0; border: 0; background: var(--reverse); vertical-align: baseline; cursor: pointer; box-shadow: 0 0 14px #8bc2ff55 }
 .cursor-trigger:is(:hover, :focus-visible) { background: var(--amber); box-shadow: 0 0 16px #f2cf9b77 }
-.byline { margin: 18px 0 26px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
+.byline { margin: 18px 0 24px; color: #ccddf3; font-size: clamp(19px, 1.8vw, 24px); line-height: 1.3 }
+.byline-sub { display: inline-block; margin-top: 4px; font: 13px/1.35 var(--mono); color: var(--muted); letter-spacing: .02em }
 .program { text-decoration: none; border-bottom: 1px dotted #7592b5 }
 .program:is(:hover,:focus-visible) { border-bottom-style: solid }
-.program-note { display: block; margin: 14px 0 0; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 11.5px/1.4 var(--mono); letter-spacing: 0; box-shadow: 4px 4px 0 #020816; opacity: 0; visibility: hidden; pointer-events: none }
+.program-note { position: absolute; left: 0; top: calc(100% + 12px); z-index: 20; margin: 0; width: fit-content; max-width: min(44ch, 100%); padding: 6px 8px; border: 1px solid var(--line); background: var(--face); color: var(--ink); font: 11.5px/1.4 var(--mono); letter-spacing: 0; box-shadow: 4px 4px 0 #020816; opacity: 0; visibility: hidden; pointer-events: none }
 .login:has(.program:focus-visible) .program-note { opacity: 1; visibility: visible }
 @media (hover: hover) {
   .login:has(.program:hover) .program-note { opacity: 1; visibility: visible }
@@ -38,7 +39,7 @@
 .old-bookmark:target { display: flex; align-items: center; min-height: 44px }
 .enter small { border-inline-start: 1px solid currentColor; padding-left: 12px; font: 12px var(--mono) }
 .engraving { margin: 0; min-width: 0 }
-.field { width: 100%; aspect-ratio: 512 / 272; image-rendering: pixelated; background: url(field-still.png) center/100% 100% no-repeat; pointer-events: none; filter: drop-shadow(0 0 10px #6caeff22) }
+.field { width: 100%; aspect-ratio: 512 / 272; image-rendering: pixelated; background: url(field-still.png) center/100% 100% no-repeat; pointer-events: none }
 .engraving figcaption { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 0 16px; font-size: 11.5px }
 .engraving cite { font: italic 17px var(--serif); color: #cbdbf2 }
 .figure-no { font-size: 10px; letter-spacing: .06em; color: #9bb5d9 }
@@ -49,8 +50,9 @@
 .hold input:focus-visible { outline: none }
 
 /* Hidden CRT console easter egg */
-.console-shell:not([hidden]) { margin: 0 0 14px; border: 1px solid var(--line); background: #071327e8; box-shadow: 0 0 22px #020816a0, inset 0 0 0 1px #183057 }
+.console-shell:not([hidden]) { margin: 0 0 14px; border: 1px solid var(--line); background: #071327e8; box-shadow: inset 0 0 0 1px #183057 }
 .shell-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; padding: 8px 12px; border-bottom: 1px solid #243b62 }
+.shell-bar:focus-within { border-bottom-color: var(--line-hi); background: #091831 }
 .shell-prompt { font: 500 12px/1.3 var(--mono); color: #8fc1fa; white-space: nowrap }
 .shell-bar input { flex: 1 1 180px; min-width: 0; min-height: 32px; padding: 3px 6px; border: 0; background: transparent; color: var(--ink); font: 12.5px/1.3 var(--mono) }
 .shell-bar input::placeholder { color: #6c89b3 }
@@ -60,7 +62,7 @@
 .sh-chip:hover { background: #17335e; border-color: #82b3ea }
 .sh-chip-amber { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber) }
 .sh-chip-amber:hover { background: #36281c; border-color: var(--amber) }
-.shell-out { display: block; padding: 8px 12px; font: 12px/1.55 var(--mono); white-space: pre-wrap; color: #c8e0fc }
+.shell-out { display: block; padding: 8px 12px; font: 12px/1.55 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; color: #c8e0fc }
 .sh-dim { color: var(--muted) }
 .sh-ok { color: #a8d8ff }
 .sh-amber { color: var(--amber) }
@@ -87,9 +89,10 @@
 .contacts { display: flex; flex-wrap: wrap; align-items: center; gap: 0 clamp(16px, 3vw, 32px); border-top: 1px solid var(--line); font: 16px var(--serif) }
 .contacts a { min-height: 48px; display: inline-flex; align-items: center }
 @media (max-width: 700px) {
-  .front { grid-template-columns: 1fr; min-height: 0; padding: clamp(32px, 6svh, 52px) 0 8px; gap: 16px }
+  .front { grid-template-columns: 1fr; min-height: 0; padding: clamp(28px, 5svh, 48px) 0 12px; gap: 28px }
   .login h1 { font-size: clamp(49px, 13.7vw, 76px) }
   .byline { margin: 16px 0 18px }
+  .program-note { display: none }
   .engraving { width: min(100%, 460px); justify-self: end }
   .home-page { padding-top: 16px }
 }

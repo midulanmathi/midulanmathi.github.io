@@ -36,7 +36,9 @@
       try {
         context ??= new Audio();
         if (context.state !== 'running') await context.resume();
-        if (!enabled || id !== request || context.state !== 'running') return;
+        // The summary's default action opens the case after click dispatch.
+        await new Promise(resolve => setTimeout(resolve, 0));
+        if (!enabled || id !== request || context.state !== 'running' || !summary.parentElement.open) return;
         latch ??= makeLatch(context);
         if (playing) playing.stop();
         const sound = context.createBufferSource();

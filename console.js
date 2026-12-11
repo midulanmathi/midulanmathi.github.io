@@ -9,10 +9,15 @@
 
   if (!shell || !input || !out) return;
 
-  function setOpen(open) {
+  let lastOpener = null;
+  const history = [];
+  let histPos = 0;
+
+  function setOpen(open, opener = null) {
     shell.hidden = !open;
     triggers.forEach(t => t.setAttribute('aria-expanded', String(open)));
     if (open) {
+      lastOpener ??= opener || (document.activeElement instanceof HTMLElement ? document.activeElement : null);
       input.focus();
       if (!out.dataset.seeded) {
         out.dataset.seeded = '1';
@@ -20,8 +25,14 @@
           { kind: 'dim', text: 'local console ready — type "ls -a" to list hidden directories, or "help".' },
         ]);
       }
-    } else if (document.activeElement === input) {
-      input.blur();
+    } else {
+      const returnTarget = lastOpener;
+      lastOpener = null;
+      if (returnTarget && returnTarget.isConnected) {
+        returnTarget.focus();
+      } else if (document.activeElement === input) {
+        input.blur();
+      }
     }
   }
 
@@ -59,21 +70,27 @@
   }
 
   function run(raw) {
-    const cmd = raw.trim().toLowerCase().replace(/\s+/g, ' ');
+    if (typeof raw !== 'string') return;
+    const trimmed = raw.trim();
     input.value = '';
-    if (!cmd) return;
+    if (!trimmed) return;
+
+    if (history[history.length - 1] !== trimmed) history.push(trimmed);
+    histPos = history.length;
+
+    const cmd = trimmed.toLowerCase().replace(/\s+/g, ' ').replace(/\/+$/, '');
 
     if (cmd === 'exit' || cmd === 'quit' || cmd === 'q') {
       setOpen(false);
       return;
     }
     if (cmd === 'clear') {
-      renderLines([{ kind: 'dim', text: 'cleared. try: ls -a · cd .personal · display · help' }]);
+      renderLines([{ kind: 'dim', text: 'cleared. try: ls -a · inspect · fifo · neofetch · help' }]);
       return;
     }
     if (cmd === 'help' || cmd === '?') {
       renderLines([
-        { kind: 'ok', text: 'commands: ls  ls -a  cd .personal  neofetch  projects  inspect  fifo  resume  films  games  music  whoami  pwd  exit' },
+        { kind: 'ok', text: 'commands: ls  ls -a  projects  coursework  blog  stm32  inspect  fpga  fifo  resume  cat user.txt  cd .personal  neofetch  whoami  pwd  exit' },
       ]);
       return;
     }
@@ -118,6 +135,7 @@
             { label: 'projects/', href: 'files.html' },
             { label: 'coursework/', href: 'archive.html' },
             { label: 'resume.pdf', href: 'resume.html' },
+            { label: 'blog/', href: 'blog.html' },
             { label: 'user.txt', href: 'about.html' },
             { label: '.personal/', href: 'margins.html', cls: 'sh-amber' },
           ],
@@ -135,12 +153,16 @@
       'projects': ['files.html', 'opening projects/ ...'],
       'cd projects': ['files.html', 'opening projects/ ...'],
       'coursework': ['archive.html', 'opening coursework/ ...'],
+      'cd coursework': ['archive.html', 'opening coursework/ ...'],
+      'blog': ['blog.html', 'opening blog/ ...'],
+      'cd blog': ['blog.html', 'opening blog/ ...'],
       'stm32': ['protocol.html', 'opening STM32 validation notes ...'],
       'inspect': ['inspect.html', 'launching stream fault bench ...'],
       'uart': ['inspect.html', 'launching stream fault bench ...'],
       'fpga': ['analyzer.html', 'opening stage 2 FPGA analyzer ...'],
       'fifo': ['analyzer.html#fifo-sim', 'launching 16-entry drop-newest FIFO model ...'],
       'resume': ['resume.html', 'opening résumé ...'],
+      'resume.pdf': ['resume.html', 'opening résumé ...'],
       'user.txt': ['about.html', 'opening user.txt ...'],
       'cat user.txt': ['about.html', 'opening user.txt ...'],
       'films': ['films.html', 'opening .personal/films/ ...'],
@@ -150,7 +172,7 @@
       'edits': ['media.html', 'opening .personal/audio & video/ ...'],
     };
 
-    if (routes[cmd]) {
+    if (Object.hasOwn(routes, cmd)) {
       const [url, msg] = routes[cmd];
       renderLines([{ kind: 'amber', text: msg }]);
       window.setTimeout(() => { window.location.assign(url); }, 120);
@@ -161,16 +183,28 @@
   }
 
   triggers.forEach(btn => {
-    btn.addEventListener('click', () => setOpen(shell.hidden));
+    btn.addEventListener('click', () => setOpen(shell.hidden, btn));
   });
 
-  document.querySelectorAll('.sh-chip').forEach(btn => {
+  document.querySelectorAll('.sh-chip[data-cmd]').forEach(btn => {
     btn.addEventListener('click', () => run(btn.dataset.cmd));
   });
 
   document.getElementById('shell-form')?.addEventListener('submit', e => {
     e.preventDefault();
     run(input.value);
+  });
+
+  input.addEventListener('keydown', e => {
+    if (e.key === 'ArrowUp' && history.length > 0) {
+      e.preventDefault();
+      histPos = Math.max(0, histPos - 1);
+      input.value = history[histPos] || '';
+    } else if (e.key === 'ArrowDown' && history.length > 0) {
+      e.preventDefault();
+      histPos = Math.min(history.length, histPos + 1);
+      input.value = histPos < history.length ? history[histPos] : '';
+    }
   });
 
   document.getElementById('shell-close')?.addEventListener('click', () => setOpen(false));

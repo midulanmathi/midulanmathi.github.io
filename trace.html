@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>induction / midulan mathinathan</title><link rel="stylesheet" href="terminal.css?v=17"><link rel="stylesheet" href="plate.css?v=2"><link rel="icon" href="console.svg?v=2" type="image/svg+xml"></head><body><main class="term notebook"><header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="archive.html">coursework</a><span class="sep" aria-hidden="true">/</span><b>3FK4</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="page">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>induction / midulan mathinathan</title><link rel="stylesheet" href="terminal.css?v=18"><link rel="stylesheet" href="plate.css?v=3"><link rel="icon" href="console.svg?v=2" type="image/svg+xml"></head><body><main class="term notebook"><header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="archive.html">coursework</a><span class="sep" aria-hidden="true">/</span><b>3FK4</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="page">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
 <article class="inside detail"><p class="record">COURSEWORK · ELECENG 3FK4</p><h1>one magnet.<br>two pulses.</h1><div class="tags"><span class="tag tag-bench">oscilloscope measured</span><span class="tag tag-sim">concept plate</span></div><p>drop a magnet through a coil and the voltage swings one way, then the other. flip the magnet and the order reverses.</p>
 
 <section aria-labelledby="plate-title" class="study"><header><h2 id="plate-title">fig. 01 / through the coil</h2><span>CONCEPT SKETCH</span></header><div class="triptych">
@@ -7,7 +7,15 @@
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet centered within the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="30" opacity=".58"/><path class="arrow" d="M113 45v22m-4-6 4 6 4-6"/></svg><figcaption><span>B / center</span><small>idealized flux maximum, not voltage maximum</small></figcaption></figure>
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet leaving below the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="72"/><path class="arrow" d="M113 79v22m-4-6 4 6 4-6"/></svg><figcaption><span>C / departure</span><small>flux through the coil decreases</small></figcaption></figure>
 </div><p class="annotation"><code>ε = −N dΦ/dt</code> <span>the scope reads a voltage from the change in flux. the sketch isn’t a reconstruction of the magnet’s measured position.</span></p></section>
-<section aria-labelledby="reading"><h2 id="reading">on the scope</h2><dl class="readings"><div><dt>positive peak</dt><dd>+2.91 V</dd></div><div><dt>negative peak</dt><dd>−3.31 V</dd></div><div><dt>peak spacing</dt><dd>53.2 ms</dd></div></dl><p>the captures don’t identify drop heights, so they don’t verify the predicted peak-voltage ratio for different drops.</p>
+<section aria-labelledby="reading"><h2 id="reading">on the scope</h2>
+<table class="readings" aria-labelledby="reading">
+  <thead><tr><th scope="col">magnet</th><th scope="col">peak 1</th><th scope="col">peak 2</th><th scope="col">spacing</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">north-down</th><td>+2.91 V</td><td>−3.31 V</td><td>53.2 ms</td></tr>
+    <tr><th scope="row">reversed</th><td>−2.80 V</td><td>+3.58 V</td><td>53.8 ms</td></tr>
+  </tbody>
+</table>
+<p>flipping the magnet reversed both polarities. the second peak was larger in magnitude on both drops. the captures don’t identify drop heights, so they don’t verify the predicted peak-voltage ratio for different drops.</p>
 
 <p><a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-11-em-and-transmission-lines">full lab notes + transmission-line demos ↗</a></p></section></article>
 <footer class="menu"><a href="archive.html">← coursework</a><a href="fpga.html">02 / FPGA logic →</a></footer></main>

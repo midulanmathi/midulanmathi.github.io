@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>projects / midulan mathinathan</title>
   <meta name="description" content="independent hardware and systems projects by midulan mathinathan: STM32 validation platform, FPGA protocol analyzer, and mcmaster lab work.">
-  <link rel="stylesheet" href="terminal.css?v=17">
-  <link rel="stylesheet" href="disk.css?v=7">
+  <link rel="stylesheet" href="terminal.css?v=18">
+  <link rel="stylesheet" href="disk.css?v=8">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body class="project-index">
@@ -26,7 +26,7 @@
                   <a class="project-title" href="protocol.html">STM32 validation platform</a>
                   <span class="tag tag-host tip tip-right" tabindex="0" data-tip="1,000 C→Python frames + 23 pytest/fuzz cases verified on host; STM32F446RE bring-up next">stage 1 · host-verified</span>
                 </div>
-                <p class="project-desc">a microcontroller test instrument that drives a target circuit, samples its response, and streams measurements to a Python host over UART — built so dropped, duplicated, or corrupted data is caught and accounted for instead of silently slipping through.</p>
+                <p class="project-desc">a portable C99 packet encoder and independent Python receiver for streaming measurements over UART. 1,000 frames verified on the host. the fault bench shows how the parser recovers from a bad byte and how a CRC collision can hide a lost frame.</p>
                 <div class="project-meta">
                   <span>C99 · Python · STM32F446RE · UART</span>
                   <a href="protocol.html">technical notes →</a>
@@ -44,7 +44,7 @@
                   <a class="project-title" href="analyzer.html">FPGA protocol analyzer</a>
                   <span class="tag tag-open tip tip-right" tabindex="0" data-tip="4-stage SystemVerilog pipeline + cocotb plan locked; interactive FIFO model live inside">stage 2 · architecture + model</span>
                 </div>
-                <p class="project-desc">a companion hardware receiver on a MAX 10 FPGA that passively taps the STM32 serial line, verifies every frame at 100 MHz, buffers bursts in a 16-entry FIFO, and logs checksum, framing, and sequence errors without stalling the transmitter.</p>
+                <p class="project-desc">a companion receiver designed for a 100 MHz clock on Intel MAX 10. in the model, stall the consumer, fill a 16-entry drop-newest FIFO, and watch overflow surface as sequence gaps.</p>
                 <div class="project-meta">
                   <span>SystemVerilog · cocotb · MAX 10 (100 MHz target)</span>
                   <a href="analyzer.html">RTL architecture →</a>

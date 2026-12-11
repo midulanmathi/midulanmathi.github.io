@@ -5,9 +5,9 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>stream fault bench / midulan mathinathan</title>
   <meta name="description" content="interactive browser port of the STM32 validation platform stream parser: fault injection, CRC-8/SMBUS checking, 0xAA resync, and 16-bit sequence tracking.">
-  <link rel="stylesheet" href="terminal.css?v=17">
-  <link rel="stylesheet" href="inspect.css?v=4">
-  <script defer src="inspect.js?v=2"></script>
+  <link rel="stylesheet" href="terminal.css?v=18">
+  <link rel="stylesheet" href="inspect.css?v=5">
+  <script defer src="inspect.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -16,7 +16,8 @@
     <article class="inside detail">
       <p class="muted">BROWSER PORT OF host/protocol.py + host/stream.py · HOST FIXTURES</p>
       <h1>stream fault bench</h1>
-      <p class="lead">this runs the exact CRC-8/SMBUS (<code>0x07</code>) check, byte-by-byte <code>0xAA</code> resync loop, and 16-bit <code>SequenceTracker</code> from the STM32 repository on deterministic host frames. inject a fault or split the receive chunk size to watch how the parser recovers.</p>
+      <p class="lead">this runs the exact CRC-8/SMBUS (<code>0x07</code>) check, byte-by-byte <code>0xAA</code> resync loop, and 16-bit <code>SequenceTracker</code> from the STM32 repository on literal C-encoder fixture bytes. step chunk by chunk, inject faults, or inspect the CRC-collision counterexample.</p>
+      <p class="muted" id="oracle-warn" hidden></p>
 
       <section class="bench" aria-labelledby="stream-title">
         <div class="bench-bar">
@@ -30,8 +31,9 @@
             <button type="button" class="fault-btn" data-scenario="flip" aria-pressed="false">flip bit</button>
             <button type="button" class="fault-btn" data-scenario="delete" aria-pressed="false">delete byte</button>
             <button type="button" class="fault-btn" data-scenario="insert" aria-pressed="false">insert 0x99</button>
-            <button type="button" class="fault-btn" data-scenario="false-sync" aria-pressed="false">false 0xAA noise</button>
-            <button type="button" class="fault-btn" data-scenario="sequence" aria-pressed="false">wrap + dup + stale</button>
+            <button type="button" class="fault-btn" id="false-sync" data-scenario="false-sync" aria-pressed="false">false 0xAA noise</button>
+            <button type="button" class="fault-btn fault-amber" id="crc-collision" data-scenario="crc-collision" aria-pressed="false">CRC collision</button>
+            <button type="button" class="fault-btn" id="wrap" data-scenario="sequence" aria-pressed="false">wrap + dup + stale</button>
           </div>
           <div class="control-row" id="chunk-controls" hidden>
             <label class="control-label" for="chunk-size">receive chunk size</label>
@@ -41,6 +43,9 @@
               <option value="6">6 bytes (frame-aligned)</option>
               <option value="17" selected>17 bytes (validate.py default)</option>
             </select>
+            <button type="button" class="fault-btn" id="step-next">feed next chunk</button>
+            <button type="button" class="fault-btn" id="step-all">run all</button>
+            <button type="button" class="fault-btn" id="step-reset">reset</button>
           </div>
 
           <p class="scenario-note" id="scenario-note">six consecutive host frames (seq 0..5, sample = seq × 3) fed in 17-byte chunks. every byte resolves into a valid frame with zero loss.</p>
@@ -50,7 +55,7 @@
               <span>wire byte tape</span>
               <span id="tape-meta">36 bytes · 3 chunks of ≤17 B</span>
             </div>
-            <div class="wire-tape" id="wire-tape" aria-label="Wire byte stream">
+            <div class="wire-tape" id="wire-tape" role="group" aria-label="Wire byte stream">
               <span class="byte-cell b-sync"><b>AA</b><span>sync</span></span>
               <span class="byte-cell"><b>00</b><span>seq</span></span>
               <span class="byte-cell"><b>00</b><span>seq</span></span>
@@ -58,10 +63,13 @@
               <span class="byte-cell"><b>00</b><span>smp</span></span>
               <span class="byte-cell b-crc"><b>2E</b><span>crc</span></span>
             </div>
-            <div class="tape-legend" aria-hidden="true">
+            <div class="tape-legend">
+              <span><i class="lg-chunk"></i>new chunk</span>
+              <span><i class="lg-fault"></i>fault</span>
               <span><i class="lg-sync"></i>accepted sync</span>
               <span><i class="lg-data"></i>accepted payload/crc</span>
-              <span><i class="lg-bad"></i>rejected 0xAA candidate (-1 B)</span>
+              <span><i class="lg-buf"></i>buffered (partial frame)</span>
+              <span><i class="lg-bad"></i>rejected 0xAA (-1 B)</span>
               <span><i class="lg-drop"></i>discarded noise</span>
             </div>
           </div>
@@ -76,11 +84,11 @@
           </dl>
 
           <output class="invariant" id="invariant" aria-live="polite">
-            <span>byte conservation: discarded (0) + decoded×6 (36) + buffered (0) = 36 / 36 fed</span>
-            <strong>INVARIANT PASS</strong>
+            <span id="byte-sum">0 discarded + 6 × 6 decoded + 0 buffered = 36 / 36 B fed</span>
+            <strong id="byte-check">INVARIANT PASS</strong>
           </output>
 
-          <pre class="trace-log" id="trace-log" aria-label="Parser event trace"><code>[ok] @00 seq=0000 sample=0000 crc=2E
+          <pre class="trace-log" id="trace-log" tabindex="0" aria-label="Parser event trace"><code>[ok] @00 seq=0000 sample=0000 crc=2E
 [ok] @06 seq=0001 sample=0003 crc=07
 [ok] @12 seq=0002 sample=0006 crc=7C
 [ok] @18 seq=0003 sample=0009 crc=A9
@@ -115,7 +123,7 @@
             <div><dt>crc8 [5]</dt><dd id="wire">2E</dd></div>
           </dl>
 
-          <div class="bit-matrix" id="bit-matrix" aria-label="Interactive 48-bit frame toggles"></div>
+          <div class="bit-matrix" id="bit-matrix" role="group" aria-label="Interactive 48-bit frame toggles"></div>
 
           <output class="probe-out" id="result" aria-live="polite">CRC match · sent 2E / calculated 2E · 0 bits flipped (sync 0xAA ok)</output>
         </div>
