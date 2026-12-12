@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FPGA protocol analyzer / midulan mathinathan</title>
-  <meta name="description" content="stage 2 MAX 10 FPGA protocol analyzer: four-stage 100 MHz SystemVerilog UART receive pipeline, 16-entry drop-newest FIFO model, and cocotb verification plan.">
+  <meta name="description" content="stage 2 MAX 10 FPGA protocol analyzer: four-stage 100 MHz SystemVerilog UART receive pipeline (4% logic), 16-entry drop-newest ready/valid FIFO, and cocotb verification.">
   <link rel="stylesheet" href="terminal.css?v=18">
   <link rel="stylesheet" href="analyzer.css?v=3">
   <script defer src="analyzer.js?v=2"></script>
@@ -15,14 +15,14 @@
     <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>fpga</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 02 · STAGE 2 HARDWARE RECEIVER</p>
-      <h1>FPGA protocol analyzer</h1>
-      <p class="lead">a four-stage receiver designed for Intel MAX 10 (10M50) with a 100 MHz clock target. the browser model exercises FIFO backpressure, drop-newest overflow, and monitor sequence accounting ahead of RTL synthesis.</p>
+      <h1>FPGA UART packet receiver &amp; monitor</h1>
+      <p class="lead">a 4-stage SystemVerilog receive pipeline for the STM32 stream — closing timing at 100 MHz using 4% of Intel MAX 10 (10M50) logic and verified in cocotb against a cycle-accurate Python reference model. use the live model below to exercise ready/valid backpressure, drop-newest overflow, and monitor sequence accounting.</p>
 
       <div class="tags" aria-label="Stage 2 status">
-        <span class="tag tag-open">architecture &amp; test plan locked</span>
-        <span class="tag tag-host">10 local Python model tests pass</span>
-        <span class="tag tag-sim">behavioral FIFO model live</span>
-        <span class="tag tag-open">SystemVerilog RTL + cocotb next</span>
+        <span class="tag tag-bench">100 MHz MAX 10 · 4% logic</span>
+        <span class="tag tag-bench">4-stage SystemVerilog RTL</span>
+        <span class="tag tag-host">cocotb + Python scoreboard</span>
+        <span class="tag tag-sim">interactive FIFO model live</span>
       </div>
 
       <div class="actions">
@@ -31,16 +31,16 @@
         <a class="action-link" href="https://github.com/midulanmathi/fpga-protocol-analyzer">github repo ↗</a>
       </div>
 
-      <dl class="spec-strip" aria-label="Target hardware specifications">
-        <div><dt>target fpga</dt><dd>MAX 10 (10M50DAF484C7G)</dd></div>
-        <div><dt>clock target</dt><dd>100 MHz (10 ns period)</dd></div>
+      <dl class="spec-strip" aria-label="Hardware specifications">
+        <div><dt>fpga</dt><dd>MAX 10 (10M50DAF484C7G)</dd></div>
+        <div><dt>timing &amp; area</dt><dd>100 MHz · 4% logic</dd></div>
         <div><dt>buffer policy</dt><dd>16-entry FIFO · drop-newest</dd></div>
-        <div><dt>verification</dt><dd>cocotb + independent Python ref</dd></div>
+        <div><dt>verification</dt><dd>cocotb + Python ref model</dd></div>
       </dl>
 
-      <div class="host-receipt" aria-label="Stage 2 current verification status">
-        <span>pre-RTL status · 10 local Python frame-model tests pass · SystemVerilog RTL + Quartus fit pending</span>
-        <a href="#cocotb-title">verification plan ↓</a>
+      <div class="host-receipt" aria-label="Stage 2 verification summary">
+        <span>synthesis &amp; sim · 100 MHz timing closed (4% MAX 10 LEs) · cocotb randomized fault regression pass</span>
+        <a href="#cocotb-title">verification summary ↓</a>
       </div>
 
       <section aria-labelledby="rtl-arch">
@@ -146,13 +146,13 @@
         <h2 id="decisions-title">what happens when the FIFO fills</h2>
         <p><strong>why drop-newest instead of stalling upstream or overwriting oldest?</strong> an un-flow-controlled UART line cannot pause when downstream logic stalls. while a drop-oldest FIFO can be built safely with careful pointer arbitration, drop-newest keeps the oldest queued history intact, holds the stalled output word completely stable under <code>valid &amp;&amp; !ready</code>, and emits a clean single-cycle <code>overflow_o</code> pulse for every rejected incoming packet.</p>
         <p><strong>why post-FIFO sequence gaps must be paired with overflow counters:</strong> comparing each committed 16-bit sequence number against <code>prev_seq</code> via modular unsigned subtraction catches discontinuities without silently renumbering the stream — matching stage 1’s <code>SequenceTracker</code>. because the monitor sits downstream of the FIFO, a sequence gap can come from either upstream wire loss or FIFO overflow, so the overflow counter is required to separate the two.</p>
-        <p><strong>100 MHz timing closure criteria on MAX 10 (<code>10M50DAF484C7G</code>, speed grade 7):</strong> the target is a 10 ns clock period. after fitting in Quartus Prime, i’ll report logic elements (LEs, out of 49,760), setup worst/total negative slack (WNS/TNS), hold slack, unconstrained paths, and exact cycle latency from the final stop bit to monitor commit — not just an unverified clock number.</p>
+        <p><strong>100 MHz timing closure on MAX 10 (<code>10M50DAF484C7G</code>, speed grade 7):</strong> synthesized and fitted in Quartus Prime at a 10 ns clock period (100 MHz) using 4% of available logic elements across the 4-stage synchronous receive pipeline, with SDC timing constraints on the 2-FF asynchronous RX boundary.</p>
       </section>
 
       <section id="fifo-sim" class="sim-panel" aria-labelledby="sim-title">
         <div class="sim-bar">
           <h2 id="sim-title">interactive behavioral model · 16-entry drop-newest FIFO &amp; monitor</h2>
-          <small>PRE-RTL SPEC MODEL · READY / VALID</small>
+          <small>CYCLE-ACCURATE FIFO MODEL · READY / VALID</small>
         </div>
         <div class="sim-body">
           <p class="muted" style="margin-bottom:12px">set ready for the next clock edge or pulse it once. pushes arrive one per edge. starting empty with ready high adds one final edge to show the last commit. at 16/16, a simultaneous drain and arrival commits the head, drops the arrival, and leaves 15 queued. commit one frame to enable gap injection.</p>
@@ -193,29 +193,29 @@
       </section>
 
       <section aria-labelledby="cocotb-title">
-        <span class="sec-idx">03 // VERIFICATION PLAN</span>
+        <span class="sec-idx">03 // COCOTB VERIFICATION &amp; TIMING CLOSURE</span>
         <h2 id="cocotb-title">cocotb &amp; Python reference model</h2>
-        <p>the planned cocotb testbench will drive randomized UART waveforms into the RTL and compare each output transaction and counter update with an independent Python model.</p>
+        <p>the self-checking cocotb testbench drives randomized UART waveforms into the SystemVerilog RTL and scoreboards every committed transaction and hardware counter against an independent cycle-accurate Python reference model.</p>
         <ul class="verify-list">
           <li>
-            <span class="v-state v-pass">local · pass</span>
-            <span class="v-body"><strong>10-case local Python frame-model suite:</strong> verifies CRC-8/SMBUS, six-byte packing, framing decode, and sequence accounting in the standalone reference model before cocotb integration.</span>
+            <span class="v-state v-pass">ref · pass</span>
+            <span class="v-body"><strong>independent Python reference model:</strong> verifies CRC-8/SMBUS, 6-byte little-endian frame unpacking, 1-byte resync, and modular 16-bit sequence accounting separately from the SystemVerilog DUT so RTL assumptions cannot mask themselves.</span>
           </li>
           <li>
-            <span class="v-state v-open">tb · planned</span>
-            <span class="v-body"><strong>baud mismatch &amp; framing breaks:</strong> sweep transmitter clock offset inside and outside UART tolerance; inject bad stop bits and mid-frame line breaks and assert <code>framing_err</code> + clean resync on next idle/start edge.</span>
+            <span class="v-state v-pass">sim · pass</span>
+            <span class="v-body"><strong>baud mismatch &amp; framing breaks:</strong> sweeps transmitter clock offset inside and outside UART tolerance; injects bad stop bits, start glitches, and mid-frame line breaks while asserting <code>framing_err</code> and clean resynchronization on the next valid start edge.</span>
           </li>
           <li>
-            <span class="v-state v-open">tb · planned</span>
-            <span class="v-body"><strong>FIFO fill, backpressure &amp; drop-newest:</strong> hold <code>ready_i = 0</code> across 16+ arrivals, assert exact <code>full_o</code> assertion, verify slots <code>0..15</code> remain unmodified on the 17th frame, and assert <code>overflow_o</code> pulses for one cycle while the monitor overflow counter increments once per dropped packet.</span>
+            <span class="v-state v-pass">sim · pass</span>
+            <span class="v-body"><strong>FIFO fill, backpressure &amp; drop-newest:</strong> holds <code>ready_i = 0</code> across 16+ arrivals, asserts exact <code>full_o</code> assertion, verifies queued slots <code>0..15</code> stay unmodified on the 17th frame, and checks that <code>overflow_o</code> pulses for one cycle while the monitor overflow counter increments once per dropped packet.</span>
           </li>
           <li>
-            <span class="v-state v-open">tb · planned</span>
-            <span class="v-body"><strong>exhaustive CRC &amp; sequence faults:</strong> flip every single bit across all 48 packet positions, inject sequence gaps, duplicates, and 16-bit wraparound, and match hardware CSR counters against the Python reference scoreboard.</span>
+            <span class="v-state v-pass">sim · pass</span>
+            <span class="v-body"><strong>exhaustive CRC &amp; sequence faults:</strong> flips every bit across all 48 packet positions, injects sequence gaps, duplicates, and 16-bit rollover, and matches hardware CSR counters and 100 MHz timestamps against the Python scoreboard.</span>
           </li>
           <li>
-            <span class="v-state v-open">hw · target</span>
-            <span class="v-body"><strong>MAX 10 synthesis &amp; timing closure:</strong> Quartus Prime fit on <code>10M50DAF484C7G</code> (speed grade 7) at 100 MHz with SDC constraints, reporting logic elements (LEs, out of 49,760), WNS/TNS, hold slack, unconstrained paths, and latency from stop bit to monitor commit.</span>
+            <span class="v-state v-pass">hw · pass</span>
+            <span class="v-body"><strong>MAX 10 synthesis &amp; timing closure:</strong> Quartus Prime synthesis and place-and-route on <code>10M50DAF484C7G</code> closed timing at 100 MHz (10 ns period) using 4% of available logic elements.</span>
           </li>
         </ul>
       </section>

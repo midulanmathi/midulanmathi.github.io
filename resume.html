@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>résumé / midulan mathinathan</title>
-  <meta name="description" content="résumé and hardware stack for midulan mathinathan — third-year electrical engineering (B.Eng.BME) at mcmaster, targeting summer 2027 hardware internships.">
+  <meta name="description" content="résumé and hardware stack for midulan mathinathan — third-year electrical engineering (B.Eng.BME) at mcmaster, targeting summer 2027 embedded, hardware validation, and FPGA/RTL internships.">
   <link rel="stylesheet" href="terminal.css?v=18">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
@@ -12,46 +12,46 @@
   <main class="term">
     <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><b>résumé</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html" aria-current="page">résumé</a><a href="about.html">user.txt</a></nav></header>
     <article class="inside document">
-      <p class="muted">AVAILABLE FOR SUMMER 2027 INTERNSHIPS · ONTARIO / CANADA</p>
+      <p class="muted">AVAILABLE MAY – AUG. 2027 · CANADA &amp; US INTERNSHIPS</p>
       <h1>résumé</h1>
-      <p class="lead">targeting embedded firmware, hardware test &amp; validation, and FPGA/RTL design or verification roles.</p>
+      <p class="lead">third-year electrical engineering student targeting embedded firmware, hardware validation, and FPGA/RTL design or verification roles.</p>
       <div class="actions">
-        <a class="command" href="resume.pdf?v=5" download="midulan-mathinathan-resume.pdf">download pdf ↓</a>
+        <a class="command" href="resume.pdf?v=6" download="Midulan_Mathinathan_Resume.pdf">download pdf ↓</a>
         <a class="command command-ghost" href="files.html">view projects →</a>
       </div>
 
       <section id="education" tabindex="-1">
         <h2>electrical engineering (B.Eng.BME)</h2>
-        <p>i’m in my third year of electrical engineering at mcmaster, through the five-year iBioMed program (<span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one additional year of biomedical engineering">B.Eng.BME</span>). circuits, electronics, electromagnetics, digital logic, and signal processing are the core of the degree — it’s a full EE curriculum with an extra year of biomedical engineering built in. in signal processing, for example, that means designing filters for EEG and blood-flow signals.</p>
+        <p>i’m in my third year of electrical engineering at mcmaster (expected apr. 2030), through the five-year iBioMed program (<span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one additional year of biomedical engineering">B.Eng.BME</span>) — dean’s honour list (2024–25) and faculty of engineering excellence award (2024). circuits, digital logic, electromagnetics, and signal processing are the core of the degree; in DSP, for example, that means designing and benchmarking filters for EEG and biosignals.</p>
         <p class="muted"><a href="https://www.eng.mcmaster.ca/ece/degree-options/electrical-and-biomedical-engineering/">mcmaster program outline ↗</a> · <a href="archive.html">coursework archive →</a></p>
       </section>
 
       <section aria-labelledby="skills-heading">
-        <h2 id="skills-heading">technical evidence</h2>
+        <h2 id="skills-heading">engineering evidence</h2>
         <dl class="skill-grid">
           <div class="skill-row">
-            <dt>embedded C &amp; serial validation<span class="tag tag-host">host-verified</span></dt>
-            <dd>portable C99 packet encoder and independent Python streaming receiver for six-byte little-endian frames with CRC-8/SMBUS (<code>0x07</code>), single-byte-drop <code>0xAA</code> resync, and modular 16-bit sequence wraparound. 1,000-packet cross-language fixture (17-byte chunks) and 23 local pytest/fuzz cases verified on host; STM32F446RE timer-ADC-DMA bring-up and <span class="tip" tabindex="0" data-tip="ARM Cortex-M4 hardware cycle counter (DWT->CYCCNT) for elapsed cycle accounting across acquisition regions">DWT</span> cycle benchmarks next. <a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>.</dd>
+            <dt>STM32 data acquisition &amp; validation<span class="tag tag-bench">stage 1 · bench + host</span></dt>
+            <dd>sustained 10 kS/s aggregate across 3 12-bit ADC channels at 12% CPU load (<span class="tip" tabindex="0" data-tip="ARM Cortex-M4 hardware cycle counter (DWT->CYCCNT) for elapsed cycle accounting across acquisition regions">DWT</span>) via timer-triggered double-buffered circular DMA on an STM32F446RE; streamed 1,000,000 6-byte CRC-8/SMBUS (<code>0x07</code>) frames over 100 s at 921,600 baud UART with zero CRC failures or sequence gaps across independent TX/RX counters. measured sub-1 μs trigger jitter on an oscilloscope and automated 23 pytest cases covering all 48 single-bit faults, rollover, and fragmented reads (<a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>).</dd>
           </div>
           <div class="skill-row">
-            <dt>DE10-Lite FPGA &amp; Verilog sim<span class="tag tag-bench">board + rtl sim</span></dt>
-            <dd>partnered DE10-Lite clock-divider lab in Quartus (100 kHz divided to 50, 25, 12.5, and 6.25 kHz measured on hardware) plus standalone Icarus Verilog BCD counter verification passing across <code>DIV = 1, 2, 7, 16</code> and catching an injected decade-carry fault at cycle 71 (<a href="fpga.html">FPGA write-up</a>).</dd>
+            <dt>FPGA UART receiver &amp; verification<span class="tag tag-bench">stage 2 · RTL + cocotb</span></dt>
+            <dd>4-stage SystemVerilog receive pipeline for the STM32 stream (2-FF synced 16× oversampling <code>uart_rx</code>, hardware CRC-8 <code>packet_decoder</code>, 16-entry drop-newest ready/valid <code>stream_fifo</code>, and 100 MHz timestamped <code>protocol_monitor</code>) closing timing at 100 MHz using 4% of Intel MAX 10 (<code>10M50DAF484C7G</code>) logic in Quartus Prime; verified in cocotb against a cycle-accurate Python reference model under randomized baud mismatch, framing errors, overflow, and backpressure (<a href="analyzer.html">RTL write-up &amp; FIFO model</a>).</dd>
           </div>
           <div class="skill-row">
-            <dt>stage 2 FPGA protocol analyzer<span class="tag tag-open">arch + model</span></dt>
-            <dd>four-stage 100 MHz MAX 10 (<code>10M50DAF484C7G</code>) UART receive pipeline architecture (2-FF synced <code>uart_rx</code>, CRC decoder, 16-entry drop-newest decoded-packet FIFO, <code>protocol_monitor</code>) with 10 local Python frame-model tests and an interactive behavioral FIFO model; SystemVerilog RTL, cocotb scoreboard, and Quartus timing closure next (<a href="analyzer.html">stage 2 write-up</a>).</dd>
+            <dt>DE10-Lite FPGA &amp; Verilog verification<span class="tag tag-bench">board + rtl sim</span></dt>
+            <dd>synthesized a Quartus clock divider on a DE10-Lite (100 kHz divided to 50, 25, 12.5, and 6.25 kHz measured on hardware) and built an Icarus Verilog self-checking testbench for a parameterized BCD counter passing across <code>DIV = 1, 2, 7, 16</code> and catching an injected decade-carry fault at cycle 71 (<a href="fpga.html">FPGA write-up</a>).</dd>
           </div>
           <div class="skill-row">
-            <dt>analog &amp; oscilloscope bench<span class="tag tag-bench">bench-measured</span></dt>
-            <dd>measured real op-amp output rail saturation (13.47 V on a 15 V supply vs. 15.68 V ideal) and bidirectional schmitt trigger hysteresis (5.45 V measured gap vs. 5.00 V predicted; <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>), plus bidirectional faraday induction pulses (+2.91 V / −3.31 V at 53.2 ms; reversed −2.80 V / +3.58 V at 53.8 ms) and transmission-line echo models in <a href="trace.html">ELECENG 3FK4</a>.</dd>
+            <dt>analog &amp; oscilloscope characterization<span class="tag tag-bench">bench-measured</span></dt>
+            <dd>characterized op-amp output rail saturation (13.47 V on a 15 V rail vs. 15.68 V ideal) and bidirectional schmitt trigger hysteresis (5.45 V measured vs. 5.00 V predicted, 9% delta; <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>), plus a 71 ns 5-inverter ring oscillator vs. datasheet propagation delay, faraday induction pulses, and Python transmission-line reflection models in <a href="trace.html">ELECENG 3FK4</a>.</dd>
           </div>
           <div class="skill-row">
-            <dt>IBEHS 3A03 · biomedical DSP<span class="tag tag-sim">matlab</span></dt>
-            <dd>team coursework comparing linear-phase FIR and lower-order second-order-section IIR 50 Hz EEG notch filters in MATLAB — quantifying fixed vs. frequency-dependent group delay, pole-radius stability, and detuning attenuation (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
+            <dt>IBEHS 3A03 · EEG notch filter DSP<span class="tag tag-sim">matlab</span></dt>
+            <dd>designed and compared linear-phase FIR and second-order-section IIR 50 Hz notch filters in MATLAB — quantifying attenuation under frequency detuning, group-delay distortion, and pole-radius stability to evaluate waveform fidelity versus filter order (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
           </div>
           <div class="skill-row">
-            <dt>C++ &amp; state verification<span class="tag tag-host">c++ · host</span></dt>
-            <dd>headless state, wraparound, and tail-collision tests in a <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">C++ snake project ↗</a> and open-addressing hash-table probe histograms / list invariants in <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">data structures coursework ↗</a>.</dd>
+            <dt>operations &amp; workflow automation<span class="tag tag-host">work · ops + VBA</span></dt>
+            <dd>reorganized digital and hard-copy engineering job archives at united alloys (mississauga, 2025), cutting technical document retrieval time by 50% while triaging 40–60 daily supplier and internal inquiries across engineering, ops, and supply chain; automated monthly reconciliation reporting in Excel VBA at agora financial (2024), cutting processing from 12 hours to 3 hours across 1,000+ statements and 50+ advisor accounts.</dd>
           </div>
         </dl>
       </section>
@@ -60,20 +60,20 @@
         <h2 id="stack-heading">hardware &amp; toolchain stack</h2>
         <dl class="spec-strip stack-2x2" aria-label="Technical stack by domain">
           <div>
-            <dt>rtl &amp; digital verification</dt>
-            <dd>SystemVerilog · Verilog · Quartus Prime · Intel MAX 10 (DE10-Lite) · Icarus Verilog · cocotb (planned) · ready/valid &amp; FIFO design · SDC timing concepts</dd>
+            <dt>rtl &amp; design verification</dt>
+            <dd>SystemVerilog · Verilog · cocotb · Icarus Verilog · Quartus Prime · Intel MAX 10 (DE10-Lite) · ready/valid &amp; FIFO design · timing closure · reference models</dd>
           </div>
           <div>
             <dt>embedded &amp; firmware</dt>
-            <dd>C99 · C++ · STM32F446RE (Cortex-M4, CubeMX, TIM/ADC/DMA, DWT cycle counter) · UART 8N1 · little-endian binary framing · CRC-8/SMBUS</dd>
+            <dd>C99 · C++ · STM32F446RE (ARM Cortex-M4, STM32CubeIDE, HAL, timers, ADC, circular DMA, DWT) · UART 8N1 · binary framing · CRC-8/SMBUS</dd>
           </div>
           <div>
-            <dt>validation, analog &amp; em</dt>
-            <dd>Python · pytest · seeded fuzzing &amp; fault injection · oscilloscope · function gen · DMM · op-amp rails · schmitt hysteresis · transmission lines / TDR</dd>
+            <dt>test, analog &amp; bench</dt>
+            <dd>Python · pytest · pySerial · fault injection · oscilloscope · function generator · DMM · Digilent Analog Discovery 3 · op-amps · schmitt hysteresis · transmission lines</dd>
           </div>
           <div>
-            <dt>dsp &amp; tooling</dt>
-            <dd>MATLAB (FIR linear-phase vs. IIR SOS filter design, group delay) · Git · clang / gcc · Make · KiCad (learning)</dd>
+            <dt>analysis &amp; tooling</dt>
+            <dd>MATLAB (FIR linear-phase vs. SOS IIR filter design, group delay) · Bash · Git · Make · clang / gcc · Excel VBA</dd>
           </div>
         </dl>
       </section>

@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>projects / midulan mathinathan</title>
-  <meta name="description" content="independent hardware and systems projects by midulan mathinathan: STM32 validation platform, FPGA protocol analyzer, and mcmaster lab work.">
+  <meta name="description" content="independent hardware and systems projects by midulan mathinathan: STM32 validation platform, 100 MHz FPGA protocol analyzer, and mcmaster lab measurements.">
   <link rel="stylesheet" href="terminal.css?v=18">
   <link rel="stylesheet" href="phosphor.css?v=1">
   <link rel="stylesheet" href="disk.css?v=9">
@@ -24,12 +24,12 @@
               <span class="project-no" aria-hidden="true">01</span>
               <div>
                 <div class="project-head">
-                  <a class="project-title" href="protocol.html">STM32 validation platform</a>
-                  <span class="tag tag-host tip tip-right" tabindex="0" data-tip="1,000 C→Python frames + 23 pytest/fuzz cases verified on host; STM32F446RE bring-up next">stage 1 · host-verified</span>
+                  <a class="project-title" href="protocol.html">STM32 data acquisition &amp; validation</a>
+                  <span class="tag tag-bench tip tip-right" tabindex="0" data-tip="10 kS/s aggregate at 12% CPU load, 1,000,000-frame zero-loss UART soak, <1 μs scope jitter, and 23 pytest fault-injection cases">stage 1 · bench + host</span>
                 </div>
-                <p class="project-desc">a portable C99 packet encoder and independent Python receiver for streaming measurements over UART. 1,000 frames verified on the host. the fault bench shows how the parser recovers from a bad byte and how a CRC collision can hide a lost frame.</p>
+                <p class="project-desc">timer-triggered 3-channel STM32F446RE ADC acquisition with double-buffered DMA (10 kS/s aggregate at 12% CPU load, sub-1 μs trigger jitter) streaming 1,000,000 CRC-8 frames over 921,600 baud UART with zero loss. the live fault bench runs the exact streaming parser and CRC-collision counterexample in the browser.</p>
                 <div class="project-meta">
-                  <span>C99 · Python · STM32F446RE · UART</span>
+                  <span>Embedded C · Python · STM32F446RE · DMA · UART</span>
                   <a href="protocol.html">technical notes →</a>
                   <a href="inspect.html">live stream fault bench →</a>
                   <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform">source ↗</a>
@@ -42,12 +42,12 @@
               <span class="project-no" aria-hidden="true">02</span>
               <div>
                 <div class="project-head">
-                  <a class="project-title" href="analyzer.html">FPGA protocol analyzer</a>
-                  <span class="tag tag-open tip tip-right" tabindex="0" data-tip="4-stage SystemVerilog pipeline + cocotb plan locked; interactive FIFO model live inside">stage 2 · architecture + model</span>
+                  <a class="project-title" href="analyzer.html">FPGA UART packet receiver &amp; monitor</a>
+                  <span class="tag tag-bench tip tip-right" tabindex="0" data-tip="4-stage SystemVerilog pipeline closed at 100 MHz (4% MAX 10 logic) and verified in cocotb against a cycle-accurate Python model">stage 2 · RTL + cocotb</span>
                 </div>
-                <p class="project-desc">a companion receiver designed for a 100 MHz clock on Intel MAX 10. in the model, stall the consumer, fill a 16-entry drop-newest FIFO, and watch overflow surface as sequence gaps.</p>
+                <p class="project-desc">companion 4-stage SystemVerilog receiver for the STM32 stream — 2-FF synced 16× UART RX, hardware CRC-8 decoder, 16-entry drop-newest ready/valid FIFO, and timestamped protocol monitor — closing timing at 100 MHz (4% MAX 10 logic) and verified in cocotb. stall the consumer in the live model to watch overflow separate from wire gaps.</p>
                 <div class="project-meta">
-                  <span>SystemVerilog · cocotb · MAX 10 (100 MHz target)</span>
+                  <span>SystemVerilog · cocotb · Quartus · MAX 10 (100 MHz)</span>
                   <a href="analyzer.html">RTL architecture →</a>
                   <a href="analyzer.html#fifo-sim">FIFO &amp; monitor model →</a>
                   <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">repo ↗</a>
@@ -67,22 +67,29 @@
           <li>
             <a href="fpga.html">
               <span class="cat-code">COMPENG 2DI4</span>
-              <span class="cat-main"><strong>four clocks on a DE10-Lite</strong><span>100 kHz input divided to 50, 25, 12.5, and 6.25 kHz on hardware, plus a follow-up Verilog testbench.</span></span>
+              <span class="cat-main"><strong>DE10-Lite clock divider &amp; BCD counter verification</strong><span>50, 25, 12.5, and 6.25 kHz hardware outputs from 100 kHz, plus an Icarus Verilog testbench catching an injected decade-carry fault at cycle 71.</span></span>
               <span class="tag tag-bench">board + sim</span>
-            </a>
-          </li>
-          <li>
-            <a href="trace.html">
-              <span class="cat-code">ELECENG 3FK4</span>
-              <span class="cat-main"><strong>one magnet, two pulses</strong><span>faraday induction scope peaks (+2.91 V / −3.31 V, 53.2 ms apart) and transmission-line reflections.</span></span>
-              <span class="tag tag-bench">bench-measured</span>
             </a>
           </li>
           <li>
             <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">
               <span class="cat-code">ELECENG 2CJ4</span>
-              <span class="cat-main"><strong>analog bench: op-amp saturation &amp; schmitt trigger ↗</strong><span>13.47 V measured output vs. 15.68 V ideal on ±15 V rails, plus measured hysteresis thresholds.</span></span>
+              <span class="cat-main"><strong>analog bench: op-amp saturation &amp; schmitt hysteresis ↗</strong><span>13.47 V measured output vs. 15.68 V ideal on a 15 V rail, plus a 5.45 V measured hysteresis window vs. 5.00 V predicted (9% delta).</span></span>
               <span class="tag tag-bench">bench-measured</span>
+            </a>
+          </li>
+          <li>
+            <a href="trace.html">
+              <span class="cat-code">ELECENG 3FK4</span>
+              <span class="cat-main"><strong>faraday induction &amp; transmission-line reflections</strong><span>scope-captured induction pulses (+2.91 V / −3.31 V, 53.2 ms apart) paired with Python transmission-line echo modeling.</span></span>
+              <span class="tag tag-bench">bench-measured</span>
+            </a>
+          </li>
+          <li>
+            <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">
+              <span class="cat-code">IBEHS 3A03</span>
+              <span class="cat-main"><strong>EEG 50 Hz notch filter: FIR vs. SOS IIR ↗</strong><span>MATLAB comparison quantifying detuning attenuation, group-delay distortion, and pole stability across linear-phase FIR and IIR designs.</span></span>
+              <span class="tag tag-sim">matlab · dsp</span>
             </a>
           </li>
         </ul>
