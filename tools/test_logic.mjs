@@ -357,32 +357,10 @@ test('clock cursor and accessible 4-bit word agree over all 16 cycles', () => {
   }
 });
 
-test('no references to retired display assets in site sources', () => {
+test('no references to retired display or disc-sound assets in site sources', () => {
   for (const name of readdirSync(root).filter(n => /\.(html|css|js|svg)$/.test(n))) {
-    assert.doesNotMatch(read(name), /\bdisplay\.(?:html|css)\b/i, name);
+    assert.doesNotMatch(read(name), /\bdisplay\.(?:html|css)\b|\bdisc-sound\.js\b/i, name);
   }
-});
-
-test('disc sound waits for the summary default action and skips a closed case', async () => {
-  let starts = 0;
-  class AudioContext {
-    state = 'running';
-    sampleRate = 8000;
-    createBuffer() { return { getChannelData: () => new Float32Array(336) }; }
-    createBufferSource() { return { connect() {}, stop() {}, start() { starts++; } }; }
-  }
-  const button = { setAttribute() {}, querySelector: () => ({}), addEventListener(_, fn) { this.click = fn; } };
-  const summary = { parentElement: { open: false }, addEventListener(_, fn) { this.click = fn; } };
-  const document = { getElementById: () => button, querySelectorAll: () => [summary] };
-  runInNewContext(read('disc-sound.js'), { document, window: { AudioContext }, setTimeout });
-  button.click();
-  const opening = summary.click({ isTrusted: true });
-  summary.parentElement.open = true;
-  await opening;
-  assert.equal(starts, 1);
-  summary.parentElement.open = false;
-  await summary.click({ isTrusted: true });
-  assert.equal(starts, 1);
 });
 
 test('both shelves keep the liner notes readable without scripting', () => {
