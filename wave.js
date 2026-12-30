@@ -2,34 +2,13 @@
   const host = document.getElementById('wave-field');
   if (!host) return;
 
-  // Unified 5:4 coordinate system matching specimen.webp crop (660, 164, 700, 560).
-  const COLS = 140;
-  const ROWS = 112;
-  const CELL = 4;
-  const W = COLS * CELL; // 560
-  const H = ROWS * CELL; // 448
-  const CROP = { sx: 660, sy: 164, sw: 700, sh: 560 };
-
-  const INK = [
-    [0, 0, 0, 0],
-    [46, 82, 134, 150],
-    [66, 110, 168, 175],
-    [94, 146, 204, 205],
-    [134, 182, 228, 225],
-    [176, 212, 244, 242],
-    [214, 234, 252, 255],
-    [239, 201, 144, 255], // 7: warm amber pacemaker / probe
-  ];
-
-  const TYPE = {
-    '.': [0, 0, 4],
-    ':': [4, 0, 4],
-    '-': [0, 0, 14],
-    '/': [2, 4, 8],
-    '\\': [8, 4, 2],
-    '+': [4, 14, 4],
-    '=': [14, 0, 14],
-  };
+  // Exact 1:1 coordinate lock matching 720x600 (6:5) media/specimen.webp
+  const CW = 720;
+  const CH = 600;
+  const MW = 180;
+  const MH = 150;
+  const WW = 360;
+  const WH = 300;
 
   const CHLADNI_MODES = [
     [2, 3],
@@ -38,9 +17,19 @@
     [5, 6],
   ];
 
+  // 3x3 pixel-glyph bitmaps for sparse ASCII crest accents
+  const TYPE = {
+    '.': [0, 0, 4],
+    ':': [4, 0, 4],
+    '-': [0, 0, 14],
+    '/': [2, 4, 8],
+    '\\': [8, 4, 2],
+    '+': [4, 14, 4],
+  };
+
   const canvas = document.createElement('canvas');
-  canvas.width = W;
-  canvas.height = H;
+  canvas.width = CW;
+  canvas.height = CH;
   canvas.className = 'field-canvas';
   canvas.setAttribute('aria-hidden', 'true');
   const ctx = canvas.getContext('2d');
@@ -49,327 +38,330 @@
   host.appendChild(canvas);
   host.classList.add('has-canvas');
 
-  const imgData = ctx.createImageData(W, H);
-  const data32 = new Uint32Array(imgData.data.buffer);
-  const prevPixels = new Uint8Array(W * H);
-  const currPixels = new Uint8Array(W * H);
+  const waveCanvas = document.createElement('canvas');
+  waveCanvas.width = WW;
+  waveCanvas.height = WH;
+  const wctx = waveCanvas.getContext('2d');
+  if (!wctx) return;
+  const wImg = wctx.createImageData(WW, WH);
+  const wData = wImg.data;
 
-  const isLE = new Uint8Array(new Uint32Array([1]).buffer)[0] === 1;
-  const packRGBA = (r, g, b, a) => (
-    isLE
-      ? ((a << 24) | (b << 16) | (g << 8) | r) >>> 0
-      : ((r << 24) | (g << 16) | (b << 8) | a) >>> 0
-  );
-  const PAL32 = INK.map(([r, g, b, a]) => packRGBA(r, g, b, a));
-  const GHOST32 = INK.map(([r, g, b, a]) => packRGBA(r, g, b, a ? 40 : 0));
-
-  const N = COLS * ROWS;
-  const mask = new Uint8Array(N);
-  const lum = new Float32Array(N);
-  const distEdge = new Float32Array(N);
-  const distA = new Float32Array(N);
-  const distB = new Float32Array(N);
-  const qField = new Float32Array(N);
-  const maskCells = [];
+  const lum = new Float32Array(MW * MH);
+  const bellMask = new Float32Array(MW * MH);
+  const rimPoints = [];
 
   const state = {
     mode: 'two-source', // 'two-source' | 'chladni'
-    phase: 0.7,
+    phase: 0.9,
     phaseOffsetDeg: 63,
-    srcA: { x: -0.58, y: 0.24 }, // normalized [-1..1] inside bell crop
-    srcB: { x: 0.56, y: -0.18 },
+    srcA: { x: 0.24, y: 0.50 },
+    srcB: { x: 0.69, y: 0.37 },
     chladniIdx: 0,
     held: false,
     probing: false,
-    probe: { x: 0.02, y: -0.08 },
-    ghostUntil: 0,
+    probe: { x: 0.46, y: 0.40 },
     visible: true,
   };
 
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const directMode = () => document.documentElement.dataset.mode === 'direct';
 
-  function buildGeometricFallbackMask() {
-    mask.fill(0);
-    lum.fill(0);
-    for (let y = 0; y < ROWS; y++) {
-      const ny = (y / (ROWS - 1)) * 2 - 1;
-      for (let x = 0; x < COLS; x++) {
-        const nx = (x / (COLS - 1)) * 2 - 1;
-        // Tilted dome approximation inside crop
-        const u = (nx - 0.06) / 0.78;
-        const v = (ny + 0.04) / 0.68;
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  // Bell canopy envelope coordinates inside 720x600 frame
+  const BELL = { cx: 0.465, cy: 0.415, rx: 0.37, ry: 0.32, tilt: -0.14 };
+  const COS_T = Math.cos(BELL.tilt);
+  const SIN_T = Math.sin(BELL.tilt);
+
+  function buildFallbackField() {
+    for (let y = 0; y < MH; y++) {
+      const ny = y / MH;
+      for (let x = 0; x < MW; x++) {
+        const nx = x / MW;
+        const dx = (nx - BELL.cx) / BELL.rx;
+        const dy = (ny - BELL.cy) / BELL.ry;
+        const u = dx * COS_T + dy * SIN_T;
+        const v = -dx * SIN_T + dy * COS_T;
         const r = Math.hypot(u, v);
-        if (r <= 1 && v <= 0.58) {
-          const i = y * COLS + x;
-          mask[i] = 1;
-          lum[i] = Math.max(0.15, 0.85 * Math.cos(r * Math.PI * 0.48));
-        }
+        const envRadial = 1.0 - smoothstep(0.76, 1.06, r);
+        const envBottom = 1.0 - smoothstep(0.46, 0.90, v);
+        const dome = Math.max(0, 0.85 * Math.cos(Math.min(1, r) * Math.PI * 0.48));
+        lum[y * MW + x] = dome * envRadial;
+        bellMask[y * MW + x] = envRadial * envBottom;
       }
     }
   }
 
-  function buildBellMaskFromImage(img) {
+  function buildFieldFromImage(img) {
     try {
       const off = document.createElement('canvas');
-      off.width = COLS;
-      off.height = ROWS;
+      off.width = MW;
+      off.height = MH;
       const octx = off.getContext('2d');
-      if (!octx) throw new Error('no 2d ctx');
-      octx.drawImage(img, CROP.sx, CROP.sy, CROP.sw, CROP.sh, 0, 0, COLS, ROWS);
-      const px = octx.getImageData(0, 0, COLS, ROWS).data;
-
-      const rawLum = new Float32Array(N);
-      for (let i = 0; i < N; i++) {
+      if (!octx) throw new Error('no 2d');
+      octx.drawImage(img, 0, 0, MW, MH);
+      const src = octx.getImageData(0, 0, MW, MH).data;
+      const raw = new Float32Array(MW * MH);
+      for (let i = 0; i < MW * MH; i++) {
         const p = i * 4;
-        rawLum[i] = (0.2126 * px[p] + 0.7152 * px[p + 1] + 0.0722 * px[p + 2]) / 255;
+        raw[i] = (0.2126 * src[p] + 0.7152 * src[p + 1] + 0.0722 * src[p + 2]) / 255;
       }
 
-      // 1-cell box blur for smooth silhouette & luminance gradients
-      for (let y = 0; y < ROWS; y++) {
-        for (let x = 0; x < COLS; x++) {
+      // 2-cell box blur for smooth dome height proxy & clean silhouette mask
+      for (let y = 0; y < MH; y++) {
+        for (let x = 0; x < MW; x++) {
           let sum = 0;
           let cnt = 0;
-          for (let ky = -1; ky <= 1; ky++) {
-            const yy = Math.max(0, Math.min(ROWS - 1, y + ky));
-            for (let kx = -1; kx <= 1; kx++) {
-              const xx = Math.max(0, Math.min(COLS - 1, x + kx));
-              sum += rawLum[yy * COLS + xx];
+          for (let ky = -2; ky <= 2; ky++) {
+            const yy = Math.max(0, Math.min(MH - 1, y + ky));
+            for (let kx = -2; kx <= 2; kx++) {
+              const xx = Math.max(0, Math.min(MW - 1, x + kx));
+              sum += raw[yy * MW + xx];
               cnt++;
             }
           }
-          lum[y * COLS + x] = sum / cnt;
+          lum[y * MW + x] = sum / cnt;
         }
       }
 
-      // Trace enclosed bell canopy: threshold luminance + upper/lower bell canopy bounds
-      mask.fill(0);
-      for (let y = 0; y < ROWS; y++) {
-        const ny = y / (ROWS - 1);
-        for (let x = 0; x < COLS; x++) {
-          const nx = x / (COLS - 1);
-          // Exclude faint lower tentacles & upper-left stray jelly outside foreground canopy
-          const u = (nx - 0.54) / 0.44;
-          const v = (ny - 0.46) / 0.40;
-          if (u * u + v * v > 1.05 || v > 0.62) continue;
-          if (lum[y * COLS + x] > 0.115) mask[y * COLS + x] = 1;
+      let mass = 0;
+      for (let y = 0; y < MH; y++) {
+        const ny = y / MH;
+        for (let x = 0; x < MW; x++) {
+          const nx = x / MW;
+          const dx = (nx - BELL.cx) / BELL.rx;
+          const dy = (ny - BELL.cy) / BELL.ry;
+          const u = dx * COS_T + dy * SIN_T;
+          const v = -dx * SIN_T + dy * COS_T;
+          const r = Math.hypot(u, v);
+          const envRadial = 1.0 - smoothstep(0.76, 1.06, r);
+          const envBottom = 1.0 - smoothstep(0.46, 0.90, v);
+          const lMask = smoothstep(0.085, 0.26, lum[y * MW + x]);
+          const m = lMask * envRadial * envBottom;
+          bellMask[y * MW + x] = m;
+          mass += m;
         }
       }
 
-      // Horizontal + vertical morphological close so translucent interior pockets fill cleanly
-      const closed = new Uint8Array(N);
-      for (let y = 0; y < ROWS; y++) {
-        let first = -1;
-        let last = -1;
-        for (let x = 0; x < COLS; x++) {
-          if (mask[y * COLS + x]) {
-            if (first === -1) first = x;
-            last = x;
-          }
-        }
-        if (first !== -1 && last - first > 4) {
-          for (let x = first; x <= last; x++) closed[y * COLS + x] = 1;
-        }
-      }
-      for (let i = 0; i < N; i++) mask[i] = closed[i];
-
-      if (mask.reduce((a, b) => a + b, 0) < 400) buildGeometricFallbackMask();
+      if (mass < 600) buildFallbackField();
     } catch {
-      buildGeometricFallbackMask();
+      buildFallbackField();
     }
-  }
 
-  function finalizeGeometry() {
-    maskCells.length = 0;
-    distEdge.fill(0);
-    const queue = new Int32Array(N);
-    let head = 0;
-    let tail = 0;
-
-    // Seed BFS from visible outer bell outline (exclude artificial right crop edge x >= COLS - 2)
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        const i = y * COLS + x;
-        if (!mask[i]) continue;
-        maskCells.push(i);
-        const onArtificialRight = x >= COLS - 2;
-        const isVisibleBorder = !onArtificialRight && (
-          x === 0 || y === 0 || y === ROWS - 1 ||
-          !mask[i - 1] || !mask[i + 1] || !mask[i - COLS] || !mask[i + COLS]
-        );
-        if (isVisibleBorder) {
-          distEdge[i] = 1;
-          queue[tail++] = i;
-        } else {
-          distEdge[i] = 9999;
-        }
+    // Cache bell canopy outline points for photo-free direct mode silhouette trace
+    rimPoints.length = 0;
+    for (let y = 1; y < MH - 1; y += 2) {
+      for (let x = 1; x < MW - 1; x += 2) {
+        const i = y * MW + x;
+        if (bellMask[i] < 0.22) continue;
+        const edge =
+          bellMask[i - 1] < 0.14 || bellMask[i + 1] < 0.14 ||
+          bellMask[i - MW] < 0.14 || bellMask[i + MW] < 0.14;
+        if (edge) rimPoints.push([x / MW, y / MH]);
       }
     }
-
-    while (head < tail) {
-      const i = queue[head++];
-      const dNext = distEdge[i] + 1;
-      const x = i % COLS;
-      const y = (i / COLS) | 0;
-      if (x > 0) { const n = i - 1; if (mask[n] && distEdge[n] > dNext) { distEdge[n] = dNext; queue[tail++] = n; } }
-      if (x + 1 < COLS) { const n = i + 1; if (mask[n] && distEdge[n] > dNext) { distEdge[n] = dNext; queue[tail++] = n; } }
-      if (y > 0) { const n = i - COLS; if (mask[n] && distEdge[n] > dNext) { distEdge[n] = dNext; queue[tail++] = n; } }
-      if (y + 1 < ROWS) { const n = i + COLS; if (mask[n] && distEdge[n] > dNext) { distEdge[n] = dNext; queue[tail++] = n; } }
-    }
   }
 
-  function snapNormToMask(pt) {
-    const gx = Math.max(0, Math.min(COLS - 1, Math.round(((pt.x + 1) * 0.5) * (COLS - 1))));
-    const gy = Math.max(0, Math.min(ROWS - 1, Math.round(((pt.y + 1) * 0.5) * (ROWS - 1))));
-    const directIdx = gy * COLS + gx;
-    if (mask[directIdx] && gx < COLS - 2) return { gx, gy, idx: directIdx };
+  function sampleField(nx, ny) {
+    const fx = Math.max(0, Math.min(MW - 1.001, nx * (MW - 1)));
+    const fy = Math.max(0, Math.min(MH - 1.001, ny * (MH - 1)));
+    const x0 = fx | 0;
+    const y0 = fy | 0;
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const i00 = y0 * MW + x0;
+    const m =
+      bellMask[i00] * (1 - tx) * (1 - ty) +
+      bellMask[i00 + 1] * tx * (1 - ty) +
+      bellMask[i00 + MW] * (1 - tx) * ty +
+      bellMask[i00 + MW + 1] * tx * ty;
+    const l =
+      lum[i00] * (1 - tx) * (1 - ty) +
+      lum[i00 + 1] * tx * (1 - ty) +
+      lum[i00 + MW] * (1 - tx) * ty +
+      lum[i00 + MW + 1] * tx * ty;
+    return { m, l };
+  }
 
-    let bestIdx = maskCells[0] || 0;
+  function snapToBell(pt) {
+    const nx = Math.max(0.05, Math.min(0.95, pt.x));
+    const ny = Math.max(0.05, Math.min(0.95, pt.y));
+    if (sampleField(nx, ny).m > 0.12) return { x: nx, y: ny };
+
+    let best = { x: BELL.cx, y: BELL.cy };
     let bestD2 = Infinity;
-    for (let k = 0; k < maskCells.length; k++) {
-      const idx = maskCells[k];
-      const x = idx % COLS;
-      if (x >= COLS - 2) continue;
-      const y = (idx / COLS) | 0;
-      const d2 = (x - gx) * (x - gx) + (y - gy) * (y - gy);
-      if (d2 < bestD2) { bestD2 = d2; bestIdx = idx; }
-    }
-    return { gx: bestIdx % COLS, gy: (bestIdx / COLS) | 0, idx: bestIdx };
-  }
-
-  function computeSourceDistances(pt, outArr) {
-    outArr.fill(9999);
-    if (!maskCells.length) return;
-    const seed = snapNormToMask(pt);
-    const queue = new Int32Array(N);
-    let head = 0;
-    let tail = 0;
-    outArr[seed.idx] = 0;
-    queue[tail++] = seed.idx;
-
-    while (head < tail) {
-      const i = queue[head++];
-      const dNext = outArr[i] + 1;
-      const x = i % COLS;
-      const y = (i / COLS) | 0;
-      if (x > 0) { const n = i - 1; if (mask[n] && outArr[n] > dNext) { outArr[n] = dNext; queue[tail++] = n; } }
-      if (x + 1 < COLS) { const n = i + 1; if (mask[n] && outArr[n] > dNext) { outArr[n] = dNext; queue[tail++] = n; } }
-      if (y > 0) { const n = i - COLS; if (mask[n] && outArr[n] > dNext) { outArr[n] = dNext; queue[tail++] = n; } }
-      if (y + 1 < ROWS) { const n = i + COLS; if (mask[n] && outArr[n] > dNext) { outArr[n] = dNext; queue[tail++] = n; } }
-    }
-  }
-
-  function rebuildSourceFields() {
-    computeSourceDistances(state.srcA, distA);
-    computeSourceDistances(state.srcB, distB);
-  }
-
-  function stamp(buf, gx, gy, glyph, ink) {
-    if (gx < 0 || gx >= COLS || gy < 0 || gy >= ROWS) return;
-    const rows = TYPE[glyph];
-    const baseX = gx * CELL;
-    const baseY = gy * CELL;
-    for (let j = 0; j < 3; j++) {
-      const bits = rows[j];
-      if (!bits) continue;
-      const rowOff = (baseY + j) * W + baseX;
-      for (let i = 0; i < 3; i++) {
-        if (bits & (8 >> i)) buf[rowOff + i] = ink;
+    for (let y = 0; y < MH; y += 2) {
+      for (let x = 0; x < MW; x += 2) {
+        if (bellMask[y * MW + x] <= 0.18) continue;
+        const px = x / MW;
+        const py = y / MH;
+        const d2 = (px - nx) * (px - nx) + (py - ny) * (py - ny);
+        if (d2 < bestD2) { bestD2 = d2; best = { x: px, y: py }; }
       }
     }
+    return best;
   }
 
-  function evalABAtCell(idx, phase) {
+  function evalWave(nx, ny, l, phase) {
     const offRad = (state.phaseOffsetDeg * Math.PI) / 180;
     if (state.mode === 'chladni') {
       const [n, m] = CHLADNI_MODES[state.chladniIdx];
-      const x = (idx % COLS) / (COLS - 1);
-      const y = ((idx / COLS) | 0) / (ROWS - 1);
-      const a = Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) * Math.cos(phase);
-      const b = -Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y) * Math.cos(phase);
+      const dx = (nx - BELL.cx) / BELL.rx;
+      const dy = (ny - BELL.cy) / BELL.ry;
+      const u = (dx * COS_T + dy * SIN_T + 1) * 0.5;
+      const v = (-dx * SIN_T + dy * COS_T + 1) * 0.5;
+      const mod = Math.cos(phase);
+      const a = Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v) * mod;
+      const b = -Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v) * mod;
       return { a, b, sum: (a + b) * 0.62 };
     }
-    const a = Math.sin(0.42 * distA[idx] - phase);
-    const b = Math.sin(0.42 * distB[idx] - phase + offRad);
+    const da = Math.hypot(nx - state.srcA.x, (ny - state.srcA.y) * 1.16) - 0.055 * l;
+    const db = Math.hypot(nx - state.srcB.x, (ny - state.srcB.y) * 1.16) - 0.055 * l;
+    const k = 54.0;
+    const a = Math.sin(k * da - phase);
+    const b = Math.sin(k * db - phase + offRad);
     return { a, b, sum: 0.5 * (a + b) };
   }
 
-  function renderField(now = 0) {
-    const showGhost = !reducedMotion() && !directMode() && now < state.ghostUntil;
-    currPixels.fill(0);
-    const offRad = (state.phaseOffsetDeg * Math.PI) / 180;
-
-    if (state.mode === 'chladni') {
-      const [n, m] = CHLADNI_MODES[state.chladniIdx];
-      const mod = Math.cos(state.phase);
-      for (let k = 0; k < maskCells.length; k++) {
-        const i = maskCells[k];
-        const x = (i % COLS) / (COLS - 1);
-        const y = ((i / COLS) | 0) / (ROWS - 1);
-        const ch = (Math.cos(n * Math.PI * x) * Math.cos(m * Math.PI * y) - Math.cos(m * Math.PI * x) * Math.cos(n * Math.PI * y)) * mod;
-        qField[i] = distEdge[i] / 3.8 + 0.55 * ch;
+  function drawAsciiGlyph(cx, cy, ch, alpha) {
+    const rows = TYPE[ch];
+    if (!rows) return;
+    ctx.fillStyle = `rgba(206, 234, 255, ${alpha.toFixed(3)})`;
+    const bx = Math.round(cx) - 2;
+    const by = Math.round(cy) - 2;
+    for (let j = 0; j < 3; j++) {
+      const bits = rows[j];
+      if (!bits) continue;
+      for (let i = 0; i < 3; i++) {
+        if (bits & (8 >> i)) ctx.fillRect(bx + i * 1.5, by + j * 1.5, 1.3, 1.3);
       }
-    } else {
-      for (let k = 0; k < maskCells.length; k++) {
-        const i = maskCells[k];
-        const a = Math.sin(0.42 * distA[i] - state.phase);
-        const b = Math.sin(0.42 * distB[i] - state.phase + offRad);
-        qField[i] = distEdge[i] / 3.5 + 0.30 * (a + b);
+    }
+  }
+
+  function renderField() {
+    const isDirect = directMode();
+
+    // Layer A: Silky glowing isophase interference wavefronts on 360x300
+    wData.fill(0);
+    for (let y = 0; y < WH; y++) {
+      const ny = y / WH;
+      for (let x = 0; x < WW; x++) {
+        const nx = x / WW;
+        const { m, l } = sampleField(nx, ny);
+        if (m < 0.015) continue;
+
+        const { sum } = evalWave(nx, ny, l, state.phase);
+        const ridge = Math.pow(Math.max(0, Math.cos(sum * Math.PI * 0.95)), 10);
+        const carrier = Math.pow(Math.max(0, sum), 2) * 0.36;
+        const lumBoost = isDirect ? 0.85 : (0.45 + 0.72 * l);
+        const alpha = Math.min(1, (ridge * 0.58 + carrier) * m * lumBoost);
+
+        const idx = (y * WW + x) * 4;
+        wData[idx] = 148;
+        wData[idx + 1] = 212;
+        wData[idx + 2] = 255;
+        wData[idx + 3] = Math.round(alpha * (isDirect ? 175 : 210));
+      }
+    }
+    wctx.putImageData(wImg, 0, 0);
+
+    ctx.clearRect(0, 0, CW, CH);
+    ctx.save();
+    ctx.globalCompositeOperation = isDirect ? 'source-over' : 'screen';
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(waveCanvas, 0, 0, CW, CH);
+
+    // Layer B1: Curved geodesic latitude arcs warped by bell height & wave
+    const lines = 18;
+    const steps = 88;
+    for (let li = 0; li < lines; li++) {
+      const v0 = -0.82 + (1.40 * li) / (lines - 1);
+      ctx.beginPath();
+      let started = false;
+      for (let si = 0; si <= steps; si++) {
+        const u = -0.96 + (1.92 * si) / steps;
+        if (u * u + v0 * v0 > 0.96) { started = false; continue; }
+        const rxu = u * COS_T - v0 * SIN_T;
+        const ryv = u * SIN_T + v0 * COS_T;
+        const nx = BELL.cx + rxu * BELL.rx;
+        const nyBase = BELL.cy + ryv * BELL.ry;
+        const { m, l } = sampleField(nx, nyBase);
+        if (m < 0.08) { started = false; continue; }
+        const { sum } = evalWave(nx, nyBase, l, state.phase);
+        const px = nx * CW;
+        const py = (nyBase - 0.020 * l - 0.010 * sum * m) * CH;
+        if (!started) { ctx.moveTo(px, py); started = true; }
+        else ctx.lineTo(px, py);
+      }
+      ctx.strokeStyle = isDirect ? 'rgba(170, 214, 255, 0.24)' : 'rgba(175, 220, 255, 0.20)';
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+
+    // Layer B2: Sparse ASCII pixel-glyph accents along constructive wave crests
+    for (let li = 0; li < lines; li++) {
+      const v0 = -0.82 + (1.40 * li) / (lines - 1);
+      let prevPy = null;
+      for (let si = 0; si <= steps; si += 2) {
+        const u = -0.96 + (1.92 * si) / steps;
+        if (u * u + v0 * v0 > 0.94) { prevPy = null; continue; }
+        const rxu = u * COS_T - v0 * SIN_T;
+        const ryv = u * SIN_T + v0 * COS_T;
+        const nx = BELL.cx + rxu * BELL.rx;
+        const nyBase = BELL.cy + ryv * BELL.ry;
+        const { m, l } = sampleField(nx, nyBase);
+        if (m < 0.16) { prevPy = null; continue; }
+        const { sum } = evalWave(nx, nyBase, l, state.phase);
+        const px = nx * CW;
+        const py = (nyBase - 0.020 * l - 0.010 * sum * m) * CH;
+        const slope = prevPy === null ? 0 : py - prevPy;
+        prevPy = py;
+        if (sum < 0.24) continue;
+        let glyph = slope < -0.55 ? '/' : slope > 0.55 ? '\\' : '-';
+        if (sum > 0.72 && (li + si) % 6 === 0) glyph = '+';
+        else if (sum < 0.36) glyph = ':';
+        const alpha = Math.min(0.72, (sum - 0.14) * m * 0.78);
+        drawAsciiGlyph(px, py, glyph, alpha);
       }
     }
 
-    for (let k = 0; k < maskCells.length; k++) {
-      const i = maskCells[k];
-      if (distEdge[i] < 1.5) continue;
-      const x = i % COLS;
-      const y = (i / COLS) | 0;
-      const q = qField[i];
-      const distContour = Math.abs(q - Math.round(q));
-      if (distContour >= 0.105) continue;
-
-      // Tangent direction from finite differences of qField
-      const qx = (x + 1 < COLS && mask[i + 1] ? qField[i + 1] : q) - (x > 0 && mask[i - 1] ? qField[i - 1] : q);
-      const qy = (y + 1 < ROWS && mask[i + COLS] ? qField[i + COLS] : q) - (y > 0 && mask[i - COLS] ? qField[i - COLS] : q);
-
-      let glyph = '-';
-      if (Math.abs(qx) > Math.abs(qy) * 0.45) {
-        glyph = (qx * qy >= 0) ? '/' : '\\';
+    // In photo-free direct mode, trace a whisper-quiet bell silhouette rim
+    if (isDirect && rimPoints.length) {
+      ctx.fillStyle = 'rgba(150, 198, 248, 0.28)';
+      for (let i = 0; i < rimPoints.length; i++) {
+        const [rxp, ryp] = rimPoints[i];
+        ctx.fillRect(rxp * CW - 0.75, ryp * CH - 0.75, 1.5, 1.5);
       }
-      const { sum } = evalABAtCell(i, state.phase);
-      const strength = Math.abs(sum);
-      const l = lum[i];
-      const ink = Math.min(6, Math.max(1, Math.round(1.6 + l * 3.1 + strength * 2.1 - distContour * 6)));
-
-      if (ink <= 1) glyph = '.';
-      else if (strength > 0.78 && (x + y) % 5 === 0) glyph = '+';
-      else if (ink === 2 && (x + y) % 3 === 0) glyph = ':';
-
-      stamp(currPixels, x, y, glyph, ink);
     }
 
-    // Subtle amber markers on the two rhopalia pacemaker seeds (or active probe)
-    const sA = snapNormToMask(state.srcA);
-    stamp(currPixels, sA.gx, sA.gy, '+', 7);
-    if (state.probing) {
-      const pr = snapNormToMask(state.probe);
-      stamp(currPixels, pr.gx, pr.gy, '+', 7);
-    } else if (state.mode === 'two-source') {
-      const sB = snapNormToMask(state.srcB);
-      stamp(currPixels, sB.gx, sB.gy, '+', 7);
+    // Layer C: Warm amber rhopalia pacemaker nodes (and active probe)
+    const markers = [state.srcA];
+    if (state.probing) markers.push(state.probe);
+    else if (state.mode === 'two-source') markers.push(state.srcB);
+
+    for (const p of markers) {
+      const px = p.x * CW;
+      const py = p.y * CH;
+      const g = ctx.createRadialGradient(px, py, 0, px, py, 12);
+      g.addColorStop(0, 'rgba(255, 224, 178, 0.95)');
+      g.addColorStop(0.38, 'rgba(239, 201, 144, 0.42)');
+      g.addColorStop(1, 'rgba(239, 201, 144, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(px, py, 12, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffe7c2';
+      ctx.beginPath();
+      ctx.arc(px, py, 2.2, 0, Math.PI * 2);
+      ctx.fill();
     }
 
-    for (let i = 0; i < currPixels.length; i++) {
-      const c = currPixels[i];
-      if (c) {
-        data32[i] = PAL32[c];
-      } else if (showGhost && prevPixels[i]) {
-        data32[i] = GHOST32[prevPixels[i]];
-      } else {
-        data32[i] = 0;
-      }
-      prevPixels[i] = c;
-    }
-    ctx.putImageData(imgData, 0, 0);
+    ctx.restore();
   }
 
   // Controls & readout elements
@@ -397,14 +389,14 @@
     scopeWrap.hidden = !showScope;
     if (!showScope) return;
 
-    const pCell = snapNormToMask(state.probe);
+    const { l } = sampleField(state.probe.x, state.probe.y);
     const ptsA = [];
     const ptsB = [];
     const ptsSum = [];
     const samples = 44;
     for (let i = 0; i <= samples; i++) {
       const ph = state.phase + (i / samples) * Math.PI * 2;
-      const { a, b, sum } = evalABAtCell(pCell.idx, ph);
+      const { a, b, sum } = evalWave(state.probe.x, state.probe.y, l, ph);
       const px = ((i / samples) * 180).toFixed(1);
       ptsA.push(`${px},${(24 - a * 11).toFixed(1)}`);
       ptsB.push(`${px},${(24 - b * 11).toFixed(1)}`);
@@ -414,7 +406,7 @@
     scopeSvg.querySelector('.sc-b')?.setAttribute('points', ptsB.join(' '));
     scopeSvg.querySelector('.sc-sum')?.setAttribute('points', ptsSum.join(' '));
 
-    const cur = evalABAtCell(pCell.idx, state.phase);
+    const cur = evalWave(state.probe.x, state.probe.y, l, state.phase);
     scopeText.textContent = `A=${cur.a.toFixed(2)}  B=${cur.b.toFixed(2)}  A+B=${cur.sum.toFixed(2)}`;
   }
 
@@ -454,7 +446,7 @@
     updateScope();
   }
 
-  // Unified animation scheduler: ~16s per 2π cycle at 5 fps (200 ms interval)
+  // Unified scheduler: ~12 fps in CRT mode (~14s cycle), calm 4 fps in direct mode
   let timer = null;
   let lastTick = 0;
 
@@ -464,43 +456,29 @@
 
   function scheduleLoop() {
     stopLoop();
-    if (state.held || reducedMotion() || directMode() || document.hidden || !state.visible) return;
+    if (state.held || reducedMotion() || document.hidden || !state.visible) return;
+    const interval = directMode() ? 250 : 85;
     timer = window.setTimeout(() => {
       const now = performance.now();
-      const dt = lastTick ? Math.min(350, now - lastTick) : 200;
+      const dt = lastTick ? Math.min(350, now - lastTick) : interval;
       lastTick = now;
-      state.phase = (state.phase + (dt / 16000) * Math.PI * 2) % (Math.PI * 2);
-      renderField(now);
+      state.phase = (state.phase + (dt / 14000) * Math.PI * 2) % (Math.PI * 2);
+      renderField();
       updateScope();
       scheduleLoop();
-    }, 200);
-  }
-
-  function triggerGhost() {
-    state.ghostUntil = performance.now() + 180;
+    }, interval);
   }
 
   function handlePointer(e) {
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
-    const nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-    const ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-    const snapped = snapNormToMask({
-      x: Math.max(-0.95, Math.min(0.95, nx)),
-      y: Math.max(-0.95, Math.min(0.95, ny)),
+    const pt = snapToBell({
+      x: (e.clientX - rect.left) / rect.width,
+      y: (e.clientY - rect.top) / rect.height,
     });
-    const pt = {
-      x: (snapped.gx / (COLS - 1)) * 2 - 1,
-      y: (snapped.gy / (ROWS - 1)) * 2 - 1,
-    };
-    if (state.probing) {
-      state.probe = pt;
-    } else if (state.mode === 'two-source') {
-      state.srcB = pt;
-      computeSourceDistances(state.srcB, distB);
-    }
-    triggerGhost();
-    renderField(performance.now());
+    if (state.probing) state.probe = pt;
+    else if (state.mode === 'two-source') state.srcB = pt;
+    renderField();
     syncUI();
   }
 
@@ -519,7 +497,7 @@
     state.held = !state.held;
     lastTick = 0;
     syncUI();
-    renderField(performance.now());
+    renderField();
     scheduleLoop();
   });
 
@@ -529,59 +507,55 @@
     controlsPanel.hidden = !open;
     adjustBtn.setAttribute('aria-expanded', String(open));
     syncUI();
-    renderField(performance.now());
+    renderField();
   });
 
   modeBtns.forEach(btn => {
     btn.addEventListener('click', () => {
       state.mode = btn.dataset.waveMode;
-      triggerGhost();
       syncUI();
-      renderField(performance.now());
+      renderField();
     });
   });
 
   nextChladniBtn?.addEventListener('click', () => {
     state.chladniIdx = (state.chladniIdx + 1) % CHLADNI_MODES.length;
-    triggerGhost();
     syncUI();
-    renderField(performance.now());
+    renderField();
   });
 
   probeBtn?.addEventListener('click', () => {
     state.probing = !state.probing;
     syncUI();
-    renderField(performance.now());
+    renderField();
   });
 
   phaseSlider?.addEventListener('input', () => {
     state.phaseOffsetDeg = Number(phaseSlider.value);
     syncUI();
-    renderField(performance.now());
+    renderField();
   });
 
   sepSlider?.addEventListener('input', () => {
-    state.srcB.x = Number(sepSlider.value) / 100;
-    computeSourceDistances(state.srcB, distB);
+    const targetX = Number(sepSlider.value) / 100;
+    state.srcB = snapToBell({ x: targetX, y: state.srcB.y });
     syncUI();
-    renderField(performance.now());
+    renderField();
   });
 
   function resetAll() {
     state.mode = 'two-source';
-    state.phase = 0.7;
+    state.phase = 0.9;
     state.phaseOffsetDeg = 63;
-    state.srcA = { x: -0.58, y: 0.24 };
-    state.srcB = { x: 0.56, y: -0.18 };
+    state.srcA = { x: 0.24, y: 0.50 };
+    state.srcB = { x: 0.69, y: 0.37 };
     state.chladniIdx = 0;
     state.held = false;
     state.probing = false;
-    state.probe = { x: 0.02, y: -0.08 };
+    state.probe = { x: 0.46, y: 0.40 };
     lastTick = 0;
-    rebuildSourceFields();
-    triggerGhost();
     syncUI();
-    renderField(performance.now());
+    renderField();
     scheduleLoop();
   }
   resetBtn?.addEventListener('click', resetAll);
@@ -589,15 +563,14 @@
   window.waveInstrument = {
     setMode: m => {
       state.mode = m === 'chladni' ? 'chladni' : 'two-source';
-      triggerGhost();
       syncUI();
-      renderField(performance.now());
+      renderField();
     },
     toggleHold: () => {
       state.held = !state.held;
       lastTick = 0;
       syncUI();
-      renderField(performance.now());
+      renderField();
       scheduleLoop();
       return state.held;
     },
@@ -618,27 +591,24 @@
     else { lastTick = 0; scheduleLoop(); }
   });
   window.addEventListener('sitemodechange', () => {
-    if (directMode()) stopLoop();
-    else { lastTick = 0; renderField(performance.now()); scheduleLoop(); }
+    lastTick = 0;
+    renderField();
+    scheduleLoop();
   });
 
   const img = host.querySelector('.specimen-crop');
   function initWithImage() {
-    if (img && img.complete && img.naturalWidth > 0) buildBellMaskFromImage(img);
-    else buildGeometricFallbackMask();
-    finalizeGeometry();
-    rebuildSourceFields();
+    if (img && img.complete && img.naturalWidth > 0) buildFieldFromImage(img);
+    else buildFallbackField();
     syncUI();
-    renderField(0);
+    renderField();
     scheduleLoop();
   }
 
   if (img && !img.complete) {
-    buildGeometricFallbackMask();
-    finalizeGeometry();
-    rebuildSourceFields();
+    buildFallbackField();
     syncUI();
-    renderField(0);
+    renderField();
     img.addEventListener('load', initWithImage, { once: true });
     img.addEventListener('error', scheduleLoop, { once: true });
   } else {

@@ -61,13 +61,13 @@
 .detail .spines { gap: 14px 2px }
 .spines details { flex-basis: 46px }
 .spines summary {
-  height: 248px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+  height: 276px; display: flex; flex-direction: column; align-items: center; gap: 10px;
   padding: 8px 0 10px; border-radius: 4px; background: var(--shade); border-color: var(--line);
   box-shadow: inset 2px 0 #bedfff24, inset -3px 0 #030c225e;
 }
 .spines :is(.sleeve, .disc-art, small) { display: none }
 .spines .disc-label { display: contents }
-.spines summary cite { writing-mode: vertical-rl; text-orientation: sideways; font: 500 11px/1.12 var(--mono); height: calc(100% - 34px); min-height: 0; overflow: hidden }
+.spines summary cite { writing-mode: vertical-rl; text-orientation: sideways; font: 500 11px/1.15 var(--mono); height: calc(100% - 34px); min-height: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .spines .catalogue { width: 100%; padding-bottom: 6px; text-align: center; border-bottom: 1px solid #87aedd70; color: #b8d0ee }
 .spines details[open] summary { transform: translateY(-3px); box-shadow: inset 2px 0 #eef8ff, 0 5px #52769d }
 @media (max-width: 500px) {

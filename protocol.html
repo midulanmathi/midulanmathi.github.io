@@ -6,7 +6,7 @@
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=20">
+  <link rel="stylesheet" href="terminal.css?v=21">
   <script defer src="mode.js?v=2"></script>
   <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
@@ -38,7 +38,7 @@
       <h1>STM32 data acquisition &amp; validation</h1>
       <p class="anomaly-lead">the receiver reported <strong>21,806 missing frames</strong>. i had only sent three.</p>
       <p class="lead">i’d prepended two bytes of noise ahead of frame 0 — <code>AA D2</code>. the parser found a valid CRC-8 checksum two bytes early, accepted sequence <code>43730</code>, and continued exactly as designed. every byte was accounted for; the first measurement was gone.</p>
-      <p class="muted">underneath this anomaly is a 3-channel STM32F446RE timer-ADC-DMA platform sustaining 10 kS/s at 12% CPU load, &lt;1 μs scope jitter, and 1,000,000 zero-loss frames over 921,600 baud UART.</p>
+      <p style="font:14.5px/1.55 var(--sans);color:var(--muted);max-width:66ch;margin:0 0 16px">underneath this anomaly is a 3-channel STM32F446RE timer-ADC-DMA platform sustaining 10 kS/s at 12% CPU load, &lt;1 μs scope jitter, and 1,000,000 zero-loss frames over 921,600 baud UART.</p>
 
       <div class="tags" aria-label="Verification status">
         <a class="tag tag-bench" href="#verify-title">stage 1 · bench verified ↓</a>
