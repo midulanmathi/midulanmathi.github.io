@@ -157,7 +157,7 @@
       renderLines([
         { kind: 'ok', text: 'host   : midulanmathi.github.io (static html · zero frameworks)' },
         { kind: 'ok', text: 'hw     : STM32F446RE (stage 1) · MAX 10 10M50 (stage 2)' },
-        { kind: 'ok', text: 'font   : Times New Roman + IBM Plex Mono + VT323' },
+        { kind: 'ok', text: 'font   : IBM Plex Sans + IBM Plex Mono' },
         { kind: 'amber', text: 'hidden : /home/midulan/.personal/' },
       ]);
       return;

@@ -59,14 +59,14 @@
     const crtBtn = document.createElement('button');
     crtBtn.type = 'button';
     crtBtn.dataset.mode = 'crt';
-    crtBtn.textContent = 'CRT';
+    crtBtn.textContent = 'crt';
     crtBtn.title = 'CRT instrument view';
 
     const dirBtn = document.createElement('button');
     dirBtn.type = 'button';
     dirBtn.dataset.mode = 'direct';
     dirBtn.textContent = 'direct';
-    dirBtn.title = 'Plain high-contrast view without visual atmosphere';
+    dirBtn.title = 'Clean scannable dossier view without visual atmosphere';
 
     crtBtn.addEventListener('click', () => setMode('crt'));
     dirBtn.addEventListener('click', () => setMode('direct'));
@@ -84,18 +84,16 @@
       hour12: false,
       hour: '2-digit',
       minute: '2-digit',
-      second: '2-digit',
-      timeZoneName: 'short',
     });
     let timer = null;
     const tick = () => {
-      el.textContent = `hamilton · ${fmt.format(new Date()).replace(/\s+/g, ' ').toLowerCase()}`;
+      el.textContent = `hamilton · ${fmt.format(new Date()).replace(/\s+/g, ' ')}`;
     };
     const syncTimer = () => {
       if (timer) { window.clearInterval(timer); timer = null; }
       tick();
       if (!document.hidden && current() !== 'direct') {
-        timer = window.setInterval(tick, 1000);
+        timer = window.setInterval(tick, 30000);
       }
     };
     document.addEventListener('visibilitychange', syncTimer);

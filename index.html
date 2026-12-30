@@ -16,97 +16,160 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=19">
-  <link rel="stylesheet" href="home.css?v=15">
-  <script defer src="mode.js?v=1"></script>
-  <script defer src="wave.js?v=1"></script>
-  <script defer src="console.js?v=4"></script>
+  <link rel="stylesheet" href="terminal.css?v=20">
+  <link rel="stylesheet" href="home.css?v=16">
+  <script defer src="mode.js?v=2"></script>
+  <script defer src="wave.js?v=2"></script>
+  <script defer src="console.js?v=5"></script>
 </head>
 <body class="home-page">
   <div class="bg-specimen" aria-hidden="true"></div>
   <main class="term">
-    <header class="strip">
-      <button type="button" class="console-id" id="console-toggle" aria-expanded="false" aria-controls="console-shell" title="click or press / to open local shell"><img src="console.svg?v=2" alt="" width="22" height="22"><span>local console</span><kbd aria-hidden="true">/</kbd></button>
-      <nav class="front-nav" aria-label="Site directory"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a></nav>
-    </header>
-    <div class="front">
-      <div class="login">
-        <h1>midulan<br><span>mathinathan<button type="button" class="cursor-trigger" id="cursor-trigger" aria-label="open local console prompt" aria-expanded="false" aria-controls="console-shell" title="click cursor or press / for shell"></button></span></h1>
-        <p class="byline"><a class="program" href="resume.html#education" aria-describedby="program-note">electrical engineering at mcmaster</a><br><span class="byline-sub">iBioMed · B.Eng.BME</span></p>
-        <p class="hero-focus">embedded firmware, FPGA verification, and where ideal models break on real hardware.</p>
-        <div class="hero-cta">
-          <a class="command enter" href="files.html">view projects <small>stm32 · fpga ↵</small></a>
-          <a class="resume-inline" href="resume.html">résumé ↗</a>
+    <section class="opening" aria-label="Opening console">
+      <header class="strip">
+        <div class="strip-left">
+          <button type="button" class="console-id" id="console-toggle" aria-expanded="false" aria-controls="console-shell" title="click or press / to open local shell"><span>local console</span><kbd aria-hidden="true">/</kbd></button>
+          <span class="bench-clock" id="bench-clock" aria-live="off"></span>
         </div>
-        <a class="anomaly-hook" href="protocol.html#crc-exhibit">three frames sent. 21,806 reported missing. ↗</a>
-        <div class="direct-jump" aria-label="Quick links">
-          <a href="protocol.html">STM32 platform</a>
-          <a href="analyzer.html">MAX 10 FPGA analyzer</a>
-          <a href="archive.html">coursework</a>
-          <a href="resume.html">résumé</a>
-          <a href="https://github.com/midulanmathi">github ↗</a>
-        </div>
-        <p class="program-note" id="program-note" role="tooltip">electrical engineering is the core of my five-year iBioMed degree, with biomedical engineering built into it.</p>
-        <a class="old-bookmark" id="home-stm32" href="protocol.html">STM32 data acquisition →</a>
-        <a class="old-bookmark" id="home-more" href="files.html">project directory →</a>
-      </div>
-      <figure class="engraving">
-        <div class="field" id="wave-field" aria-hidden="true"></div>
-        <figcaption>
-          <span class="figure-no">fig. 01</span>
-          <cite id="field-cite">two-source interference</cite>
-          <span class="field-readout" id="field-readout">model</span>
-          <button type="button" class="field-btn" id="field-hold" aria-pressed="false" title="freeze current frame"><span class="hold-led" aria-hidden="true"></span><span class="hold-label">hold</span></button>
-          <button type="button" class="field-btn" id="field-adjust" aria-expanded="false" aria-controls="field-controls">adjust field</button>
-        </figcaption>
-        <div class="field-controls" id="field-controls" hidden>
-          <div class="fc-row">
-            <button type="button" class="fc-btn" data-wave-mode="two-source" aria-pressed="true">two-source</button>
-            <button type="button" class="fc-btn" data-wave-mode="chladni" aria-pressed="false">chladni</button>
-            <button type="button" class="fc-btn" id="wave-chladni-next" hidden>next mode</button>
-            <button type="button" class="fc-btn" id="wave-probe" aria-pressed="false">probe A+B</button>
-            <button type="button" class="fc-btn" id="wave-reset">reset</button>
-          </div>
-          <div class="fc-row">
-            <label class="fc-slider">Δφ <input type="range" id="wave-phase" min="0" max="360" step="3" value="63"><output id="wave-phase-val">63°</output></label>
-            <label class="fc-slider">src B <input type="range" id="wave-sep" min="-80" max="80" step="2" value="46"><output id="wave-sep-val">x=0.46</output></label>
-            <span>drag field to move source / probe</span>
-          </div>
-          <div class="wave-scope" id="wave-scope" hidden>
-            <svg id="wave-scope-svg" viewBox="0 0 180 48" aria-hidden="true">
-              <line x1="0" y1="24" x2="180" y2="24" stroke="#22385e" stroke-width="1"/>
-              <polyline class="sc-a" points=""/>
-              <polyline class="sc-b" points=""/>
-              <polyline class="sc-sum" points=""/>
-            </svg>
-            <span id="wave-scope-text"></span>
-          </div>
-        </div>
-      </figure>
-    </div>
+        <nav class="front-nav" aria-label="Site directory"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a></nav>
+      </header>
 
-    <section class="console-shell" id="console-shell" aria-label="Local console prompt" hidden>
-      <form class="shell-bar" id="shell-form">
-        <label class="shell-prompt" for="shell-in">midulan@local:~$</label>
-        <input id="shell-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ls -a · crc AA 00 00 00 00 · mode direct · help">
-        <div class="shell-chips" aria-label="Quick commands">
-          <button type="button" class="sh-chip" data-cmd="ls -a">ls -a</button>
-          <button type="button" class="sh-chip" data-cmd="crc AA 00 00 00 00">crc</button>
-          <button type="button" class="sh-chip" data-cmd="neofetch">neofetch</button>
-          <button type="button" class="sh-chip" data-cmd="help">help</button>
-          <button type="button" class="sh-chip" id="shell-close" aria-label="close console">×</button>
+      <div class="front">
+        <div class="login">
+          <h1>midulan<br><span>mathinathan<button type="button" class="cursor-trigger" id="cursor-trigger" aria-label="open local console prompt" aria-expanded="false" aria-controls="console-shell" title="click cursor or press / for shell"></button></span></h1>
+          <p class="byline"><a class="program" href="resume.html#education" aria-describedby="program-note">electrical engineering at mcmaster</a><span class="byline-sub"> · iBioMed · B.Eng.BME · level III</span></p>
+          <p class="hero-focus">embedded firmware, FPGA verification, and where ideal models break on real hardware.</p>
+          <div class="hero-cta">
+            <a class="command enter" href="files.html">view projects <small>stm32 · fpga →</small></a>
+            <a class="resume-inline" href="resume.html">résumé ↗</a>
+          </div>
+          <a class="anomaly-hook" href="protocol.html#crc-exhibit">three frames sent. 21,806 reported missing. ↗</a>
+          <p class="program-note" id="program-note" role="tooltip">electrical engineering is the core of my five-year iBioMed degree, with biomedical engineering built into it.</p>
+          <a class="old-bookmark" id="home-stm32" href="protocol.html">STM32 data acquisition →</a>
+          <a class="old-bookmark" id="home-more" href="files.html">project directory →</a>
         </div>
-      </form>
-      <output class="shell-out" id="shell-out" for="shell-in" aria-live="polite"></output>
+
+        <figure class="engraving">
+          <div class="field" id="wave-field" aria-hidden="true">
+            <img class="specimen-crop" src="media/specimen.webp" alt="" width="700" height="560">
+          </div>
+          <figcaption>
+            <span class="figure-no">fig. 01</span>
+            <cite id="field-cite">rhopalia-inspired interference</cite>
+            <span class="field-readout" id="field-readout">model</span>
+            <button type="button" class="field-btn" id="field-hold" aria-pressed="false" title="freeze current frame"><span class="hold-led" aria-hidden="true"></span><span class="hold-label">hold</span></button>
+            <button type="button" class="field-btn" id="field-adjust" aria-expanded="false" aria-controls="field-controls">adjust</button>
+          </figcaption>
+          <div class="field-controls" id="field-controls" hidden>
+            <div class="fc-row">
+              <button type="button" class="fc-btn" data-wave-mode="two-source" aria-pressed="true">two-source</button>
+              <button type="button" class="fc-btn" data-wave-mode="chladni" aria-pressed="false">chladni</button>
+              <button type="button" class="fc-btn" id="wave-chladni-next" hidden>next mode</button>
+              <button type="button" class="fc-btn" id="wave-probe" aria-pressed="false">probe A+B</button>
+              <button type="button" class="fc-btn" id="wave-reset">reset</button>
+            </div>
+            <div class="fc-row">
+              <label class="fc-slider">Δφ <input type="range" id="wave-phase" min="0" max="360" step="3" value="63"><output id="wave-phase-val">63°</output></label>
+              <label class="fc-slider">src B <input type="range" id="wave-sep" min="-80" max="80" step="2" value="56"><output id="wave-sep-val">x=0.56</output></label>
+              <span>drag bell to move source / probe</span>
+            </div>
+            <div class="wave-scope" id="wave-scope" hidden>
+              <svg id="wave-scope-svg" viewBox="0 0 180 48" aria-hidden="true">
+                <line x1="0" y1="24" x2="180" y2="24" stroke="#22385e" stroke-width="1"/>
+                <polyline class="sc-a" points=""/>
+                <polyline class="sc-b" points=""/>
+                <polyline class="sc-sum" points=""/>
+              </svg>
+              <span id="wave-scope-text"></span>
+            </div>
+          </div>
+        </figure>
+      </div>
+
+      <section class="console-shell" id="console-shell" aria-label="Local console prompt" hidden>
+        <form class="shell-bar" id="shell-form">
+          <label class="shell-prompt" for="shell-in">midulan@local:~$</label>
+          <input id="shell-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ls -a · crc AA 00 00 00 00 · mode direct · help">
+          <div class="shell-chips" aria-label="Quick commands">
+            <button type="button" class="sh-chip" data-cmd="ls -a">ls -a</button>
+            <button type="button" class="sh-chip" data-cmd="crc AA 00 00 00 00">crc</button>
+            <button type="button" class="sh-chip" data-cmd="neofetch">neofetch</button>
+            <button type="button" class="sh-chip" data-cmd="help">help</button>
+            <button type="button" class="sh-chip" id="shell-close" aria-label="close console">×</button>
+          </div>
+        </form>
+        <output class="shell-out" id="shell-out" for="shell-in" aria-live="polite"></output>
+      </section>
+
+      <footer class="contacts" aria-label="Contact links">
+        <div class="contact-links">
+          <a href="https://github.com/midulanmathi">github</a>
+          <a href="https://www.linkedin.com/in/midulan/">linkedin</a>
+          <a href="https://www.instagram.com/0x6.mm/">instagram</a>
+          <a href="mailto:midulanmathi@gmail.com">email</a>
+        </div>
+        <a class="scroll-cue" href="#selected-builds">↓ selected builds</a>
+        <div class="contact-spacer" aria-hidden="true"></div>
+      </footer>
     </section>
 
-    <footer class="contacts" aria-label="Contact links">
-      <a href="https://github.com/midulanmathi">github</a>
-      <a href="https://www.linkedin.com/in/midulan/">linkedin</a>
-      <a href="https://www.instagram.com/0x6.mm/">instagram</a>
-      <a href="mailto:midulanmathi@gmail.com">email</a>
-      <span class="bench-clock" id="bench-clock" aria-live="off"></span>
-    </footer>
+    <section class="dossier-section" id="selected-builds" aria-labelledby="builds-heading">
+      <div class="dossier-grid">
+        <div>
+          <h2 class="dossier-label" id="builds-heading">selected builds</h2>
+          <ul class="dossier-list">
+            <li>
+              <a class="dossier-item" href="protocol.html">
+                <div class="dossier-head"><strong>STM32 data acquisition &amp; validation ↗</strong><span>stage 1</span></div>
+                <p>10 kS/s aggregate across three 12-bit channels, 12% CPU, &lt;1 μs trigger jitter, 1,000,000 frames at 921,600 baud with zero CRC failures or sequence gaps.</p>
+              </a>
+              <a class="dossier-note" href="inspect.html#crc-collision">AA D2 collision → 21,806 phantom gaps ↗</a>
+            </li>
+            <li>
+              <a class="dossier-item" href="analyzer.html">
+                <div class="dossier-head"><strong>FPGA UART packet receiver &amp; monitor ↗</strong><span>stage 2</span></div>
+                <p>100 MHz Intel MAX 10 timing closure, 4% logic elements, 16-entry drop-newest ready/valid FIFO, verified in cocotb.</p>
+              </a>
+              <a class="dossier-note" href="analyzer.html#fifo-edge">single-edge drop-on-full overflow strobe →</a>
+            </li>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="dossier-label">selected labs</h2>
+          <ul class="dossier-list dossier-compact">
+            <li>
+              <a class="dossier-item" href="fpga.html#carry-71">
+                <div class="dossier-head"><strong>DE10-Lite clock divider &amp; cycle-71 carry bug ↗</strong><span>2DI4</span></div>
+                <p>50, 25, 12.5, 6.25 kHz hardware outputs and an Icarus Verilog testbench catching a missing decade carry (09 → 00).</p>
+              </a>
+            </li>
+            <li>
+              <a class="dossier-item" href="trace.html#scope-compare">
+                <div class="dossier-head"><strong>faraday induction: second pulse larger on both drops ↗</strong><span>3FK4</span></div>
+                <p>scope-captured +2.91 V / −3.31 V and −2.80 V / +3.58 V waveforms across ~53.5 ms.</p>
+              </a>
+            </li>
+            <li>
+              <a class="dossier-item" href="archive.html">
+                <div class="dossier-head"><strong>analog rail clip &amp; 50 Hz EEG notch ↗</strong><span>2CJ4 · 3A03</span></div>
+                <p>15.68 V predicted vs. 13.47 V clipped op-amp output; linear-phase FIR vs. SOS IIR group delay.</p>
+              </a>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="direct-links" aria-label="Directory links">
+        <a href="resume.html">résumé</a>
+        <a href="about.html">user.txt</a>
+        <a href="files.html">all projects</a>
+        <a href="archive.html">coursework</a>
+        <a href="https://github.com/midulanmathi">github ↗</a>
+        <a href="https://www.linkedin.com/in/midulan/">linkedin ↗</a>
+        <a href="mailto:midulanmathi@gmail.com">email</a>
+      </div>
+    </section>
   </main>
 </body>
 </html>

@@ -6,28 +6,28 @@
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=19">
-  <script defer src="mode.js?v=1"></script>
+  <link rel="stylesheet" href="terminal.css?v=20">
+  <script defer src="mode.js?v=2"></script>
   <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
   <style>
     .ex-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-    .ex-btn{min-height:34px;padding:4px 10px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber);font:11.5px/1.2 var(--mono);cursor:pointer}
-    .ex-btn[aria-pressed="false"]{border-color:#446593;background:#0d1f3d;color:#cde2fc}
+    .ex-btn{min-height:34px;padding:5px 13px;border-radius:var(--pill-radius);border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber);font:12px/1.2 var(--mono);cursor:pointer;transition:background-color .14s,border-color .14s}
+    .ex-btn[aria-pressed="false"]{border-color:var(--line);background:rgba(10,23,48,.66);color:var(--prose)}
     .ex-btn:is(:hover,:focus-visible){border-color:var(--line-hi);color:#ffffff}
-    .ex-tape{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:10px 0}
-    .ex-byte{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border:1px solid #2c446b;background:#09172e;font:10px/1.2 var(--mono);color:#9bb6da}
-    .ex-byte b{font:18px/1 VT323,monospace;font-weight:normal;color:#dcebff}
-    .ex-byte.ex-amber{border-color:var(--amber-line);background:#241c14;color:var(--amber)}
+    .ex-tape{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin:10px 0}
+    .ex-byte{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:7px;border:1px solid var(--line);background:rgba(6,16,36,.62);font:10px/1.2 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+    .ex-byte b{font:500 13.5px/1.2 var(--mono);color:var(--ink)}
+    .ex-byte.ex-amber{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber)}
     .ex-byte.ex-amber b{color:#ffe0b2}
-    .ex-byte.ex-drop{opacity:.55;border-style:dashed}
+    .ex-byte.ex-drop{opacity:.52;border-style:dashed}
     .ex-byte.ex-win{box-shadow:inset 0 2px 0 #9ec8fa}
     .ex-byte.ex-amber.ex-win{box-shadow:inset 0 2px 0 var(--amber)}
-    .ex-verdict{display:block;margin-top:8px;padding:8px 10px;border:1px solid #35507a;background:#061124;font:11.5px/1.45 var(--mono);color:#c7defa}
-    .ex-verdict.warn{border-color:var(--amber-line);color:var(--amber);background:#1b1510}
+    .ex-verdict{display:block;margin-top:10px;padding:9px 12px;border-radius:8px;border:1px solid var(--line);background:rgba(6,16,36,.68);font:12px/1.45 var(--mono);color:var(--prose);font-variant-numeric:tabular-nums}
+    .ex-verdict.warn{border-color:var(--amber-line);color:var(--amber);background:var(--amber-bg)}
     .wire-cell[data-field-note]{cursor:pointer}
-    .wire-cell.is-active{background:#12284c;box-shadow:inset 0 2px 0 var(--amber)}
-    .wire-note{margin:10px 0 0;font:11.5px/1.5 var(--mono);color:var(--amber)}
+    .wire-cell.is-active{background:rgba(20,44,82,.75);box-shadow:inset 0 2px 0 var(--amber)}
+    .wire-note{margin:10px 0 0;font:12px/1.5 var(--mono);color:var(--amber)}
   </style>
 </head>
 <body>

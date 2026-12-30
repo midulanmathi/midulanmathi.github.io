@@ -401,8 +401,8 @@ test('carry-71 stepper opens on cycle 71 fault and restores cleanly', () => {
 test('every HTML page loads mode.js and current terminal.css', () => {
   for (const name of readdirSync(root).filter(n => n.endsWith('.html'))) {
     const html = read(name);
-    assert.match(html, /terminal\.css\?v=19/, `${name} missing terminal.css?v=19`);
-    assert.match(html, /mode\.js\?v=1/, `${name} missing mode.js?v=1`);
+    assert.match(html, /terminal\.css\?v=20/, `${name} missing terminal.css?v=20`);
+    assert.match(html, /mode\.js\?v=2/, `${name} missing mode.js?v=2`);
   }
 });
 
@@ -422,9 +422,9 @@ test('clock cursor and accessible 4-bit word agree over all 16 cycles', () => {
   }
 });
 
-test('no references to retired display, disc-sound, or field-frames assets in site sources', () => {
+test('no references to retired display, disc-sound, field-frames, or VT323 assets in site sources', () => {
   for (const name of readdirSync(root).filter(n => /\.(html|css|js|svg)$/.test(n))) {
-    assert.doesNotMatch(read(name), /\bdisplay\.(?:html|css)\b|\bdisc-sound\.js\b|\bfield-frames\.png\b/i, name);
+    assert.doesNotMatch(read(name), /\bdisplay\.(?:html|css)\b|\bdisc-sound\.js\b|\bfield-frames\.png\b|VT323-Regular\.woff2|\bVT323\b/i, name);
   }
 });
 
