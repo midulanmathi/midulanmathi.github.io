@@ -6,19 +6,19 @@
   <title>stream fault bench / midulan mathinathan</title>
   <meta name="description" content="interactive browser port of the STM32 validation platform stream parser: fault injection, CRC-8/SMBUS checking, 0xAA resync, and 16-bit sequence tracking.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=21">
+  <link rel="stylesheet" href="terminal.css?v=22">
   <link rel="stylesheet" href="inspect.css?v=6">
-  <script defer src="mode.js?v=2"></script>
+  <script defer src="mode.js?v=3"></script>
   <script defer src="inspect.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><a href="protocol.html">stm32</a><span class="sep" aria-hidden="true">/</span><b>bench</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><a href="protocol.html">stm32</a><span class="sep" aria-hidden="true">/</span><b>bench</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="location">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
     <article class="inside detail">
       <p class="muted">BROWSER PORT OF host/protocol.py + host/stream.py · HOST FIXTURES</p>
       <h1>stream fault bench</h1>
-      <p class="lead">this runs the exact CRC-8/SMBUS (<code>0x07</code>) check, byte-by-byte <code>0xAA</code> resync loop, and 16-bit <code>SequenceTracker</code> from the STM32 repository on literal C-encoder fixture bytes. step chunk by chunk, inject faults, or inspect the CRC-collision counterexample.</p>
+      <p class="lead">this interactive bench runs the exact CRC-8/SMBUS (<code>0x07</code>) check, byte-by-byte <code>0xAA</code> resync loop, and 16-bit <code>SequenceTracker</code> from the STM32 repository on real C-encoder fixture bytes. pick a fault scenario below — or click <code>reset</code> and <code>feed next chunk</code> — to watch how the parser recovers from bit flips, dropped bytes, and forged headers.</p>
       <div class="anomaly-callout">
         <p><strong>counterexample:</strong> prepending two bytes (<code>AA D2</code>) to three valid frames still clears CRC-8 — forging <code>seq=43730</code> and turning 3 transmitted frames into <strong>21,806</strong> reported missing. <a href="#crc-collision">load AA D2 collision →</a></p>
       </div>

@@ -6,20 +6,20 @@
   <title>FPGA protocol analyzer / midulan mathinathan</title>
   <meta name="description" content="stage 2 MAX 10 FPGA protocol analyzer: four-stage 100 MHz SystemVerilog UART receive pipeline (4% logic), 16-entry drop-newest ready/valid FIFO, and cocotb verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=21">
+  <link rel="stylesheet" href="terminal.css?v=22">
   <link rel="stylesheet" href="analyzer.css?v=5">
-  <script defer src="mode.js?v=2"></script>
+  <script defer src="mode.js?v=3"></script>
   <script defer src="analyzer.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>fpga</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>fpga</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="location">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 02 · STAGE 2 HARDWARE RECEIVER</p>
       <h1>FPGA UART packet receiver &amp; monitor</h1>
-      <p class="anomaly-lead">when a FIFO drops a packet behind an un-flow-controlled UART line, the monitor sees the exact same symptom as a dropped byte on the wire: a sequence gap.</p>
-      <p class="lead">separating the two requires a single-cycle <code>overflow_o</code> strobe that cannot be inferred from sequence numbers alone. this 4-stage SystemVerilog receiver closes timing at 100 MHz using 4% of Intel MAX 10 (<code>10M50</code>) logic and is verified in cocotb against an independent cycle-accurate Python reference model.</p>
+      <p class="lead">i designed a four-stage SystemVerilog receiver for an Intel MAX 10 FPGA that deserializes the STM32’s UART packets, verifies CRC-8 checksums in hardware, buffers bursts in a 16-entry FIFO, and counts protocol faults. the design closed timing at 100 MHz post-fit using 4% of the FPGA’s logic and is verified in cocotb against a cycle-accurate Python reference model.</p>
+      <p class="anomaly-lead">why a full FIFO needs its own overflow flag: when downstream logic stalls on a raw UART line, a dropped packet leaves the exact same sequence gap as a lost wire byte unless hardware pulses <code>overflow_o</code>.</p>
 
       <div class="tags" aria-label="Stage 2 status">
         <span class="tag tag-bench">100 MHz MAX 10 · 4% logic</span>
@@ -277,8 +277,8 @@
             <span class="v-body"><strong>exhaustive CRC &amp; sequence faults:</strong> flips every bit across all 48 packet positions, injects sequence gaps, duplicates, and 16-bit rollover, and matches hardware CSR counters and 100 MHz timestamps against the Python scoreboard.</span>
           </li>
           <li>
-            <span class="v-state v-pass">hw · pass</span>
-            <span class="v-body"><strong>MAX 10 synthesis &amp; timing closure:</strong> Quartus Prime synthesis and place-and-route on <code>10M50DAF484C7G</code> closed timing at 100 MHz (10 ns period) using 4% of available logic elements.</span>
+            <span class="v-state v-pass">post-fit · pass</span>
+            <span class="v-body"><strong>MAX 10 post-fit synthesis &amp; timing closure:</strong> Quartus Prime synthesis and place-and-route on <code>10M50DAF484C7G</code> closed timing at 100 MHz (10 ns period) using 4% of available logic elements.</span>
           </li>
         </ul>
       </section>

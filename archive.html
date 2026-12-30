@@ -6,66 +6,66 @@
   <title>coursework archive / midulan mathinathan</title>
   <meta name="description" content="mcmaster electrical engineering coursework archive: DE10-Lite FPGA logic, faraday induction scope traces, analog bench measurements, and MATLAB DSP.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=21">
+  <link rel="stylesheet" href="terminal.css?v=22">
   <link rel="stylesheet" href="phosphor.css?v=2">
-  <script defer src="mode.js?v=2"></script>
+  <script defer src="mode.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><b>coursework</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="page">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><b>coursework</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="page">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
     <article class="inside detail">
       <p class="muted">MCMASTER UNIVERSITY · ELECTRICAL &amp; BIOMEDICAL ENGINEERING</p>
       <h1>coursework archive</h1>
-      <p class="lead">bench measurements, partnered labs, and follow-up verification exercises — tagged by hardware vs. simulation.</p>
+      <p class="lead">lab measurements, partnered hardware labs, and verification exercises — tagged by whether each result was measured on the bench or simulated in software.</p>
 
       <ul class="catalog">
         <li>
           <a href="fpga.html">
             <span class="cat-code">COMPENG 2DI4</span>
-            <span class="cat-main"><strong>four clocks on a DE10-Lite</strong><span>100 kHz input divided to 50, 25, 12.5, and 6.25 kHz on hardware, plus an Icarus Verilog BCD counter follow-up testing a broken decade carry at cycle 71.</span></span>
+            <span class="cat-main"><strong>DE10-Lite clock divider &amp; BCD counter</strong><span>divided a 100 kHz input down to 50, 25, 12.5, and 6.25 kHz on hardware, then built a separate Icarus Verilog BCD testbench catching an injected decade-carry fault at cycle 71.</span></span>
             <span class="tag tag-bench">board + rtl sim</span>
           </a>
         </li>
         <li>
           <a href="trace.html">
             <span class="cat-code">ELECENG 3FK4</span>
-            <span class="cat-main"><strong>one magnet, two pulses</strong><span>faraday induction pulses measured on the scope (+2.91 V / −3.31 V, 53.2 ms peak spacing), paired with Python transmission-line reflection demos.</span></span>
+            <span class="cat-main"><strong>faraday induction &amp; coil measurements</strong><span>recorded oscilloscope voltage pulses (+2.91 V / −3.31 V and reversed −2.80 V / +3.58 V across ~53.5 ms) from dropping a bar magnet through a coil, paired with transmission-line echo models.</span></span>
             <span class="tag tag-bench">bench-measured</span>
           </a>
         </li>
         <li>
           <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">
             <span class="cat-code">ELECENG 2CJ4</span>
-            <span class="cat-main"><strong>analog bench: op-amp rails &amp; schmitt hysteresis ↗</strong><span>ideal calculation predicted 15.68 V; scope measured 13.47 V saturation on a 15 V rail, plus a 5.45 V measured schmitt hysteresis gap against 5.00 V predicted.</span></span>
+            <span class="cat-main"><strong>op-amp saturation &amp; schmitt trigger bench ↗</strong><span>compared ideal predictions against oscilloscope measurements: op-amp output clipped at 13.47 V on a 15 V rail (vs. 15.68 V ideal), and schmitt hysteresis measured 5.45 V (vs. 5.00 V ideal).</span></span>
             <span class="tag tag-bench">bench-measured</span>
           </a>
         </li>
         <li>
           <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">
             <span class="cat-code">IBEHS 3A03</span>
-            <span class="cat-main"><strong>FIR vs. IIR EEG notch filtering ↗</strong><span>team MATLAB study comparing linear-phase FIR against lower-order second-order-section IIR filtering for 50 Hz interference and detuning behavior.</span></span>
+            <span class="cat-main"><strong>EEG 50 Hz notch filter comparison ↗</strong><span>team MATLAB study comparing linear-phase FIR and lower-order second-order-section IIR filters on 50 Hz interference rejection, detuning sensitivity, and group-delay distortion.</span></span>
             <span class="tag tag-sim">matlab</span>
           </a>
         </li>
         <li>
           <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-07-cpp-data-structures">
             <span class="cat-code">COMPENG 2SI3</span>
-            <span class="cat-main"><strong>C++ data structures &amp; hash probing ↗</strong><span>linked-list invariants and open-addressing probe-count experiments across load factors.</span></span>
+            <span class="cat-main"><strong>C++ data structures &amp; hash probing ↗</strong><span>linked-list structural invariant checks and open-addressing hash-table probe counts measured across increasing load factors.</span></span>
             <span class="tag tag-host">c++ · host</span>
           </a>
         </li>
         <li>
           <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2025-12-snake-cpp">
             <span class="cat-code">COMPENG 2SH4</span>
-            <span class="cat-main"><strong>C++ snake &amp; headless state tests ↗</strong><span>course project extended with headless movement, tail-collision, wraparound, and growth-length tests.</span></span>
+            <span class="cat-main"><strong>C++ snake &amp; headless state tests ↗</strong><span>course project extended with headless unit tests covering movement, tail collision, board wraparound, and segment growth.</span></span>
             <span class="tag tag-host">c++ · host</span>
           </a>
         </li>
         <li>
           <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2024-11-robotics-and-cad">
             <span class="cat-code">IBEHS 1P10</span>
-            <span class="cat-main"><strong>robotics, CAD &amp; linkage sweep ↗</strong><span>first-year mechanical/CAD project with geometric moment-arm sweep notes.</span></span>
+            <span class="cat-main"><strong>robotics, CAD &amp; linkage sweep ↗</strong><span>first-year mechanical and CAD design project with geometric moment-arm sweep notes.</span></span>
             <span class="tag tag-sim">cad · sim</span>
           </a>
         </li>

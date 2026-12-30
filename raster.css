@@ -2,6 +2,7 @@
 html {
   min-height: 100%; color-scheme: dark;
   background: #04091a;
+  transition: background-color .24s cubic-bezier(.2, .7, .2, 1);
 }
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
@@ -9,12 +10,16 @@ body::before {
     radial-gradient(ellipse 74% 64% at 70% 44%, #132953 0%, #0b1b38 50%, #04091a 100%),
     radial-gradient(ellipse 100% 100% at 50% 50%, transparent 58%, #020510cc 100%);
   box-shadow: inset 0 0 90px #020612cc;
+  opacity: 1;
+  transition: opacity .24s cubic-bezier(.2, .7, .2, 1);
 }
 body::after {
   content: ''; position: fixed; inset: 0; z-index: 10; pointer-events: none;
   background:
     repeating-linear-gradient(0deg, transparent 0 2px, #02091e1a 2px 3px),
     repeating-linear-gradient(90deg, transparent 0 3px, #02091e09 3px 4px);
+  opacity: 1;
+  transition: opacity .24s cubic-bezier(.2, .7, .2, 1);
 }
 body:not(.home-page)::after {
   background:
@@ -26,7 +31,10 @@ html[data-mode="direct"] {
 }
 html[data-mode="direct"] body::before,
 html[data-mode="direct"] body::after {
-  display: none;
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  html, body::before, body::after { transition: none }
 }
 @media (forced-colors: active), (prefers-contrast: more), print {
   body::before, body::after { display: none }

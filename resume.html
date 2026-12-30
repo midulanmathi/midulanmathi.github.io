@@ -6,20 +6,23 @@
   <title>résumé / midulan mathinathan</title>
   <meta name="description" content="résumé and hardware stack for midulan mathinathan — third-year electrical engineering (B.Eng.BME) at mcmaster, targeting summer 2027 embedded, hardware validation, and FPGA/RTL internships.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=21">
-  <script defer src="mode.js?v=2"></script>
+  <link rel="stylesheet" href="terminal.css?v=22">
+  <script defer src="mode.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
   <main class="term">
-    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><b>résumé</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html" aria-current="page">résumé</a><a href="about.html">user.txt</a></nav></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><b>résumé</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html" aria-current="page">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
     <article class="inside document">
       <p class="muted">AVAILABLE MAY – AUG. 2027 · CANADA &amp; US INTERNSHIPS</p>
-      <h1>résumé</h1>
-      <p class="lead">third-year electrical engineering student targeting embedded firmware, hardware validation, and FPGA/RTL design or verification roles.</p>
+      <h1>midulan mathinathan</h1>
+      <p class="lead">third-year electrical engineering student at mcmaster targeting embedded firmware, hardware validation, and FPGA/RTL design or verification internships.</p>
       <div class="actions">
         <a class="command" href="resume.pdf?v=7" download="Midulan_Mathinathan_Resume.pdf">download pdf ↓</a>
         <a class="command command-ghost" href="files.html">view projects →</a>
+        <a class="action-link" href="mailto:midulanmathi@gmail.com">email</a>
+        <a class="action-link" href="https://github.com/midulanmathi">github ↗</a>
+        <a class="action-link" href="https://www.linkedin.com/in/midulan/">linkedin ↗</a>
       </div>
 
       <section id="education" tabindex="-1">
@@ -38,7 +41,7 @@
           </div>
           <div class="skill-row">
             <dt>FPGA UART receiver &amp; verification<span class="tag tag-bench">stage 2 · RTL + cocotb</span></dt>
-            <dd>4-stage SystemVerilog receive pipeline for the STM32 stream (2-FF synced 16× oversampling <code>uart_rx</code>, hardware CRC-8 <code>packet_decoder</code>, 16-entry drop-newest ready/valid <code>stream_fifo</code>, and 100 MHz timestamped <code>protocol_monitor</code>) closing timing at 100 MHz using 4% of Intel MAX 10 (<code>10M50DAF484C7G</code>) logic in Quartus Prime; verified in cocotb against a cycle-accurate Python reference model under randomized baud mismatch, framing errors, overflow, and backpressure (<a href="analyzer.html">RTL write-up &amp; FIFO model</a>).</dd>
+            <dd>4-stage SystemVerilog receive pipeline for the STM32 stream (2-FF synced 16× oversampling <code>uart_rx</code>, hardware CRC-8 <code>packet_decoder</code>, 16-entry drop-newest ready/valid <code>stream_fifo</code>, and 100 MHz timestamped <code>protocol_monitor</code>) closing timing at 100 MHz post-fit using 4% of Intel MAX 10 (<code>10M50DAF484C7G</code>) logic in Quartus Prime; verified in cocotb against a cycle-accurate Python reference model under randomized baud mismatch, framing errors, overflow, and backpressure (<a href="analyzer.html">RTL write-up &amp; FIFO model</a>).</dd>
           </div>
           <div class="skill-row">
             <dt>DE10-Lite FPGA &amp; Verilog verification<span class="tag tag-bench">board + rtl sim</span></dt>
@@ -52,9 +55,19 @@
             <dt>IBEHS 3A03 · EEG 50 Hz notch filtering<span class="tag tag-sim">matlab</span></dt>
             <dd>designed and compared linear-phase FIR and second-order-section IIR 50 Hz notch filters in MATLAB — quantifying attenuation under frequency detuning, group-delay distortion, and pole-radius stability to evaluate waveform fidelity versus filter order (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
           </div>
+        </dl>
+      </section>
+
+      <section aria-labelledby="experience-heading">
+        <h2 id="experience-heading">work experience</h2>
+        <dl class="skill-grid">
           <div class="skill-row">
-            <dt>operations &amp; workflow automation<span class="tag tag-host">work · ops + VBA</span></dt>
-            <dd>reorganized digital and hard-copy engineering job archives at united alloys (mississauga, 2025), cutting technical document retrieval time by 50% while triaging 40–60 daily supplier and internal inquiries across engineering, ops, and supply chain; automated monthly reconciliation reporting in Excel VBA at agora financial (2024), cutting processing from 12 hours to 3 hours across 1,000+ statements and 50+ advisor accounts.</dd>
+            <dt>operations &amp; records<span class="tag tag-host">united alloys · 2025</span></dt>
+            <dd>reorganized digital and hard-copy engineering job archives at united alloys (mississauga), cutting technical document retrieval time by 50% while triaging 40–60 daily supplier and internal inquiries across engineering, ops, and supply chain.</dd>
+          </div>
+          <div class="skill-row">
+            <dt>reporting automation<span class="tag tag-host">agora financial · 2024</span></dt>
+            <dd>automated monthly reconciliation reporting in Excel VBA at agora financial, cutting processing time from 12 hours to 3 hours across 1,000+ statements and 50+ advisor accounts.</dd>
           </div>
         </dl>
       </section>

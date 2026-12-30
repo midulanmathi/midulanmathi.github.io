@@ -6,8 +6,8 @@
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=21">
-  <script defer src="mode.js?v=2"></script>
+  <link rel="stylesheet" href="terminal.css?v=22">
+  <script defer src="mode.js?v=3"></script>
   <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
   <style>
@@ -32,13 +32,13 @@
 </head>
 <body>
   <main class="term">
-    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>stm32</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="page">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
+    <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>stm32</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="location">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 01 · STAGE 1 HARDWARE + HOST</p>
       <h1>STM32 data acquisition &amp; validation</h1>
-      <p class="anomaly-lead">the receiver reported <strong>21,806 missing frames</strong>. i had only sent three.</p>
-      <p class="lead">i’d prepended two bytes of noise ahead of frame 0 — <code>AA D2</code>. the parser found a valid CRC-8 checksum two bytes early, accepted sequence <code>43730</code>, and continued exactly as designed. every byte was accounted for; the first measurement was gone.</p>
-      <p style="font:14.5px/1.55 var(--sans);color:var(--muted);max-width:66ch;margin:0 0 16px">underneath this anomaly is a 3-channel STM32F446RE timer-ADC-DMA platform sustaining 10 kS/s at 12% CPU load, &lt;1 μs scope jitter, and 1,000,000 zero-loss frames over 921,600 baud UART.</p>
+      <p class="lead">i built firmware on an STM32F446RE microcontroller that samples three analog channels using timer-triggered DMA and streams fixed 6-byte packets to a Python receiver over UART. at 10,000 samples per second across all three channels, the link sustained 1,000,000 frames in 100 seconds at 12% CPU load with under 1 μs trigger jitter and zero lost packets.</p>
+      <p class="anomaly-lead">while testing fault recovery, prepending just two bytes of noise (<code>AA D2</code>) fooled the checksum — turning 3 sent frames into <strong>21,806</strong> reported missing.</p>
+      <p style="font:14.5px/1.55 var(--sans);color:var(--muted);max-width:66ch;margin:0 0 16px">because <code>AA D2</code> followed by four bytes of frame 0 happened to hash to a valid CRC-8 value (<code>0x00</code>), the parser locked on two bytes early, read a forged sequence number (<code>43730</code>), and discarded the real frame header — even though every byte was accounted for.</p>
 
       <div class="tags" aria-label="Verification status">
         <a class="tag tag-bench" href="#verify-title">stage 1 · bench verified ↓</a>
@@ -88,7 +88,7 @@
       <section aria-labelledby="arch-title">
         <span class="sec-idx">01 // ARCHITECTURE</span>
         <h2 id="arch-title">end-to-end hardware &amp; host pipeline</h2>
-        <p>stage 1 runs deterministic timer-ADC-DMA acquisition on the STM32F446RE and validates the stream on a Python host. <a href="analyzer.html">stage 2 (<code>fpga-protocol-analyzer</code>)</a> taps the live UART line with a 100 MHz MAX 10 SystemVerilog receiver, CRC decoder, FIFO, and protocol monitor.</p>
+        <p>stage 1 runs deterministic timer-ADC-DMA acquisition on the STM32F446RE and validates the stream on a Python host. <a href="analyzer.html">stage 2 (<code>fpga-protocol-analyzer</code>)</a> implements a 100 MHz Intel MAX 10 SystemVerilog receiver for the same UART wire format — decoding frames, verifying CRC-8, buffering bursts, and counting faults in hardware.</p>
         <figure class="plate">
           <div class="plate-bar"><strong>fig. 01 / two-stage architecture</strong><span>STAGE 1 MCU + HOST · STAGE 2 MAX 10 FPGA TAP</span></div>
           <div class="plate-body plate-scroll" tabindex="0" aria-label="Scrollable two-stage architecture diagram">
@@ -245,8 +245,8 @@ at 921,600 baud (8N1): 65.1% line utilization · 321.6 kbit/s headroom</code></p
             <span class="v-body"><strong>1,000,000-frame endurance run:</strong> streamed 1,000,000 consecutive 6-byte frames over 100 s at 921,600 baud across 15 16-bit sequence rollovers with zero CRC failures and zero sequence gaps, verified by independent firmware TX and host RX counters.</span>
           </li>
           <li>
-            <span class="v-state v-pass">stage 2 · fpga</span>
-            <span class="v-body"><strong>hardware-firmware integration:</strong> <a href="analyzer.html">stage 2 (FPGA protocol analyzer)</a> passively taps the live UART stream on an Intel MAX 10 (100 MHz SystemVerilog + cocotb) to decode frames, verify CRC-8, buffer packets in a 16-entry drop-newest FIFO, and log hardware fault counters.</span>
+            <span class="v-state v-pass">stage 2 · rtl</span>
+            <span class="v-body"><strong>companion FPGA receiver:</strong> <a href="analyzer.html">stage 2 (FPGA protocol analyzer)</a> implements a hardware receiver for the same UART stream on an Intel MAX 10 (100 MHz SystemVerilog + cocotb) to decode frames, verify CRC-8, buffer packets in a 16-entry drop-newest FIFO, and log hardware fault counters.</span>
           </li>
         </ul>
       </section>

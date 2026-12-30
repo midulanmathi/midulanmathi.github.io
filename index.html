@@ -16,11 +16,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=21">
-  <link rel="stylesheet" href="home.css?v=17">
-  <script defer src="mode.js?v=2"></script>
-  <script defer src="wave.js?v=3"></script>
-  <script defer src="console.js?v=5"></script>
+  <link rel="stylesheet" href="terminal.css?v=22">
+  <link rel="stylesheet" href="home.css?v=18">
+  <script defer src="mode.js?v=3"></script>
+  <script defer src="wave.js?v=4"></script>
+  <script defer src="console.js?v=6"></script>
 </head>
 <body class="home-page">
   <main class="term">
@@ -29,13 +29,13 @@
         <button type="button" class="console-id" id="console-toggle" aria-expanded="false" aria-controls="console-shell" title="click or press / to open local shell"><span>local console</span><kbd aria-hidden="true">/</kbd></button>
         <span class="bench-clock" id="bench-clock" aria-live="off"></span>
       </div>
-      <nav class="front-nav" aria-label="Site directory"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a></nav>
+      <nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav>
     </header>
 
     <section class="console-shell" id="console-shell" aria-label="Local console prompt" hidden>
       <form class="shell-bar" id="shell-form">
         <label class="shell-prompt" for="shell-in">midulan@local:~$</label>
-        <input id="shell-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ls -a · crc AA 00 00 00 00 · mode direct · help">
+        <input id="shell-in" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="ls -a · crc AA 00 00 00 00 · mode minimal · help">
         <div class="shell-chips" aria-label="Quick commands">
           <button type="button" class="sh-chip" data-cmd="ls -a">ls -a</button>
           <button type="button" class="sh-chip" data-cmd="crc AA 00 00 00 00">crc</button>
@@ -51,12 +51,12 @@
       <div class="login">
         <h1>midulan<br><span>mathinathan<button type="button" class="cursor-trigger" id="cursor-trigger" aria-label="open local console prompt" aria-expanded="false" aria-controls="console-shell" title="click cursor or press / for shell"></button></span></h1>
         <p class="byline"><a class="program" href="resume.html#education" aria-describedby="program-note">electrical engineering at mcmaster</a><span class="byline-sub">iBioMed · B.Eng.BME · level III</span></p>
-        <p class="hero-focus">working on embedded firmware, FPGA/RTL design, and hardware validation — targeting summer 2027 internships.</p>
+        <p class="hero-focus">building embedded firmware, FPGA hardware, and test benches — targeting summer 2027 electrical engineering internships.</p>
         <div class="hero-cta">
           <a class="command enter" href="files.html">view projects <small>stm32 · fpga →</small></a>
           <a class="resume-inline" href="resume.html">résumé ↗</a>
         </div>
-        <a class="anomaly-hook" href="protocol.html#crc-exhibit">three frames sent. 21,806 reported missing. ↗</a>
+        <a class="anomaly-hook" href="protocol.html#crc-exhibit">live fault bench · how two bytes of noise fooled CRC-8 ↗</a>
         <p class="program-note" id="program-note" role="tooltip">electrical engineering is the core of my five-year iBioMed degree, with biomedical engineering built into it.</p>
         <a class="old-bookmark" id="home-stm32" href="protocol.html">STM32 data acquisition →</a>
         <a class="old-bookmark" id="home-more" href="files.html">project directory →</a>
@@ -64,13 +64,13 @@
 
       <figure class="engraving">
         <div class="field" id="wave-field" aria-hidden="true">
-          <img class="specimen-crop" src="media/specimen.webp" alt="" width="720" height="600">
+          <img class="specimen-crop" src="media/specimen.webp?v=2" alt="" width="960" height="880">
         </div>
         <figcaption>
           <span class="figure-no">fig. 01</span>
-          <cite id="field-cite">rhopalia-inspired interference</cite>
-          <span class="field-readout" id="field-readout">model</span>
-          <button type="button" class="field-btn" id="field-hold" aria-pressed="false" title="freeze current frame"><span class="hold-led" aria-hidden="true"></span><span class="hold-label">hold</span></button>
+          <cite id="field-cite">two-source interference</cite>
+          <span class="field-readout" id="field-readout">d=0.43 · Δφ=63°</span>
+          <button type="button" class="field-btn" id="field-hold" aria-pressed="false" title="pause current frame"><span class="hold-led" aria-hidden="true"></span><span class="hold-label">pause</span></button>
           <button type="button" class="field-btn" id="field-adjust" aria-expanded="false" aria-controls="field-controls">adjust</button>
         </figcaption>
         <div class="field-controls" id="field-controls" hidden>
@@ -83,7 +83,7 @@
           </div>
           <div class="fc-row">
             <label class="fc-slider">Δφ <input type="range" id="wave-phase" min="0" max="360" step="3" value="63"><output id="wave-phase-val">63°</output></label>
-            <label class="fc-slider">src B <input type="range" id="wave-sep" min="15" max="85" step="1" value="69"><output id="wave-sep-val">x=0.69</output></label>
+            <label class="fc-slider">src B <input type="range" id="wave-sep" min="15" max="85" step="1" value="72"><output id="wave-sep-val">u=0.72</output></label>
             <span>drag bell to move source / probe</span>
           </div>
           <div class="wave-scope" id="wave-scope" hidden>
@@ -117,16 +117,16 @@
               <li>
                 <a class="dossier-item" href="protocol.html">
                   <div class="dossier-head"><strong>STM32 data acquisition &amp; validation ↗</strong><span>stage 1</span></div>
-                  <p>10 kS/s aggregate across three 12-bit channels, 12% CPU, &lt;1 μs trigger jitter, 1,000,000 frames at 921,600 baud with zero CRC failures or sequence gaps.</p>
+                  <p>firmware and Python test bench that sample three 12-bit analog channels at 10 kS/s (12% CPU, &lt;1 μs jitter) and stream 1,000,000 zero-loss frames over 921,600 baud UART.</p>
                 </a>
-                <a class="dossier-note" href="inspect.html#crc-collision">AA D2 collision → 21,806 phantom gaps ↗</a>
+                <a class="dossier-note" href="inspect.html#crc-collision">interactive fault bench: see how noise fools CRC-8 ↗</a>
               </li>
               <li>
                 <a class="dossier-item" href="analyzer.html">
                   <div class="dossier-head"><strong>FPGA UART packet receiver &amp; monitor ↗</strong><span>stage 2</span></div>
-                  <p>100 MHz Intel MAX 10 timing closure, 4% logic elements, 16-entry drop-newest ready/valid FIFO, verified in cocotb.</p>
+                  <p>four-stage SystemVerilog receiver for Intel MAX 10 that decodes UART packets in hardware, buffers bursts in a 16-slot FIFO, and closes timing at 100 MHz (4% logic, cocotb verified).</p>
                 </a>
-                <a class="dossier-note" href="analyzer.html#fifo-edge">single-edge drop-on-full overflow strobe →</a>
+                <a class="dossier-note" href="analyzer.html#fifo-sim">interactive model: step the 16-slot FIFO →</a>
               </li>
             </ul>
           </div>
@@ -135,35 +135,25 @@
             <h2 class="dossier-label">selected labs</h2>
             <ul class="dossier-list dossier-compact">
               <li>
-                <a class="dossier-item" href="fpga.html#carry-71">
-                  <div class="dossier-head"><strong>DE10-Lite clock divider &amp; cycle-71 carry bug ↗</strong><span>2DI4</span></div>
-                  <p>50, 25, 12.5, 6.25 kHz hardware outputs and an Icarus Verilog testbench catching a missing decade carry (09 → 00).</p>
+                <a class="dossier-item" href="fpga.html">
+                  <div class="dossier-head"><strong>DE10-Lite clock divider &amp; BCD counter ↗</strong><span>2DI4</span></div>
+                  <p>divided a 100 kHz clock to 50, 25, 12.5, and 6.25 kHz on hardware, plus an Icarus Verilog testbench catching an injected tens-digit carry bug.</p>
                 </a>
               </li>
               <li>
-                <a class="dossier-item" href="trace.html#scope-compare">
-                  <div class="dossier-head"><strong>faraday induction: second pulse larger on both drops ↗</strong><span>3FK4</span></div>
-                  <p>scope-captured +2.91 V / −3.31 V and −2.80 V / +3.58 V waveforms across ~53.5 ms.</p>
+                <a class="dossier-item" href="trace.html">
+                  <div class="dossier-head"><strong>faraday induction &amp; coil measurements ↗</strong><span>3FK4</span></div>
+                  <p>oscilloscope voltage pulses (+2.91 V / −3.31 V and −2.80 V / +3.58 V across ~53.5 ms) from dropping a bar magnet through a coil.</p>
                 </a>
               </li>
               <li>
                 <a class="dossier-item" href="archive.html">
-                  <div class="dossier-head"><strong>analog rail clip &amp; 50 Hz EEG notch ↗</strong><span>2CJ4 · 3A03</span></div>
-                  <p>15.68 V predicted vs. 13.47 V clipped op-amp output; linear-phase FIR vs. SOS IIR group delay.</p>
+                  <div class="dossier-head"><strong>op-amp rail clip &amp; 50 Hz EEG notch ↗</strong><span>2CJ4 · 3A03</span></div>
+                  <p>15.68 V predicted vs. 13.47 V clipped op-amp output on a 15 V rail; MATLAB comparison of linear-phase FIR vs. IIR notch filters.</p>
                 </a>
               </li>
             </ul>
           </div>
-        </div>
-
-        <div class="direct-links" aria-label="Directory links">
-          <a href="resume.html">résumé</a>
-          <a href="about.html">user.txt</a>
-          <a href="files.html">all projects</a>
-          <a href="archive.html">coursework</a>
-          <a href="https://github.com/midulanmathi">github ↗</a>
-          <a href="https://www.linkedin.com/in/midulan/">linkedin ↗</a>
-          <a href="mailto:midulanmathi@gmail.com">email</a>
         </div>
       </section>
     </div>

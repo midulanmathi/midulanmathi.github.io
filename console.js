@@ -85,14 +85,14 @@
       return;
     }
     if (cmd === 'clear') {
-      renderLines([{ kind: 'dim', text: 'cleared. try: ls -a · crc AA 00 00 00 00 · mode direct · wave chladni · help' }]);
+      renderLines([{ kind: 'dim', text: 'cleared. try: ls -a · crc AA 00 00 00 00 · mode minimal · wave chladni · help' }]);
       return;
     }
     if (cmd === 'help' || cmd === '?') {
       renderLines([
         { kind: 'ok', text: 'nav : ls  ls -a  projects  coursework  stm32  fpga  resume  cat user.txt  cd .personal' },
         { kind: 'ok', text: 'lab : inspect collision  fifo overflow  carry 71  trace reverse  crc <hex bytes>' },
-        { kind: 'dim', text: 'crt : mode direct | crt  ·  wave chladni | two-source | hold | reset  ·  neofetch  exit' },
+        { kind: 'dim', text: 'crt : mode minimal | visual  ·  wave chladni | two-source | hold | reset  ·  neofetch  exit' },
       ]);
       return;
     }
@@ -113,14 +113,14 @@
       renderLines([{ kind: 'ok', text: `CRC-8/SMBUS (0x07) [${hexBytes}] -> 0x${hexOut}` }]);
       return;
     }
-    if (cmd === 'mode direct' || cmd === 'mode plain' || cmd === 'direct') {
+    if (cmd === 'mode direct' || cmd === 'mode plain' || cmd === 'mode minimal' || cmd === 'direct' || cmd === 'minimal') {
       window.siteMode?.set('direct');
-      renderLines([{ kind: 'ok', text: 'display mode -> direct (flat high-contrast, zero atmosphere)' }]);
+      renderLines([{ kind: 'ok', text: 'display style -> minimal (high-contrast, zero atmosphere)' }]);
       return;
     }
-    if (cmd === 'mode crt' || cmd === 'crt') {
+    if (cmd === 'mode crt' || cmd === 'mode visual' || cmd === 'crt' || cmd === 'visual') {
       window.siteMode?.set('crt');
-      renderLines([{ kind: 'ok', text: 'display mode -> CRT (phosphor + optical plate)' }]);
+      renderLines([{ kind: 'ok', text: 'display style -> visual (CRT phosphor + specimen)' }]);
       return;
     }
     if (cmd === 'wave chladni' || cmd === 'chladni') {

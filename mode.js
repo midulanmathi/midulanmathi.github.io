@@ -37,7 +37,6 @@
     return next;
   }
 
-  // Ensure initial DOM attribute reflects storage if inline pre-paint script was absent.
   if (!root.dataset.mode && readSaved() === 'direct') {
     root.dataset.mode = 'direct';
   }
@@ -48,25 +47,34 @@
     toggle: () => setMode(current() === 'direct' ? 'crt' : 'direct'),
   };
 
-  function mountSwitch() {
-    const nav = document.querySelector('.front-nav, .strip-nav');
-    if (!nav || nav.querySelector('.mode-switch')) return;
+  function bindOrMountSwitch() {
+    const existing = document.querySelectorAll('.mode-switch button[data-mode]');
+    if (existing.length) {
+      existing.forEach(btn => {
+        btn.addEventListener('click', () => setMode(btn.dataset.mode));
+      });
+      syncButtons(current());
+      return;
+    }
+
+    const nav = document.querySelector('.strip-nav, .front-nav');
+    if (!nav) return;
     const wrap = document.createElement('span');
     wrap.className = 'mode-switch';
     wrap.setAttribute('role', 'group');
-    wrap.setAttribute('aria-label', 'Display mode');
+    wrap.setAttribute('aria-label', 'Display style');
 
     const crtBtn = document.createElement('button');
     crtBtn.type = 'button';
     crtBtn.dataset.mode = 'crt';
-    crtBtn.textContent = 'crt';
-    crtBtn.title = 'CRT instrument view';
+    crtBtn.textContent = 'visual';
+    crtBtn.title = 'Visual CRT atmosphere and specimen';
 
     const dirBtn = document.createElement('button');
     dirBtn.type = 'button';
     dirBtn.dataset.mode = 'direct';
-    dirBtn.textContent = 'direct';
-    dirBtn.title = 'Clean scannable dossier view without visual atmosphere';
+    dirBtn.textContent = 'minimal';
+    dirBtn.title = 'Minimal high-contrast view without visual atmosphere';
 
     crtBtn.addEventListener('click', () => setMode('crt'));
     dirBtn.addEventListener('click', () => setMode('direct'));
@@ -101,6 +109,6 @@
     syncTimer();
   }
 
-  mountSwitch();
+  bindOrMountSwitch();
   mountBenchClock();
 })();

@@ -1,7 +1,4 @@
-.home-page { padding-top: clamp(16px, 2.8vh, 32px); padding-bottom: 0 }
-.home-page .term { max-width: 1240px }
-.home-page .strip { padding-inline: 0; border-bottom: 0; min-height: 44px }
-.strip-left { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px }
+.strip-left { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 40px }
 .console-id {
   display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0;
   border: 0; background: none; color: var(--muted); font: 400 12.5px/1 var(--mono); cursor: pointer;
@@ -13,11 +10,8 @@
   background: var(--panel); color: var(--muted); font: 400 10.5px/1.1 var(--mono);
 }
 .console-id:is(:hover, :focus-visible) kbd { border-color: var(--amber-line); color: var(--amber); background: var(--amber-bg) }
-.bench-clock { font: 11.5px/1.3 var(--mono); color: rgba(169, 192, 222, .65); font-variant-numeric: tabular-nums }
-
-.front-nav { display: flex; flex-wrap: wrap; align-items: center; gap: 4px clamp(12px, 2vw, 22px) }
-.front-nav a { color: var(--muted); font: 13px/1.2 var(--sans); text-decoration: none; transition: color .14s }
-.front-nav a:is(:hover, :focus-visible) { color: #ffffff }
+.bench-clock { font: 11.5px/1.3 var(--mono); color: rgba(169, 192, 222, .65); font-variant-numeric: tabular-nums; transition: opacity .24s ease }
+html[data-mode="direct"] .bench-clock { opacity: .45 }
 
 /* Hidden CRT console easter egg — always sits cleanly right under .strip */
 .console-shell:not([hidden]) {
@@ -45,25 +39,27 @@
 .sh-links a, .sh-link-btn { color: #d4e8ff; text-decoration: underline; text-underline-offset: .18em; background: none; border: 0; padding: 0; font: inherit; cursor: pointer }
 .sh-links a.sh-amber, .sh-link-btn.sh-amber { color: var(--amber) }
 
-/* CRT mode: spacious opening stage + below-fold builds */
+/* Opening stage + below-fold selected builds (0px layout delta between visual and minimal) */
 .home-stage {
   display: grid;
-  grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr);
-  grid-template-rows: minmax(calc(100svh - 140px), auto) auto auto;
+  grid-template-columns: minmax(0, .82fr) minmax(0, 1.18fr);
+  grid-template-rows: minmax(calc(100svh - 132px), auto) auto auto;
   align-items: center;
-  gap: 8px clamp(20px, 3.5vw, 48px);
+  gap: 8px clamp(16px, 3vw, 40px);
 }
 .login { position: relative; z-index: 2; grid-column: 1; grid-row: 1 }
 .login h1 {
-  margin: 0; font: 500 clamp(46px, 6.2vw, 88px)/.96 var(--sans);
+  margin: 0; font: 500 clamp(44px, 5.6vw, 80px)/.96 var(--sans);
   letter-spacing: -.032em; color: var(--ink);
   text-shadow: 0 0 28px rgba(120, 178, 255, .18);
+  transition: text-shadow .24s ease;
 }
 .login h1 span { white-space: nowrap }
 .cursor-trigger {
   display: inline-block; font: inherit; height: .70em; width: .23em; margin-left: .085em; padding: 0;
   border: 0; border-radius: 2px; background: var(--reverse); vertical-align: baseline; cursor: pointer;
   box-shadow: 0 0 14px rgba(139, 194, 255, .52);
+  transition: box-shadow .24s ease;
 }
 .cursor-trigger:is(:hover, :focus-visible) { background: var(--amber); box-shadow: 0 0 16px rgba(239, 201, 144, .55) }
 .byline { margin: 18px 0 12px; color: rgba(226, 237, 255, .86); font: 17px/1.45 var(--sans) }
@@ -102,22 +98,20 @@
 .old-bookmark { display: none }
 .old-bookmark:target { display: flex; align-items: center; min-height: 44px }
 
-/* Unified 6:5 moon-jelly + bell-contour ASCII figure */
-.engraving { margin: 0; min-width: 0; grid-column: 2; grid-row: 1; display: grid; gap: 10px; justify-items: center }
+/* Full-stage 12:11 moon jellyfish + 3D ASCII bell wave */
+.engraving { margin: 0; min-width: 0; width: 100%; grid-column: 2; grid-row: 1; display: grid; gap: 8px; justify-items: center; align-self: center }
 .field {
-  position: relative; width: min(100%, 580px); aspect-ratio: 6 / 5;
+  position: relative; width: min(100%, 660px); aspect-ratio: 12 / 11;
   mix-blend-mode: screen;
-  -webkit-mask-image: radial-gradient(ellipse 72% 72% at 50% 48%, #000 44%, transparent 96%);
-  mask-image: radial-gradient(ellipse 72% 72% at 50% 48%, #000 44%, transparent 96%);
 }
 .specimen-crop {
   position: absolute; inset: 0; width: 100%; height: 100%;
-  object-fit: fill; opacity: .62; pointer-events: none;
-  transition: opacity .2s ease;
+  object-fit: fill; opacity: .82; pointer-events: none;
+  transition: opacity .24s cubic-bezier(.2, .7, .2, 1);
 }
 .field-canvas {
   position: relative; z-index: 1; display: block; width: 100%; height: 100%;
-  cursor: crosshair; touch-action: none;
+  cursor: crosshair; touch-action: pan-y;
 }
 .engraving figcaption {
   display: flex; align-items: center; justify-content: center; flex-wrap: wrap;
@@ -193,68 +187,32 @@
 .dossier-item:hover .dossier-head strong { color: #ffffff }
 .dossier-note { display: inline-block; margin-top: 5px; font: 12px/1.4 var(--mono); color: var(--amber); text-decoration: none }
 .dossier-note:hover { color: #ffe7c2 }
-.direct-links { display: none; flex-wrap: wrap; gap: 8px 20px; margin-top: 26px; padding-top: 16px; border-top: 1px solid var(--line); font: 13px/1.4 var(--sans) }
-.direct-links a { color: var(--muted); text-decoration: none }
-.direct-links a:hover { color: #ffffff }
 
-/* Direct / boring mode: balanced 2-col dossier + photo-free bell wave */
-html[data-mode="direct"] .home-stage {
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr);
-  grid-template-rows: auto auto;
-  align-content: center;
-  align-items: center;
-  min-height: calc(100svh - 96px);
-  padding: 20px 0 36px;
-  gap: 20px clamp(24px, 4vw, 60px);
-}
-html[data-mode="direct"] .login { grid-column: 1; grid-row: 1 }
-html[data-mode="direct"] .login h1 { font-size: clamp(32px, 3.6vw, 40px); line-height: 1.08; letter-spacing: -.022em; text-shadow: none }
-html[data-mode="direct"] .login h1 br { display: none }
-html[data-mode="direct"] .login h1 span::before { content: ' ' }
+/* Minimal mode: pure crossfade of photo + glow, 0px layout shift */
+html[data-mode="direct"] .specimen-crop { opacity: 0 }
+html[data-mode="direct"] .field { mix-blend-mode: normal }
+html[data-mode="direct"] .login h1 { text-shadow: none }
 html[data-mode="direct"] .cursor-trigger { box-shadow: none }
-html[data-mode="direct"] .byline { margin: 10px 0 8px; font-size: 16px }
-html[data-mode="direct"] .byline-sub { display: inline; margin-top: 0 }
-html[data-mode="direct"] .byline-sub::before { content: ' · ' }
-html[data-mode="direct"] .hero-focus { margin-bottom: 0; max-width: 60ch; font-size: 14.5px }
-html[data-mode="direct"] .hero-cta,
-html[data-mode="direct"] .anomaly-hook,
-html[data-mode="direct"] .program-note,
-html[data-mode="direct"] .contacts,
-html[data-mode="direct"] .bench-clock,
-html[data-mode="direct"] .engraving figcaption,
-html[data-mode="direct"] .field-controls { display: none }
-html[data-mode="direct"] .engraving { grid-column: 2; grid-row: 1 / span 2; align-self: center }
-html[data-mode="direct"] .field { width: min(100%, 480px); animation: none }
-html[data-mode="direct"] .specimen-crop { opacity: 0; visibility: hidden }
-html[data-mode="direct"] .dossier-section {
-  grid-column: 1; grid-row: 2; padding: 8px 0 0; border-top: 0;
-}
-html[data-mode="direct"] .dossier-grid { grid-template-columns: 1fr; gap: 22px }
-html[data-mode="direct"] .dossier-list { gap: 14px }
-html[data-mode="direct"] .dossier-compact { gap: 11px }
-html[data-mode="direct"] .direct-links { display: flex }
 
 @media screen and (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
   .cursor-trigger { animation: cursor-pulse 1.35s steps(1, end) infinite }
   .cursor-trigger:is(:hover, :focus-visible) { animation: none }
   @keyframes cursor-pulse { 0%, 62% { opacity: 1 } 63%, 100% { opacity: .42 } }
-  .field { animation: bell-float 18s ease-in-out infinite }
-  @keyframes bell-float { 0%, 100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+}
+@media (prefers-reduced-motion: reduce) {
+  .specimen-crop, .login h1, .cursor-trigger, .bench-clock { transition: none }
 }
 
 @media (max-width: 860px) {
-  .home-stage { grid-template-columns: 1fr; grid-template-rows: auto; gap: 20px }
+  .home-stage { grid-template-columns: 1fr; grid-template-rows: auto; gap: 20px; padding-top: 12px }
   .login, .engraving, .contacts, .dossier-section { grid-column: 1; grid-row: auto }
   .login h1 { font-size: clamp(38px, 11.5vw, 68px) }
-  .engraving { width: min(100%, 440px); justify-self: center }
+  .engraving { width: min(100%, 460px); justify-self: center }
   .contacts { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; padding-bottom: 12px }
   .contact-links { justify-content: center }
   .contact-spacer { display: none }
   .dossier-grid { grid-template-columns: 1fr; gap: 28px }
   .wave-scope:not([hidden]) { grid-template-columns: 1fr }
-  html[data-mode="direct"] .home-stage { grid-template-columns: 1fr; grid-template-rows: auto; min-height: 0; padding: 16px 0 32px }
-  html[data-mode="direct"] .engraving { grid-column: 1; grid-row: auto; width: min(100%, 340px); margin-top: 4px }
-  html[data-mode="direct"] .dossier-section { grid-column: 1; grid-row: auto }
 }
 @media (max-width: 420px) {
   .enter { gap: 10px; padding: 0 14px; font-size: 12.5px }
