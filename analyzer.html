@@ -5,9 +5,11 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>FPGA protocol analyzer / midulan mathinathan</title>
   <meta name="description" content="stage 2 MAX 10 FPGA protocol analyzer: four-stage 100 MHz SystemVerilog UART receive pipeline (4% logic), 16-entry drop-newest ready/valid FIFO, and cocotb verification.">
-  <link rel="stylesheet" href="terminal.css?v=18">
-  <link rel="stylesheet" href="analyzer.css?v=3">
-  <script defer src="analyzer.js?v=2"></script>
+  <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
+  <link rel="stylesheet" href="terminal.css?v=19">
+  <link rel="stylesheet" href="analyzer.css?v=4">
+  <script defer src="mode.js?v=1"></script>
+  <script defer src="analyzer.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body>
@@ -16,7 +18,8 @@
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 02 · STAGE 2 HARDWARE RECEIVER</p>
       <h1>FPGA UART packet receiver &amp; monitor</h1>
-      <p class="lead">a 4-stage SystemVerilog receive pipeline for the STM32 stream — closing timing at 100 MHz using 4% of Intel MAX 10 (10M50) logic and verified in cocotb against a cycle-accurate Python reference model. use the live model below to exercise ready/valid backpressure, drop-newest overflow, and monitor sequence accounting.</p>
+      <p class="anomaly-lead">when a FIFO drops a packet behind an un-flow-controlled UART line, the monitor sees the exact same symptom as a dropped byte on the wire: a sequence gap.</p>
+      <p class="lead">separating the two requires a single-cycle <code>overflow_o</code> strobe that cannot be inferred from sequence numbers alone. this 4-stage SystemVerilog receiver closes timing at 100 MHz using 4% of Intel MAX 10 (<code>10M50</code>) logic and is verified in cocotb against an independent cycle-accurate Python reference model.</p>
 
       <div class="tags" aria-label="Stage 2 status">
         <span class="tag tag-bench">100 MHz MAX 10 · 4% logic</span>
@@ -43,6 +46,66 @@
         <a href="#cocotb-title">verification summary ↓</a>
       </div>
 
+      <section id="fifo-edge" class="edge-exhibit" tabindex="-1" aria-labelledby="edge-title">
+        <figure class="plate">
+          <div class="plate-bar"><strong id="edge-title">fig. 00 / the clock edge that matters</strong><span>PRE-EDGE FULL (16/16) · READY = 1 · INCOMING SEQ = 0016</span></div>
+          <div class="plate-body">
+            <div class="edge-head">
+              <div class="edge-controls" id="fe-controls" hidden>
+                <button type="button" class="sim-btn primary" id="fe-step">advance one clock →</button>
+                <a class="action-link" href="#fifo-sim">open 16-slot interactive model ↓</a>
+              </div>
+              <span class="muted" id="fe-edge-label">state: pre-edge (t = n − 0) · FIFO full, ready asserted</span>
+            </div>
+
+            <svg class="edge-svg" viewBox="0 0 560 158" role="img" aria-label="Single clock edge timing diagram showing simultaneous ready drain and drop-newest overflow when FIFO starts full at 16 of 16" xmlns="http://www.w3.org/2000/svg">
+              <g font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#8eb2dc">
+                <text x="10" y="24">ready_i</text>
+                <text x="10" y="46">valid_o</text>
+                <text x="10" y="68">full_o</text>
+                <text x="10" y="90">pop (head)</text>
+                <text x="10" y="112">push (in)</text>
+                <text x="10" y="134">overflow_o</text>
+                <text x="186" y="152" text-anchor="middle">pre-edge (16/16)</text>
+                <text x="292" y="152" text-anchor="middle" fill="#f2cf9b">posedge clk</text>
+                <text x="414" y="152" text-anchor="middle">post-edge (15/16)</text>
+              </g>
+              <g fill="none" stroke-width="1.3">
+                <line x1="94" y1="10" x2="544" y2="10" stroke="#182e52"/>
+                <line x1="94" y1="32" x2="544" y2="32" stroke="#182e52"/>
+                <line x1="94" y1="54" x2="544" y2="54" stroke="#182e52"/>
+                <line x1="94" y1="76" x2="544" y2="76" stroke="#182e52"/>
+                <line x1="94" y1="98" x2="544" y2="98" stroke="#182e52"/>
+                <line x1="94" y1="120" x2="544" y2="120" stroke="#182e52"/>
+                <line x1="292" y1="8" x2="292" y2="140" stroke="#3c5d8a" stroke-dasharray="3 3"/>
+                <!-- ready_i: high throughout -->
+                <path d="M98 16 H540" stroke="#9ec8fa"/>
+                <!-- valid_o: high throughout (16 -> 15 still non-empty) -->
+                <path d="M98 38 H540" stroke="#9ec8fa"/>
+                <!-- full_o: high pre-edge, drops low after clock edge -->
+                <path d="M98 60 H292 V71 H540" stroke="#f2cf9b"/>
+                <!-- pop: pulse at edge -->
+                <path d="M98 93 H292 V82 H416 V93 H540" stroke="#8be0ff"/>
+                <!-- push: stays 0 because prevCount === 16 -->
+                <path d="M98 115 H540" stroke="#5d7ca6" stroke-dasharray="4 3"/>
+                <!-- overflow_o: 1-cycle amber strobe -->
+                <path d="M98 137 H292 V126 H416 V137 H540" stroke="#f2cf9b" stroke-width="1.8"/>
+                <!-- interactive cursor -->
+                <line id="fe-cursor" x1="242" y1="8" x2="242" y2="140" stroke="#f2cf9b" stroke-width="1.8"/>
+              </g>
+            </svg>
+
+            <dl class="edge-readout" aria-label="Single-edge FIFO transition">
+              <div><dt>occupancy</dt><dd id="fe-occ">16 / 16 (full)</dd></div>
+              <div><dt>head seq 0000</dt><dd id="fe-head">queued (valid=1)</dd></div>
+              <div><dt>incoming seq 0016</dt><dd id="fe-in">pending on input</dd></div>
+              <div><dt>overflow_o</dt><dd id="fe-ovf">0 (idle)</dd></div>
+            </dl>
+            <p class="edge-note" id="fe-note">strict drop-on-full evaluates against pre-edge occupancy: when <code>prevCount == 16</code> and <code>ready_i == 1</code>, advancing one clock commits <code>seq 0000</code>, rejects <code>seq 0016</code> without overwriting any slot, drops occupancy to <code>15/16</code>, and strobes <code>overflow_o = 1</code> for one cycle.</p>
+          </div>
+        </figure>
+      </section>
+
       <section aria-labelledby="rtl-arch">
         <span class="sec-idx">01 // RTL DATAPATH</span>
         <h2 id="rtl-arch">from UART input to monitor commit</h2>
@@ -56,16 +119,16 @@
               <desc id="fpga-svg-desc">Asynchronous UART RX enters uart_rx.sv with 2-FF synchronizer and 16x baud tick, feeds packet_decoder.sv for 0xAA sync and CRC-8 check, feeds 16-entry drop-newest stream_fifo.sv with ready/valid handshake and overflow pulse, and reports telemetry to protocol_monitor.sv.</desc>
               <g fill="none" stroke-width="1.2">
                 <!-- Block 1: uart_rx -->
-                <rect x="26" y="28" width="152" height="106" fill="#0d2142" stroke="#7fb2e6"/>
+                <rect id="svg-blk-rx" x="26" y="28" width="152" height="106" fill="#0d2142" stroke="#7fb2e6"/>
                 <line x1="26" y1="52" x2="178" y2="52" stroke="#3c5d8a"/>
                 <!-- Block 2: packet_decoder -->
-                <rect x="212" y="28" width="160" height="106" fill="#0d2142" stroke="#7fb2e6"/>
+                <rect id="svg-blk-dec" x="212" y="28" width="160" height="106" fill="#0d2142" stroke="#7fb2e6"/>
                 <line x1="212" y1="52" x2="372" y2="52" stroke="#3c5d8a"/>
                 <!-- Block 3: stream_fifo -->
-                <rect x="406" y="28" width="156" height="106" fill="#0d2142" stroke="#7fb2e6"/>
+                <rect id="svg-blk-fifo" x="406" y="28" width="156" height="106" fill="#0d2142" stroke="#7fb2e6"/>
                 <line x1="406" y1="52" x2="562" y2="52" stroke="#3c5d8a"/>
                 <!-- Block 4: protocol_monitor -->
-                <rect x="596" y="28" width="148" height="106" fill="#0d2142" stroke="#9ec8fa"/>
+                <rect id="svg-blk-mon" x="596" y="28" width="148" height="106" fill="#0d2142" stroke="#9ec8fa"/>
                 <line x1="596" y1="52" x2="744" y2="52" stroke="#3c5d8a"/>
                 <!-- Main arrows -->
                 <path d="M4 80H26M18 75l8 5-8 5" stroke="#c9a87a"/>
@@ -75,7 +138,7 @@
                 <!-- ready backpressure arrow from monitor to FIFO -->
                 <path d="M596 96H562M570 91l-8 5 8 5" stroke="#7fb2e6" stroke-dasharray="3 2"/>
                 <!-- Error/telemetry tap bus along bottom -->
-                <path d="M102 134V180H670V134" stroke="#c9a87a" stroke-dasharray="4 3"/>
+                <path id="svg-wire-err" d="M102 134V180H670V134" stroke="#c9a87a" stroke-dasharray="4 3"/>
                 <path d="M292 134V180M484 134V180" stroke="#c9a87a" stroke-dasharray="4 3"/>
                 <path d="M665 142l5-8 5 8" stroke="#c9a87a"/>
               </g>

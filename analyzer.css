@@ -54,3 +54,19 @@
   .block-table tr { padding: 10px 0; border-bottom: 1px solid #2b436b }
   .block-table td { border: 0; padding: 2px 0 }
 }
+
+.edge-exhibit { margin: 18px 0 24px }
+.edge-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px 14px; margin-bottom: 12px }
+.edge-controls:not([hidden]) { display: flex; flex-wrap: wrap; align-items: center; gap: 10px }
+.edge-svg { display: block; width: 100%; height: auto; background: #050f21; border: 1px solid #35507a }
+.edge-readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(126px, 1fr)); gap: 1px; border: 1px solid #35507a; background: #263d63; margin: 12px 0 10px }
+.edge-readout div { padding: 7px 10px; background: #0a1830 }
+.edge-readout dt { font: 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .04em; color: var(--muted) }
+.edge-readout dd { margin: 4px 0 0; font: 13px/1.25 var(--mono); color: #dcebff }
+.edge-readout dd.hi { color: #8be0ff }
+.edge-readout dd.warn { color: var(--amber) }
+.edge-note { margin: 0; font: 12.5px/1.55 var(--mono); color: #c7defa }
+
+rect.is-lit { stroke: #93d4ff; fill: #122e59; stroke-width: 1.8 }
+rect.is-fault { stroke: #f2cf9b; fill: #251b14; stroke-width: 1.8 }
+path.is-fault { stroke: #ffcf8f; stroke-width: 2.1 }

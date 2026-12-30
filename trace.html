@@ -1,9 +1,48 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>induction / midulan mathinathan</title><link rel="stylesheet" href="terminal.css?v=18">
-  <link rel="stylesheet" href="phosphor.css?v=1"><link rel="stylesheet" href="plate.css?v=3"><link rel="icon" href="console.svg?v=2" type="image/svg+xml"></head><body><main class="term notebook"><header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="archive.html">coursework</a><span class="sep" aria-hidden="true">/</span><b>3FK4</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="page">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
-<article class="inside detail"><p class="record">COURSEWORK · ELECENG 3FK4</p><h1>one magnet.<br>two pulses.</h1><div class="tags"><span class="tag tag-bench">oscilloscope measured</span><span class="tag tag-sim">concept plate</span></div><p>drop a magnet through a coil and the voltage swings one way, then the other. flip the magnet and the order reverses.</p>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>induction / midulan mathinathan</title><script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script><link rel="stylesheet" href="terminal.css?v=19">
+  <link rel="stylesheet" href="phosphor.css?v=1"><link rel="stylesheet" href="plate.css?v=4"><script defer src="mode.js?v=1"></script><script defer src="trace-demo.js?v=2"></script><link rel="icon" href="console.svg?v=2" type="image/svg+xml"></head><body><main class="term notebook"><header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="archive.html">coursework</a><span class="sep" aria-hidden="true">/</span><b>3FK4</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="page">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a></nav></header>
+<article class="inside detail"><p class="record">COURSEWORK · ELECENG 3FK4</p><h1>one magnet.<br>two pulses.</h1><div class="tags"><span class="tag tag-bench">oscilloscope measured</span><span class="tag tag-sim">concept plate</span></div>
+<p class="anomaly-lead">reversing the magnet changed the sign of both pulses. what stayed consistent was their asymmetry.</p>
+<p class="lead">on the first drop, the larger peak measured <strong>3.31 V</strong> in magnitude; on the second, <strong>3.58 V</strong>. in both cases it arrived last — roughly 53 ms after the first. the captures preserve that difference; they leave the drop heights unresolved.</p>
 
-<section aria-labelledby="plate-title" class="study"><header><h2 id="plate-title">fig. 01 / through the coil</h2><span>CONCEPT SKETCH</span></header><div class="triptych">
+<section id="scope-compare" class="study" tabindex="-1" aria-labelledby="peaks-title">
+  <header><h2 id="peaks-title">fig. 01 / measured peak asymmetry</h2><span>4 SCOPE EXTREMA · NO INTERPOLATION</span></header>
+  <div class="peaks-bar" id="scope-compare-controls" hidden>
+    <button type="button" class="peaks-btn" data-drop-view="north" aria-pressed="false">north-down</button>
+    <button type="button" class="peaks-btn" data-drop-view="rev" aria-pressed="false">reversed</button>
+    <button type="button" class="peaks-btn" data-drop-view="overlay" aria-pressed="true">overlay both</button>
+  </div>
+  <div class="peaks-body">
+    <svg id="scope-peaks-svg" viewBox="0 0 540 192" role="img" aria-label="Measured peak voltages from the two magnet drops aligned at peak 1" xmlns="http://www.w3.org/2000/svg">
+      <g font-family="'IBM Plex Mono',ui-monospace,monospace" font-size="10.5" fill="#8eb2dc">
+        <text x="12" y="25">+4 V</text>
+        <text x="12" y="62">+2 V</text>
+        <text x="12" y="99" fill="#dcebff">0 V</text>
+        <text x="12" y="136">−2 V</text>
+        <text x="12" y="173">−4 V</text>
+        <text x="132" y="186" text-anchor="middle">peak 1 (t = 0 ms)</text>
+        <text x="357" y="186" text-anchor="middle">peak 2 (~53.5 ms)</text>
+      </g>
+      <g fill="none" stroke-width="1">
+        <line x1="52" y1="22" x2="524" y2="22" stroke="#182e52"/>
+        <line x1="52" y1="59" x2="524" y2="59" stroke="#182e52"/>
+        <line x1="52" y1="96" x2="524" y2="96" stroke="#476694"/>
+        <line x1="52" y1="133" x2="524" y2="133" stroke="#182e52"/>
+        <line x1="52" y1="170" x2="524" y2="170" stroke="#182e52"/>
+        <line x1="132" y1="18" x2="132" y2="172" stroke="#2f4a75" stroke-dasharray="3 3"/>
+      </g>
+      <g id="scope-peaks-layer" font-family="'IBM Plex Mono',ui-monospace,monospace">
+        <line x1="132" y1="96" x2="132" y2="42.2" stroke="#9ec8fa" stroke-width="2"/><circle cx="132" cy="42.2" r="4.5" fill="#9ec8fa"/><text x="126" y="32.2" fill="#9ec8fa" font-size="11.5" text-anchor="end">+2.91 V</text>
+        <line x1="355.4" y1="96" x2="355.4" y2="157.2" stroke="#9ec8fa" stroke-width="2.4"/><circle cx="355.4" cy="157.2" r="5" fill="#9ec8fa"/><text x="364.4" y="174.2" fill="#9ec8fa" font-size="11.5">−3.31 V (53.2 ms)</text>
+        <line x1="132" y1="96" x2="132" y2="147.8" stroke="#f2cf9b" stroke-width="2" stroke-dasharray="4 3"/><circle cx="132" cy="147.8" r="4.5" fill="#f2cf9b"/><text x="140" y="164.8" fill="#f2cf9b" font-size="11.5">−2.80 V</text>
+        <line x1="358.0" y1="96" x2="358.0" y2="29.8" stroke="#f2cf9b" stroke-width="2.4" stroke-dasharray="4 3"/><circle cx="358.0" cy="29.8" r="5" fill="#f2cf9b"/><text x="367.0" y="19.8" fill="#f2cf9b" font-size="11.5">+3.58 V (53.8 ms)</text>
+      </g>
+    </svg>
+  </div>
+  <p class="annotation" id="scope-peaks-note">overlay aligned to peak 1 (t = 0 ms): north-down (blue) vs. reversed (amber). polarity flips cleanly across ~53.5 ms, and peak 2 stays larger on both drops (+13.7% and +27.9%).</p>
+</section>
+
+<section aria-labelledby="plate-title" class="study"><header><h2 id="plate-title">fig. 02 / through the coil</h2><span>CONCEPT SKETCH</span></header><div class="triptych">
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet approaching the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="-12"/><path class="arrow" d="M113 23v22m-4-6 4 6 4-6"/></svg><figcaption><span>A / approach</span><small>flux through the coil increases</small></figcaption></figure>
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet centered within the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="30" opacity=".58"/><path class="arrow" d="M113 45v22m-4-6 4 6 4-6"/></svg><figcaption><span>B / center</span><small>idealized flux maximum, not voltage maximum</small></figcaption></figure>
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet leaving below the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="72"/><path class="arrow" d="M113 79v22m-4-6 4 6 4-6"/></svg><figcaption><span>C / departure</span><small>flux through the coil decreases</small></figcaption></figure>
@@ -16,7 +55,7 @@
     <tr><th scope="row">reversed</th><td>−2.80 V</td><td>+3.58 V</td><td>53.8 ms</td></tr>
   </tbody>
 </table>
-<p>flipping the magnet reversed both polarities. the second peak was larger in magnitude on both drops. the captures don’t identify drop heights, so they don’t verify the predicted peak-voltage ratio for different drops.</p>
+<p>gravity accelerates the magnet while it passes through the coil, so the exit flux rate <code>dΦ/dt</code> is steeper than the entry rate — explaining why the second pulse wins in magnitude on both drops. because the raw scope captures don’t identify initial drop heights, they don’t verify the predicted peak-voltage ratio across different drop heights.</p>
 
 <p><a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-11-em-and-transmission-lines">full lab notes + transmission-line demos ↗</a></p></section></article>
 <footer class="menu"><a href="archive.html">← coursework</a><a href="fpga.html">02 / FPGA logic →</a></footer></main>

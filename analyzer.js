@@ -18,7 +18,26 @@
   let crcErrors = 0;
   let framingErrors = 0;
   let lastDroppedSeq = null;
+  let lastEvent = 'init'; // 'init' | 'push' | 'commit' | 'overflow' | 'crc' | 'framing'
   const logs = [];
+
+  function syncDiagram() {
+    const active = {
+      'svg-blk-rx': lastEvent === 'framing' || lastEvent === 'push',
+      'svg-blk-dec': lastEvent === 'crc' || lastEvent === 'push',
+      'svg-blk-fifo': count > 0 || lastEvent === 'overflow' || lastEvent === 'push',
+      'svg-blk-mon': lastEvent === 'commit' || lastEvent === 'overflow' || lastEvent === 'crc' || lastEvent === 'framing',
+    };
+    const isFault = lastEvent === 'overflow' || lastEvent === 'crc' || lastEvent === 'framing';
+    Object.entries(active).forEach(([id, on]) => {
+      const el = get(id);
+      if (!el) return;
+      el.classList.toggle('is-lit', Boolean(on && !isFault));
+      el.classList.toggle('is-fault', Boolean(on && isFault));
+    });
+    const wire = get('svg-wire-err');
+    if (wire) wire.classList.toggle('is-fault', isFault);
+  }
 
   function pushLog(kind, msg) {
     logs.push({ kind, text: `[cyc ${String(cycle).padStart(4, '0')}] ${msg}` });
@@ -58,6 +77,7 @@
         pushLog('ok', `monitor commit seq=${String(item.seq).padStart(4, '0')} sample=0x${item.sample.toString(16).toUpperCase().padStart(3, '0')} · ${handshake}`);
       }
       lastMonSeq = item.seq;
+      lastEvent = 'commit';
     } else if (pulseReady && prevCount === 0) {
       pushLog('dim', 'ready pulse ignored: FIFO empty (valid = 0)');
     }
@@ -67,10 +87,12 @@
       wrPtr = (wrPtr + 1) % DEPTH;
       count += 1;
       enqueued += 1;
+      if (!pop) lastEvent = 'push';
       pushLog('dim', `decoder -> FIFO push seq=${String(incoming.seq).padStart(4, '0')} (occ ${count}/${DEPTH})`);
     } else if (drop) {
       overflows += 1;
       lastDroppedSeq = incoming.seq;
+      lastEvent = 'overflow';
       pushLog('warn', `OVERFLOW (prev full=1): dropped incoming seq=${String(incoming.seq).padStart(4, '0')}, no overwrite, overflow_o=1 (total ${overflows})`);
     }
 
@@ -182,6 +204,7 @@
     logEl.appendChild(code);
     logEl.scrollTop = logEl.scrollHeight;
     get('sim-status').textContent = logs[logs.length - 1].text;
+    syncDiagram();
   }
 
   function reset(silent = false) {
@@ -190,6 +213,7 @@
     nextTxSeq = 0; lastMonSeq = null;
     ready = true; cycle = 0; overflows = 0; seqGaps = 0;
     crcErrors = 0; framingErrors = 0; lastDroppedSeq = null;
+    lastEvent = 'init';
     logs.length = 0;
     if (!silent) {
       pushLog('dim', 'reset complete · try "overflow test" or stall downstream ready=0 and burst past depth 16.');
@@ -208,12 +232,14 @@
     const lostSeq = makeFrame().seq;
     step(null);
     crcErrors += 1;
+    lastEvent = 'crc';
     pushLog('warn', `packet_decoder: CRC-8 mismatch on transmitted seq=${String(lostSeq).padStart(4, '0')} -> crc_err=1 (total ${crcErrors}), frame not enqueued`);
     render();
   });
   get('btn-framing').addEventListener('click', () => {
     step(null);
     framingErrors += 1;
+    lastEvent = 'framing';
     pushLog('warn', `uart_rx: stop bit sampled 0 (baud drift / line break) -> framing_err=1 (total ${framingErrors})`);
     render();
   });
@@ -229,4 +255,55 @@
 
   get('sim-controls').hidden = false;
   reset(false);
+
+  // Fig. 00 single-clock-edge drop-on-full exhibit (#fifo-edge)
+  const feStepBtn = get('fe-step');
+  const feCursor = get('fe-cursor');
+  const feControls = get('fe-controls');
+  if (feStepBtn && feCursor) {
+    let clocked = false;
+    function renderEdge() {
+      feCursor.setAttribute('x1', clocked ? '354' : '242');
+      feCursor.setAttribute('x2', clocked ? '354' : '242');
+      feStepBtn.textContent = clocked ? 'reset to pre-edge ↺' : 'advance one clock →';
+      feStepBtn.setAttribute('aria-pressed', String(clocked));
+      const lbl = get('fe-edge-label');
+      const occ = get('fe-occ');
+      const head = get('fe-head');
+      const inc = get('fe-in');
+      const ovf = get('fe-ovf');
+      const note = get('fe-note');
+      if (lbl) lbl.textContent = clocked
+        ? 'state: post-edge (t = n + 0) · head committed, incoming rejected'
+        : 'state: pre-edge (t = n − 0) · FIFO full, ready asserted';
+      if (occ) {
+        occ.textContent = clocked ? '15 / 16 (not full)' : '16 / 16 (full)';
+        occ.classList.toggle('hi', clocked);
+        occ.classList.toggle('warn', !clocked);
+      }
+      if (head) {
+        head.textContent = clocked ? 'committed (pop=1)' : 'queued (valid=1)';
+        head.classList.toggle('hi', clocked);
+      }
+      if (inc) {
+        inc.textContent = clocked ? 'dropped (push=0)' : 'pending on input';
+        inc.classList.toggle('warn', clocked);
+      }
+      if (ovf) {
+        ovf.textContent = clocked ? '1 (1-cycle strobe)' : '0 (idle)';
+        ovf.classList.toggle('warn', clocked);
+      }
+      if (note) {
+        note.textContent = clocked
+          ? 'post-edge result: head seq 0000 drained over valid && ready while incoming seq 0016 was rejected because prevCount was 16 before the edge. occupancy drops 16 -> 15 and overflow_o pulses high for one clock so the monitor can distinguish this drop from upstream wire loss.'
+          : 'strict drop-on-full evaluates against pre-edge occupancy: when prevCount == 16 and ready_i == 1, advancing one clock commits seq 0000, rejects seq 0016 without overwriting any slot, drops occupancy to 15/16, and strobes overflow_o = 1 for one cycle.';
+      }
+    }
+    feStepBtn.addEventListener('click', () => {
+      clocked = !clocked;
+      renderEdge();
+    });
+    if (feControls) feControls.hidden = false;
+    renderEdge();
+  }
 })();

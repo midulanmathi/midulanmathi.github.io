@@ -50,7 +50,10 @@ function load(page, script = page, hash = '') {
     el.className = attrs.match(/\bclass="([^"]+)"/)?.[1] || '';
     el.hidden = /\bhidden\b/.test(attrs);
     el.disabled = /\bdisabled\b/.test(attrs);
-    for (const [, key, val] of attrs.matchAll(/data-(\w+)="([^"]*)"/g)) el.dataset[key] = val;
+    for (const [, key, val] of attrs.matchAll(/data-([\w-]+)="([^"]*)"/g)) {
+      const camel = key.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
+      el.dataset[camel] = val;
+    }
   }
   const get = id => ids.get(id);
   const clockControl = { hidden: true };
@@ -62,7 +65,10 @@ function load(page, script = page, hash = '') {
     createElement: tag => new Element(tag),
     createTextNode: text => text,
     querySelectorAll(selector) {
-      const [, cls, key] = selector.match(/^\.(\S+?)\[data-(\w+)\]$/);
+      const m = selector.match(/^\.(\S+?)\[data-([\w-]+)\]$/);
+      if (!m) return [];
+      const [, cls, rawKey] = m;
+      const key = rawKey.replace(/-([a-z])/g, (_, c) => c.toUpperCase());
       return buttons.filter(b => b.className.split(' ').includes(cls) && key in b.dataset);
     },
   });
@@ -332,13 +338,72 @@ test('console commands, dotfiles, history, prototype keys, close and focus retur
   for (const [cmd, dest] of Object.entries({
     ' CD  projects/ ': 'files.html', 'cd coursework/': 'archive.html', 'cd blog/': 'blog.html',
     'cd .personal/': 'margins.html', 'cat user.txt': 'about.html', 'resume.pdf': 'resume.html',
-    stm32: 'protocol.html', inspect: 'inspect.html', fpga: 'analyzer.html', fifo: 'analyzer.html#fifo-sim',
+    stm32: 'protocol.html', inspect: 'inspect.html', 'inspect collision': 'inspect.html#crc-collision',
+    fpga: 'analyzer.html', fifo: 'analyzer.html#fifo-sim', 'fifo overflow': 'analyzer.html#fifo-edge',
+    'carry 71': 'fpga.html#carry-71', 'trace reverse': 'trace.html#scope-compare',
   })) {
     run(cmd);
     assert.deepEqual(visits.splice(0), [dest]);
   }
+  assert.match(run('crc AA 00 00 00 00'), /-> 0x2E/);
+  assert.match(run('crc 31 32 33 34 35 36 37 38 39'), /-> 0xF4/);
+  assert.match(run('crc ZZ'), /usage: crc/);
   document.emit('keydown', { key: 'Escape' });
   assert.equal(document.activeElement, get('cursor-trigger'));
+});
+
+test('fig. 00 FIFO clock-edge exhibit steps pre-edge full to post-edge drop + strobe', () => {
+  const { get, click } = load('analyzer');
+  assert.equal(get('fe-controls').hidden, false);
+  assert.equal(get('fe-cursor').attributes.x1, '242');
+  assert.match(get('fe-occ').textContent, /16 \/ 16/);
+  assert.match(get('fe-ovf').textContent, /^0/);
+  click('fe-step');
+  assert.equal(get('fe-cursor').attributes.x1, '354');
+  assert.match(get('fe-occ').textContent, /15 \/ 16/);
+  assert.match(get('fe-head').textContent, /committed/);
+  assert.match(get('fe-in').textContent, /dropped/);
+  assert.match(get('fe-ovf').textContent, /^1/);
+  click('fe-step');
+  assert.equal(get('fe-cursor').attributes.x1, '242');
+  assert.match(get('fe-occ').textContent, /16 \/ 16/);
+});
+
+test('protocol AA D2 collision exhibit toggles between forged seq=43730 and clean framing', () => {
+  const { get, click } = load('protocol', 'protocol-demo');
+  assert.equal(get('crc-prefix-toggle').hidden, false);
+  assert.equal(get('crc-exhibit-tape').children.length, 20);
+  assert.match(get('crc-exhibit-verdict').textContent, /CRC-8 = 0x00 \(PASS\) .*seq = 43730 .*21,806 missing/);
+  click('crc-prefix-toggle');
+  assert.equal(get('crc-exhibit-tape').children.length, 18);
+  assert.match(get('crc-exhibit-verdict').textContent, /CRC-8 = 0x2E \(PASS\) .*0 missing/);
+  click('crc-prefix-toggle');
+  assert.equal(get('crc-exhibit-tape').children.length, 20);
+});
+
+test('carry-71 stepper opens on cycle 71 fault and restores cleanly', () => {
+  const { get, click } = load('fpga', 'carry71');
+  assert.equal(get('c71-controls').hidden, false);
+  assert.equal(get('c71-cyc').textContent, 'cycle 71');
+  assert.equal(get('c71-exp').textContent, '10');
+  assert.equal(get('c71-got').textContent, '00');
+  assert.match(get('c71-verdict').textContent, /MISMATCH @ cycle 71/);
+  click('c71-prev');
+  assert.equal(get('c71-cyc').textContent, 'cycle 70');
+  assert.equal(get('c71-got').textContent, '09');
+  assert.match(get('c71-verdict').textContent, /MATCH @ cycle 70/);
+  click('c71-next');
+  click('c71-mode');
+  assert.equal(get('c71-got').textContent, '10');
+  assert.match(get('c71-verdict').textContent, /MATCH @ cycle 71/);
+});
+
+test('every HTML page loads mode.js and current terminal.css', () => {
+  for (const name of readdirSync(root).filter(n => n.endsWith('.html'))) {
+    const html = read(name);
+    assert.match(html, /terminal\.css\?v=19/, `${name} missing terminal.css?v=19`);
+    assert.match(html, /mode\.js\?v=1/, `${name} missing mode.js?v=1`);
+  }
 });
 
 test('clock cursor and accessible 4-bit word agree over all 16 cycles', () => {
@@ -357,9 +422,9 @@ test('clock cursor and accessible 4-bit word agree over all 16 cycles', () => {
   }
 });
 
-test('no references to retired display or disc-sound assets in site sources', () => {
+test('no references to retired display, disc-sound, or field-frames assets in site sources', () => {
   for (const name of readdirSync(root).filter(n => /\.(html|css|js|svg)$/.test(n))) {
-    assert.doesNotMatch(read(name), /\bdisplay\.(?:html|css)\b|\bdisc-sound\.js\b/i, name);
+    assert.doesNotMatch(read(name), /\bdisplay\.(?:html|css)\b|\bdisc-sound\.js\b|\bfield-frames\.png\b/i, name);
   }
 });
 

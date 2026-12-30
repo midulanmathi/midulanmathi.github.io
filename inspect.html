@@ -5,8 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>stream fault bench / midulan mathinathan</title>
   <meta name="description" content="interactive browser port of the STM32 validation platform stream parser: fault injection, CRC-8/SMBUS checking, 0xAA resync, and 16-bit sequence tracking.">
-  <link rel="stylesheet" href="terminal.css?v=18">
+  <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
+  <link rel="stylesheet" href="terminal.css?v=19">
   <link rel="stylesheet" href="inspect.css?v=5">
+  <script defer src="mode.js?v=1"></script>
   <script defer src="inspect.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
@@ -17,6 +19,9 @@
       <p class="muted">BROWSER PORT OF host/protocol.py + host/stream.py · HOST FIXTURES</p>
       <h1>stream fault bench</h1>
       <p class="lead">this runs the exact CRC-8/SMBUS (<code>0x07</code>) check, byte-by-byte <code>0xAA</code> resync loop, and 16-bit <code>SequenceTracker</code> from the STM32 repository on literal C-encoder fixture bytes. step chunk by chunk, inject faults, or inspect the CRC-collision counterexample.</p>
+      <div class="anomaly-callout">
+        <p><strong>counterexample:</strong> prepending two bytes (<code>AA D2</code>) to three valid frames still clears CRC-8 — forging <code>seq=43730</code> and turning 3 transmitted frames into <strong>21,806</strong> reported missing. <a href="#crc-collision">load AA D2 collision →</a></p>
+      </div>
       <p class="muted" id="oracle-warn" hidden></p>
 
       <section class="bench" aria-labelledby="stream-title">

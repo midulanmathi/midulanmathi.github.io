@@ -8,3 +8,10 @@
 .readings th:first-child { text-align: left; padding-left: 0 }
 .readings thead { font-size: clamp(11px, 2.6vw, 13px); color: var(--muted); vertical-align: bottom }
 .readings tbody th { color: var(--hi); font-size: min(1em, 15px) }
+
+.peaks-bar:not([hidden]) { display: flex; flex-wrap: wrap; gap: 6px; padding: 8px 10px; border-bottom: 1px solid var(--line); background: #071327 }
+.peaks-btn { min-height: 34px; padding: 4px 10px; border: 1px solid #41618b; background: #0d203e; color: #cde2fc; font: 11.5px/1.2 var(--mono); cursor: pointer }
+.peaks-btn[aria-pressed="true"] { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber) }
+.peaks-btn:is(:hover, :focus-visible) { border-color: var(--line-hi); color: #ffffff }
+.peaks-body { padding: 10px; background: #061022 }
+.peaks-body svg { display: block; width: 100%; height: auto }

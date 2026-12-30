@@ -5,8 +5,30 @@
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
-  <link rel="stylesheet" href="terminal.css?v=18">
+  <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
+  <link rel="stylesheet" href="terminal.css?v=19">
+  <script defer src="mode.js?v=1"></script>
+  <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
+  <style>
+    .ex-bar{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+    .ex-btn{min-height:34px;padding:4px 10px;border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber);font:11.5px/1.2 var(--mono);cursor:pointer}
+    .ex-btn[aria-pressed="false"]{border-color:#446593;background:#0d1f3d;color:#cde2fc}
+    .ex-btn:is(:hover,:focus-visible){border-color:var(--line-hi);color:#ffffff}
+    .ex-tape{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:4px;margin:10px 0}
+    .ex-byte{display:flex;flex-direction:column;align-items:center;padding:5px 2px;border:1px solid #2c446b;background:#09172e;font:10px/1.2 var(--mono);color:#9bb6da}
+    .ex-byte b{font:18px/1 VT323,monospace;font-weight:normal;color:#dcebff}
+    .ex-byte.ex-amber{border-color:var(--amber-line);background:#241c14;color:var(--amber)}
+    .ex-byte.ex-amber b{color:#ffe0b2}
+    .ex-byte.ex-drop{opacity:.55;border-style:dashed}
+    .ex-byte.ex-win{box-shadow:inset 0 2px 0 #9ec8fa}
+    .ex-byte.ex-amber.ex-win{box-shadow:inset 0 2px 0 var(--amber)}
+    .ex-verdict{display:block;margin-top:8px;padding:8px 10px;border:1px solid #35507a;background:#061124;font:11.5px/1.45 var(--mono);color:#c7defa}
+    .ex-verdict.warn{border-color:var(--amber-line);color:var(--amber);background:#1b1510}
+    .wire-cell[data-field-note]{cursor:pointer}
+    .wire-cell.is-active{background:#12284c;box-shadow:inset 0 2px 0 var(--amber)}
+    .wire-note{margin:10px 0 0;font:11.5px/1.5 var(--mono);color:var(--amber)}
+  </style>
 </head>
 <body>
   <main class="term">
@@ -14,7 +36,9 @@
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 01 · STAGE 1 HARDWARE + HOST</p>
       <h1>STM32 data acquisition &amp; validation</h1>
-      <p class="lead">timer-triggered 3-channel STM32F446RE ADC acquisition with circular double-buffered DMA streaming 6-byte CRC-8/SMBUS frames over 921,600 baud UART — sustaining 10 kS/s aggregate at 12% CPU load and 1,000,000 continuous frames with zero loss.</p>
+      <p class="anomaly-lead">the receiver reported <strong>21,806 missing frames</strong>. i had only sent three.</p>
+      <p class="lead">i’d prepended two bytes of noise ahead of frame 0 — <code>AA D2</code>. the parser found a valid CRC-8 checksum two bytes early, accepted sequence <code>43730</code>, and continued exactly as designed. every byte was accounted for; the first measurement was gone.</p>
+      <p class="muted">underneath this anomaly is a 3-channel STM32F446RE timer-ADC-DMA platform sustaining 10 kS/s at 12% CPU load, &lt;1 μs scope jitter, and 1,000,000 zero-loss frames over 921,600 baud UART.</p>
 
       <div class="tags" aria-label="Verification status">
         <a class="tag tag-bench" href="#verify-title">stage 1 · bench verified ↓</a>
@@ -22,6 +46,26 @@
         <span class="tag tag-bench" style="text-transform:none">12% CPU · &lt;1 μs JITTER</span>
         <span class="tag tag-host">23 pytest + 40-seed fuzz</span>
       </div>
+
+      <figure class="plate" id="crc-exhibit">
+        <div class="plate-bar"><strong>fig. 00 / the checksum that passed</strong><span>EXACT CRC-8/SMBUS (0x07) · LIVE OVER 3 HOST FRAMES</span></div>
+        <div class="plate-body">
+          <div class="ex-bar">
+            <button type="button" class="ex-btn" id="crc-prefix-toggle" aria-pressed="true" hidden>noise prefix: AA D2 (active) · remove</button>
+            <a class="action-link" href="inspect.html#crc-collision">open full fault bench →</a>
+          </div>
+          <div class="ex-tape" id="crc-exhibit-tape" role="group" aria-label="Wire byte tape showing AA D2 collision">
+            <span class="ex-byte ex-amber ex-win"><b>AA</b><span>AA!</span></span>
+            <span class="ex-byte ex-amber ex-win"><b>D2</b><span>D2!</span></span>
+            <span class="ex-byte ex-amber ex-win"><b>AA</b><span>f0.0</span></span>
+            <span class="ex-byte ex-amber ex-win"><b>00</b><span>f0.1</span></span>
+            <span class="ex-byte ex-amber ex-win"><b>00</b><span>f0.2</span></span>
+            <span class="ex-byte ex-amber ex-win"><b>00</b><span>crc=00</span></span>
+          </div>
+          <output class="ex-verdict warn" id="crc-exhibit-verdict" aria-live="polite">accepted window [AA D2 AA 00 00 00] · CRC-8 = 0x00 (PASS) · seq = 43730 · jump to seq=1 -&gt; 21,806 missing</output>
+        </div>
+        <figcaption id="crc-exhibit-summary">two bytes of noise ahead of frame 0 satisfy CRC-8/SMBUS as 0x00, swallow genuine frame 0, discard trailing bytes 00 2E, and still pass byte conservation (20 / 20 B accounted).</figcaption>
+      </figure>
 
       <div class="actions">
         <a class="command" href="inspect.html">open stream fault bench →</a>
@@ -114,11 +158,12 @@
           <div class="plate-bar"><strong>fig. 02 / packet layout</strong><span>6 BYTES · LITTLE-ENDIAN · CRC OVER BYTES 0..4</span></div>
           <div class="plate-body">
             <div class="wire-grid" role="group" aria-label="Six-byte packet byte offsets">
-              <div class="wire-cell"><span class="offset">BYTE 0</span><strong class="field-name">sync</strong><span class="field-val">0xAA (fixed)</span></div>
-              <div class="wire-cell"><span class="offset">BYTES 1..2</span><strong class="field-name">sequence</strong><span class="field-val">uint16 LE (0..65535)</span></div>
-              <div class="wire-cell"><span class="offset">BYTES 3..4</span><strong class="field-name">sample</strong><span class="field-val">uint16 LE (12-bit + 4 spare)</span></div>
-              <div class="wire-cell"><span class="offset">BYTE 5</span><strong class="field-name">crc8</strong><span class="field-val">SMBUS poly 0x07</span></div>
+              <div class="wire-cell is-active" tabindex="0" data-field-note="byte 0 (0xAA = 10101010): alternating bit pattern aids alignment, but payload bytes can legally equal 0xAA — so framing relies on CRC-8 + 1-byte sliding resync."><span class="offset">BYTE 0</span><strong class="field-name">sync</strong><span class="field-val">0xAA (fixed)</span></div>
+              <div class="wire-cell" tabindex="0" data-field-note="bytes 1..2 (uint16 LE): modular delta separates drop, duplicate, and stale packets across 65535 -> 0 wraparound (15 rollovers per million frames)."><span class="offset">BYTES 1..2</span><strong class="field-name">sequence</strong><span class="field-val">uint16 LE (0..65535)</span></div>
+              <div class="wire-cell" tabindex="0" data-field-note="bytes 3..4 (12-bit ADC + 2-bit channel ID + 2 flags): packing channel metadata into 4 spare bits holds bus load at 65.1% instead of 76.0% for a 7-byte frame."><span class="offset">BYTES 3..4</span><strong class="field-name">sample</strong><span class="field-val">uint16 LE (12-bit + 4 spare)</span></div>
+              <div class="wire-cell" tabindex="0" data-field-note="byte 5 (CRC-8/SMBUS poly 0x07 over bytes 0..4): rejects 100% of single-bit flips (48/48 verified), while leaving a 1/256 false-accept risk on random noise prefixes like AA D2."><span class="offset">BYTE 5</span><strong class="field-name">crc8</strong><span class="field-val">SMBUS poly 0x07</span></div>
             </div>
+            <p class="wire-note" id="wire-field-note">click any field above to inspect its framing tradeoff.</p>
             <div class="bit-bar" aria-label="16-bit sample field packing for multi-channel acquisition">
               <div><span>BITS 15..14</span>status flags</div>
               <div><span>BITS 13..12</span>channel ID (0..3)</div>
@@ -157,6 +202,24 @@ else:                 self.missing += delta - 1; self.last = seq</code></pre>
         <pre class="receipt" aria-label="UART bandwidth arithmetic"><code>3 channels × ~3,333 scans/s ≈ 10,000 samples/s aggregate
 10,000 samples/s × 6 B/sample × 10 bits/B = 600,000 bit/s (600 kbit/s)
 at 921,600 baud (8N1): 65.1% line utilization · 321.6 kbit/s headroom</code></pre>
+        <figure class="plate">
+          <div class="plate-bar"><strong>fig. 03 / frame airtime vs. sample period</strong><span>921,600 BAUD 8N1 · 1.085 μS/BIT</span></div>
+          <div class="plate-body">
+            <svg viewBox="0 0 640 76" role="img" aria-label="65.1 microsecond frame transmission inside a 100 microsecond sample window leaving 34.9 microseconds of idle margin" style="display:block;width:100%;height:auto">
+              <rect x="8" y="22" width="624" height="24" fill="#071327" stroke="#3c5c8a"/>
+              <rect x="8" y="22" width="406" height="24" fill="#13315e" stroke="#85b4e8"/>
+              <rect x="414" y="22" width="218" height="24" fill="#191614" stroke="#8f724d" stroke-dasharray="3 2"/>
+              <g font-family="monospace" font-size="11">
+                <text x="211" y="38" text-anchor="middle" fill="#e2edff">6 B × 10 bits = 65.1 μs wire time (65.1%)</text>
+                <text x="523" y="38" text-anchor="middle" fill="#f2cf9b">34.9 μs idle headroom</text>
+                <text x="8" y="64" fill="#8fb0d9">0 μs</text>
+                <text x="414" y="64" text-anchor="middle" fill="#a8c9f0">65.1 μs</text>
+                <text x="632" y="64" text-anchor="end" fill="#8fb0d9">100.0 μs (10 kS/s slot)</text>
+              </g>
+            </svg>
+          </div>
+          <figcaption>each byte carries 1 start + 8 data + 1 stop bit (10.85 μs). six consecutive bytes consume 65.1 μs of every 100 μs aggregate sample slot.</figcaption>
+        </figure>
         <p class="muted">verified over a 100 s continuous soak (1,000,000 frames) with zero CRC failures and zero sequence gaps across independent TX and RX frame counters.</p>
       </section>
 

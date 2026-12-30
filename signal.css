@@ -6,4 +6,19 @@
 .clock-control label, .clock-control output { font-size: .84rem }
 .clock-control input { width: 100%; min-height: 44px; margin: 0; accent-color: #ffda9e }
 .clock-control output { color: #ffda9e }
-@media (forced-colors: active) { #clock-cursor { stroke: CanvasText } }
+
+.c71-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; margin-bottom: 12px }
+.c71-controls:not([hidden]) { display: flex; flex-wrap: wrap; gap: 8px }
+.c71-btn { min-height: 34px; padding: 4px 10px; border: 1px solid #446593; background: #0d1f3d; color: #cde2fc; font: 11.5px/1.2 var(--mono); cursor: pointer }
+.c71-btn:hover:not(:disabled) { border-color: var(--line-hi); color: #ffffff; background: #16305a }
+.c71-btn:disabled { opacity: .45; cursor: not-allowed }
+.c71-btn[aria-pressed="true"] { border-color: var(--amber-line); background: var(--amber-bg); color: var(--amber) }
+.c71-readout { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 22px; margin: 12px 0 }
+.seg-host { display: flex; flex-wrap: wrap; gap: 16px }
+.seg-pair { display: flex; flex-direction: column; gap: 4px }
+.seg-pair span { font: 10px/1.2 var(--mono); text-transform: uppercase; letter-spacing: .05em; color: var(--muted) }
+.seg-box { display: inline-flex; gap: 6px; padding: 7px 10px; border: 1px solid #3c5c8a; background: #050d1d }
+.seg-box.is-warn { border-color: var(--amber-line); background: #1b1510 }
+.c71-verdict { display: block; margin-top: 8px; padding: 8px 10px; border: 1px solid #35507a; background: #061124; font: 11.5px/1.45 var(--mono); color: #c7defa }
+.c71-verdict.warn { border-color: var(--amber-line); color: var(--amber); background: #1b1510 }
+@media (forced-colors: active) { #clock-cursor, #c71-cursor { stroke: CanvasText } }

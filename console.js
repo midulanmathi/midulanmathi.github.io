@@ -85,13 +85,62 @@
       return;
     }
     if (cmd === 'clear') {
-      renderLines([{ kind: 'dim', text: 'cleared. try: ls -a · inspect · fifo · neofetch · help' }]);
+      renderLines([{ kind: 'dim', text: 'cleared. try: ls -a · crc AA 00 00 00 00 · mode direct · wave chladni · help' }]);
       return;
     }
     if (cmd === 'help' || cmd === '?') {
       renderLines([
-        { kind: 'ok', text: 'commands: ls  ls -a  projects  coursework  blog  stm32  inspect  fpga  fifo  resume  cat user.txt  cd .personal  neofetch  whoami  pwd  exit' },
+        { kind: 'ok', text: 'nav : ls  ls -a  projects  coursework  stm32  fpga  resume  cat user.txt  cd .personal' },
+        { kind: 'ok', text: 'lab : inspect collision  fifo overflow  carry 71  trace reverse  crc <hex bytes>' },
+        { kind: 'dim', text: 'crt : mode direct | crt  ·  wave chladni | two-source | hold | reset  ·  neofetch  exit' },
       ]);
+      return;
+    }
+    if (cmd.startsWith('crc ')) {
+      const tokens = cmd.slice(4).trim().split(/[\s,]+/).filter(Boolean);
+      if (!tokens.length || tokens.some(t => !/^(?:0x)?[0-9a-f]{1,2}$/i.test(t))) {
+        renderLines([{ kind: 'amber', text: 'usage: crc <hex bytes>  (e.g. crc AA 00 00 00 00 -> 0x2E)' }]);
+        return;
+      }
+      const bytes = tokens.map(t => parseInt(t, 16) & 0xFF);
+      let r = 0;
+      for (const b of bytes) {
+        r ^= b;
+        for (let i = 0; i < 8; i++) r = (r & 0x80) ? (((r << 1) ^ 0x07) & 0xFF) : ((r << 1) & 0xFF);
+      }
+      const hexBytes = bytes.map(b => b.toString(16).toUpperCase().padStart(2, '0')).join(' ');
+      const hexOut = r.toString(16).toUpperCase().padStart(2, '0');
+      renderLines([{ kind: 'ok', text: `CRC-8/SMBUS (0x07) [${hexBytes}] -> 0x${hexOut}` }]);
+      return;
+    }
+    if (cmd === 'mode direct' || cmd === 'mode plain' || cmd === 'direct') {
+      window.siteMode?.set('direct');
+      renderLines([{ kind: 'ok', text: 'display mode -> direct (flat high-contrast, zero atmosphere)' }]);
+      return;
+    }
+    if (cmd === 'mode crt' || cmd === 'crt') {
+      window.siteMode?.set('crt');
+      renderLines([{ kind: 'ok', text: 'display mode -> CRT (phosphor + optical plate)' }]);
+      return;
+    }
+    if (cmd === 'wave chladni' || cmd === 'chladni') {
+      window.waveInstrument?.setMode('chladni');
+      renderLines([{ kind: 'ok', text: 'fig. 01 -> chladni standing-wave eigenmodes' }]);
+      return;
+    }
+    if (cmd === 'wave two-source' || cmd === 'wave interference') {
+      window.waveInstrument?.setMode('two-source');
+      renderLines([{ kind: 'ok', text: 'fig. 01 -> two-source circular interference' }]);
+      return;
+    }
+    if (cmd === 'wave hold' || cmd === 'hold') {
+      const held = window.waveInstrument?.toggleHold();
+      renderLines([{ kind: held ? 'amber' : 'ok', text: held ? 'fig. 01 -> HOLD latched' : 'fig. 01 -> running' }]);
+      return;
+    }
+    if (cmd === 'wave reset') {
+      window.waveInstrument?.reset();
+      renderLines([{ kind: 'ok', text: 'fig. 01 -> reset to default parameters' }]);
       return;
     }
     if (cmd === 'whoami') {
@@ -158,9 +207,14 @@
       'cd blog': ['blog.html', 'opening blog/ ...'],
       'stm32': ['protocol.html', 'opening STM32 validation notes ...'],
       'inspect': ['inspect.html', 'launching stream fault bench ...'],
+      'inspect collision': ['inspect.html#crc-collision', 'loading AA D2 CRC-8 collision counterexample ...'],
+      'collision': ['inspect.html#crc-collision', 'loading AA D2 CRC-8 collision counterexample ...'],
       'uart': ['inspect.html', 'launching stream fault bench ...'],
       'fpga': ['analyzer.html', 'opening stage 2 FPGA analyzer ...'],
       'fifo': ['analyzer.html#fifo-sim', 'launching 16-entry drop-newest FIFO model ...'],
+      'fifo overflow': ['analyzer.html#fifo-edge', 'opening FIFO clock-edge overflow exhibit ...'],
+      'carry 71': ['fpga.html#carry-71', 'opening cycle-71 decade-carry stepper ...'],
+      'trace reverse': ['trace.html#scope-compare', 'opening Faraday polarity & asymmetry plot ...'],
       'resume': ['resume.html', 'opening résumé ...'],
       'resume.pdf': ['resume.html', 'opening résumé ...'],
       'user.txt': ['about.html', 'opening user.txt ...'],
@@ -175,7 +229,7 @@
     if (Object.hasOwn(routes, cmd)) {
       const [url, msg] = routes[cmd];
       renderLines([{ kind: 'amber', text: msg }]);
-      window.setTimeout(() => { window.location.assign(url); }, 120);
+      window.location.assign(url);
       return;
     }
 
