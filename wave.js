@@ -746,7 +746,7 @@
   buildFallbackMask();
   const maskImg = new Image();
   maskImg.onload = () => loadMaskFromImage(maskImg);
-  maskImg.src = 'media/bell-mask.png?v=3';
+  maskImg.src = 'media/bell-mask.png?v=4';
 
   syncUI();
   renderField();
