@@ -2,11 +2,11 @@
   const host = document.getElementById('wave-field');
   if (!host) return;
 
-  // Exact 1:1 coordinate lock matching 960x880 (12:11) media/specimen.webp
+  // Exact 1:1 coordinate lock matching 960x880 (12:11) media/specimen.webp & 240x220 media/bell-mask.png
   const CW = 960;
   const CH = 880;
-  const MW = 120;
-  const MH = 110;
+  const MW = 240;
+  const MH = 220;
   const TILT = -0.14;
   const COS_T = Math.cos(TILT);
   const SIN_T = Math.sin(TILT);
@@ -18,19 +18,9 @@
     [5, 6],
   ];
 
-  // Pixel-verified 16-point bell crown & scalloped lower rim splines in normalized [0..1] coords
-  const CROWN_PTS = [
-    [0.052, 0.503], [0.082, 0.382], [0.125, 0.285], [0.178, 0.210],
-    [0.238, 0.155], [0.305, 0.112], [0.375, 0.083], [0.445, 0.070],
-    [0.515, 0.073], [0.585, 0.094], [0.650, 0.116], [0.710, 0.145],
-    [0.758, 0.184], [0.792, 0.238], [0.810, 0.295], [0.816, 0.352],
-  ];
-  const RIM_PTS = [
-    [0.052, 0.503], [0.068, 0.605], [0.115, 0.668], [0.182, 0.678],
-    [0.245, 0.640], [0.299, 0.541], [0.334, 0.553], [0.405, 0.505],
-    [0.464, 0.455], [0.495, 0.469], [0.565, 0.425], [0.634, 0.382],
-    [0.661, 0.405], [0.745, 0.398], [0.792, 0.375], [0.816, 0.352],
-  ];
+  // Smooth hemisphere center & radii covering the full masked bell dome
+  const BELL = { cx: 0.445, cy: 0.355, rx: 0.415, ry: 0.335 };
+
   const ARM_PATHS = [
     [[0.34, 0.56], [0.39, 0.69], [0.49, 0.82], [0.64, 0.93], [0.72, 0.96]],
     [[0.49, 0.51], [0.57, 0.64], [0.69, 0.78], [0.80, 0.90], [0.84, 0.96]],
@@ -80,10 +70,10 @@
   host.appendChild(canvas);
   host.classList.add('has-canvas');
 
-  // Lightweight 120x110 real-pixel tissue mask sampled from specimen.webp
-  const tissueMask = new Float32Array(MW * MH);
-  tissueMask.fill(1);
-  let hasTissueMask = false;
+  // Exact pixel-bell alpha mask loaded from media/bell-mask.png (240x220)
+  const bellMask = new Float32Array(MW * MH);
+  const rimPts = [];
+  let hasMask = false;
 
   const state = {
     mode: 'two-source', // 'two-source' | 'chladni'
@@ -98,7 +88,7 @@
     probe: { u: 0.50, v: 0.48 },
     hoverPt: null,
     dragging: false,
-    impulse: null, // { u, v, start, dur }
+    impulse: null,
     visible: true,
   };
 
@@ -109,7 +99,23 @@
     return t * t * (3 - 2 * t);
   };
 
-  function buildTissueMask(img) {
+  function buildFallbackMask() {
+    for (let y = 0; y < MH; y++) {
+      const ny = y / MH;
+      for (let x = 0; x < MW; x++) {
+        const nx = x / MW;
+        const dx = (nx - BELL.cx) / BELL.rx;
+        const dy = (ny - BELL.cy) / BELL.ry;
+        const u = dx * COS_T + dy * SIN_T;
+        const v = -dx * SIN_T + dy * COS_T;
+        const r = Math.hypot(u, v);
+        bellMask[y * MW + x] = (1 - smoothstep(0.84, 1.0, r)) * (1 - smoothstep(0.32, 0.78, v));
+      }
+    }
+    hasMask = false;
+  }
+
+  function loadMaskFromImage(img) {
     try {
       const off = document.createElement('canvas');
       off.width = MW;
@@ -119,18 +125,30 @@
       octx.drawImage(img, 0, 0, MW, MH);
       const src = octx.getImageData(0, 0, MW, MH).data;
       for (let i = 0; i < MW * MH; i++) {
-        const p = i * 4;
-        const l = (0.2126 * src[p] + 0.7152 * src[p + 1] + 0.0722 * src[p + 2]) / 255;
-        tissueMask[i] = smoothstep(0.055, 0.16, l);
+        bellMask[i] = src[i * 4] / 255;
       }
-      hasTissueMask = true;
+      rimPts.length = 0;
+      for (let y = 1; y < MH - 1; y++) {
+        for (let x = 1; x < MW - 1; x++) {
+          const i = y * MW + x;
+          if (bellMask[i] < 0.45) continue;
+          if (
+            bellMask[i - 1] < 0.45 || bellMask[i + 1] < 0.45 ||
+            bellMask[i - MW] < 0.45 || bellMask[i + MW] < 0.45
+          ) {
+            rimPts.push([x / MW, y / MH]);
+          }
+        }
+      }
+      hasMask = true;
+      renderField();
     } catch {
-      hasTissueMask = false;
+      buildFallbackMask();
     }
   }
 
-  function sampleTissue(nx, ny) {
-    if (!hasTissueMask) return 1;
+  function sampleMask(nx, ny) {
+    if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return 0;
     const fx = Math.max(0, Math.min(MW - 1.001, nx * (MW - 1)));
     const fy = Math.max(0, Math.min(MH - 1.001, ny * (MH - 1)));
     const x0 = fx | 0;
@@ -139,10 +157,10 @@
     const ty = fy - y0;
     const i00 = y0 * MW + x0;
     return (
-      tissueMask[i00] * (1 - tx) * (1 - ty) +
-      tissueMask[i00 + 1] * tx * (1 - ty) +
-      tissueMask[i00 + MW] * (1 - tx) * ty +
-      tissueMask[i00 + MW + 1] * tx * ty
+      bellMask[i00] * (1 - tx) * (1 - ty) +
+      bellMask[i00 + 1] * tx * (1 - ty) +
+      bellMask[i00 + MW] * (1 - tx) * ty +
+      bellMask[i00 + MW + 1] * tx * ty
     );
   }
 
@@ -172,12 +190,15 @@
     return [x, y];
   }
 
+  // Smooth curved hemisphere mapping (u,v in [0..1]) -> normalized canvas coords (bx, by)
   function bellBasePoint(u, v) {
-    const [cx, cy] = sampleSpline(CROWN_PTS, u);
-    const [rx, ry] = sampleSpline(RIM_PTS, u);
-    const arch = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.022;
-    const bx = cx * (1 - v) + rx * v + arch * SIN_T;
-    const by = cy * (1 - v) + ry * v - arch * COS_T;
+    const su = (u - 0.5) * 2.0; // [-1..1]
+    const sv = (v - 0.48) * 2.0; // [-0.96..1.04]
+    const arch = Math.cos(su * Math.PI * 0.42) * 0.085;
+    const lu = su * BELL.rx;
+    const lv = (sv * BELL.ry) - arch;
+    const bx = BELL.cx + lu * COS_T - lv * SIN_T;
+    const by = BELL.cy + lu * SIN_T + lv * COS_T;
     return [bx, by];
   }
 
@@ -215,33 +236,30 @@
 
   function surfaceToPx(u, v, phase, now = performance.now()) {
     const [bx, by] = bellBasePoint(u, v);
-    const dome = Math.sin(Math.PI * u) * Math.pow(Math.sin(Math.PI * v), 0.72);
-    const tissue = directMode() ? 1 : sampleTissue(bx, by);
+    const mBase = sampleMask(bx, by);
     const { sum } = evalSurface(u, v, phase, now);
-    const disp = 0.046 * dome * tissue * (sum * 0.5);
+    const disp = 0.036 * mBase * (sum * 0.5);
     const px = (bx + disp * SIN_T) * CW;
     const py = (by - disp * COS_T) * CH;
-    return { px, py, sum, dome, tissue };
+    return { px, py, sum, mBase };
   }
 
-  function nearestSurfaceUV(nx, ny) {
-    let bestU = 0.5;
-    let bestV = 0.5;
-    let bestD2 = Infinity;
-    for (let iv = 2; iv <= 22; iv++) {
-      const v = iv / 24;
-      for (let iu = 2; iu <= 28; iu++) {
-        const u = iu / 30;
-        const [bx, by] = bellBasePoint(u, v);
-        const d2 = (bx - nx) * (bx - nx) + (by - ny) * (by - ny);
-        if (d2 < bestD2) {
-          bestD2 = d2;
-          bestU = u;
-          bestV = v;
-        }
-      }
-    }
-    return { u: bestU, v: bestV, onBell: bestD2 < 0.008 };
+  function pointerToUV(e) {
+    const rect = canvas.getBoundingClientRect();
+    if (!rect.width || !rect.height) return null;
+    const nx = (e.clientX - rect.left) / rect.width;
+    const ny = (e.clientY - rect.top) / rect.height;
+    const onBell = sampleMask(nx, ny) > 0.25;
+    const dx = nx - BELL.cx;
+    const dy = ny - BELL.cy;
+    const lu = dx * COS_T + dy * SIN_T;
+    const lv = -dx * SIN_T + dy * COS_T;
+    const su = lu / BELL.rx;
+    const arch = Math.cos(Math.max(-1, Math.min(1, su)) * Math.PI * 0.42) * 0.085;
+    const sv = (lv + arch) / BELL.ry;
+    const u = Math.max(0.06, Math.min(0.94, su * 0.5 + 0.5));
+    const v = Math.max(0.08, Math.min(0.92, sv * 0.5 + 0.48));
+    return { u, v, onBell };
   }
 
   function drawGlyph(cx, cy, ch, color) {
@@ -281,10 +299,15 @@
     const now = performance.now();
     ctx.clearRect(0, 0, CW, CH);
 
-    // Minimal mode: draw delicate schematic jellyfish contour & oral arms
+    // Minimal mode: draw pixel-exact bell contour & trailing oral-arm guides
     if (isDirect) {
-      strokeSpline(CROWN_PTS, 'rgba(148, 200, 252, 0.42)', 1.25);
-      strokeSpline(RIM_PTS, 'rgba(148, 200, 252, 0.48)', 1.25, [4, 4]);
+      if (rimPts.length) {
+        ctx.fillStyle = 'rgba(154, 206, 255, 0.42)';
+        for (let i = 0; i < rimPts.length; i++) {
+          const [rx, ry] = rimPts[i];
+          ctx.fillRect(rx * CW - 0.8, ry * CH - 0.8, 1.6, 1.6);
+        }
+      }
       for (const arm of ARM_PATHS) {
         strokeSpline(arm, 'rgba(130, 184, 242, 0.28)', 1.15, [3, 5]);
       }
@@ -296,19 +319,22 @@
     const skyline = new Float32Array(BINS);
     skyline.fill(Infinity);
 
-    const ROWS = 28;
-    const COLS = 108;
+    const ROWS = 30;
+    const COLS = 112;
 
-    for (let ri = -1; ri < ROWS; ri++) {
-      const rim = ri === -1;
-      const v = rim ? 1 : 0.97 - (0.93 * ri) / (ROWS - 1);
+    for (let ri = 0; ri < ROWS; ri++) {
+      const v = 1.0 - (0.98 * ri) / (ROWS - 1);
       let prevPy = null;
       let prevVisPx = null;
       let prevVisPy = null;
 
       for (let ci = 0; ci <= COLS; ci++) {
-        const u = 0.01 + (0.98 * ci) / COLS;
-        const { px, py, sum, dome, tissue } = surfaceToPx(u, v, state.phase, now);
+        const u = (1.0 * ci) / COLS;
+        const { px, py, sum } = surfaceToPx(u, v, state.phase, now);
+
+        // Exact pixel mask sampled at the displaced screen coordinate!
+        const m = sampleMask(px / CW, py / CH);
+        const edgeFade = smoothstep(0.05, 0.55, m);
 
         const lx = px * COS_T + py * SIN_T + CW * 0.2;
         const ly = -px * SIN_T + py * COS_T;
@@ -323,30 +349,29 @@
         }
         skyline[bin] = ly;
 
-        const mask = isDirect ? 1 : smoothstep(0.08, 0.34, tissue);
-        const tip = smoothstep(0, 0.07, Math.min(u, 1 - u));
-        const edgeFade = rim
-          ? mask * tip * (0.14 + 0.38 * smoothstep(0.15, 0.85, sum))
-          : mask * smoothstep(0, isDirect ? 0.10 : 0.12, dome);
         if (edgeFade < 0.06) {
           prevVisPx = null;
           continue;
         }
 
+        // Rim shimmer: constructive wave crests gently brighten along the exact bell margin
+        const onRimBand = m > 0.18 && m < 0.72;
+        const rimBoost = onRimBand ? 0.25 * smoothstep(0.15, 0.85, sum) : 0;
+
         let glyph = '.';
         if (slope < -1.15) glyph = '/';
         else if (slope > 1.15) glyph = '\\';
-        else if (sum > 0.92 && dome > 0.25) glyph = '+';
+        else if (sum > 0.92 && m > 0.5) glyph = '+';
         else if (sum > 0.45) glyph = '=';
         else if (sum > 0.05) glyph = '-';
         else if (sum > -0.35) glyph = ':';
 
-        const norm = Math.max(0, Math.min(1, (sum * 0.5 + 0.5) * 0.72 + dome * 0.28));
+        const norm = Math.max(0, Math.min(1, (sum * 0.5 + 0.5) * 0.72 + m * 0.28 + rimBoost));
         const lvl = Math.min(5, Math.max(0, Math.floor(norm * 6)));
 
         ctx.globalAlpha = edgeFade;
 
-        if (!rim && prevVisPx !== null && sum > 0.34 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
+        if (prevVisPx !== null && sum > 0.34 && m > 0.35 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
           ctx.beginPath();
           ctx.moveTo(prevVisPx, prevVisPy);
           ctx.lineTo(px, py);
@@ -403,7 +428,6 @@
       ctx.fill();
     }
 
-    // Hover probe reticle when moving cursor over bell
     if (state.hoverPt && !state.probing) {
       const { px, py } = surfaceToPx(state.hoverPt.u, state.hoverPt.v, state.phase, now);
       ctx.strokeStyle = 'rgba(239, 201, 144, 0.45)';
@@ -545,14 +569,6 @@
     lastTick = 0;
     renderField();
     scheduleLoop();
-  }
-
-  function pointerToUV(e) {
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return null;
-    const nx = (e.clientX - rect.left) / rect.width;
-    const ny = (e.clientY - rect.top) / rect.height;
-    return nearestSurfaceUV(nx, ny);
   }
 
   let downClient = null;
@@ -757,11 +773,10 @@
     scheduleLoop();
   });
 
-  const img = host.querySelector('.specimen-crop');
-  if (img) {
-    if (img.complete && img.naturalWidth > 0) buildTissueMask(img);
-    else img.addEventListener('load', () => { buildTissueMask(img); renderField(); }, { once: true });
-  }
+  buildFallbackMask();
+  const maskImg = new Image();
+  maskImg.onload = () => loadMaskFromImage(maskImg);
+  maskImg.src = 'media/bell-mask.png?v=1';
 
   syncUI();
   renderField();
