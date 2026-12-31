@@ -145,8 +145,8 @@
     }
     if (cmd === 'jelly' || cmd === 'aurelia') {
       renderLines([
-        { kind: 'ok', text: 'aurelia aurita (moon jelly) — no brain, just a distributed nerve net paced by' },
-        { kind: 'dim', text: 'eight margin oscillators whose electrical waves coordinate the bell. a quiet bridge between EE and biology.' },
+        { kind: 'ok', text: 'aurelia aurita (moon jelly) — no brain, no heart, no skeleton. just eight pacemakers' },
+        { kind: 'dim', text: 'along the bell margin firing electrical waves across a decentralized nerve net to swim — a biological control circuit that happens to be one of the quietest, most graceful things in nature.' },
       ]);
       return;
     }

@@ -50,12 +50,12 @@
 
   // 6 luminous cobalt-to-ice ink levels
   const INK_VISUAL = [
-    'rgba(72, 122, 184, 0.46)',
-    'rgba(96, 152, 218, 0.62)',
-    'rgba(128, 184, 242, 0.76)',
-    'rgba(166, 212, 255, 0.86)',
-    'rgba(210, 236, 255, 0.94)',
-    'rgba(240, 249, 255, 0.98)',
+    'rgba(78, 132, 198, 0.50)',
+    'rgba(104, 162, 228, 0.66)',
+    'rgba(138, 194, 248, 0.80)',
+    'rgba(176, 222, 255, 0.90)',
+    'rgba(222, 243, 255, 0.97)',
+    'rgba(255, 255, 255, 1.0)',
   ];
   const INK_MINIMAL = [
     'rgba(88, 142, 206, 0.56)',
@@ -322,7 +322,10 @@
         }
         skyline[bin] = ly;
 
-        if (!isDirect && tissue < 0.08) {
+        const edgeFade = isDirect
+          ? smoothstep(0.0, 0.10, dome)
+          : smoothstep(0.08, 0.34, tissue) * smoothstep(0.0, 0.12, dome);
+        if (edgeFade < 0.06) {
           prevVisPx = null;
           continue;
         }
@@ -338,12 +341,14 @@
         const norm = Math.max(0, Math.min(1, (sum * 0.5 + 0.5) * 0.72 + dome * 0.28));
         const lvl = Math.min(5, Math.max(0, Math.floor(norm * 6)));
 
-        if (prevVisPx !== null && sum > 0.35 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
+        ctx.globalAlpha = edgeFade;
+
+        if (prevVisPx !== null && sum > 0.34 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
           ctx.beginPath();
           ctx.moveTo(prevVisPx, prevVisPy);
           ctx.lineTo(px, py);
-          ctx.strokeStyle = isDirect ? 'rgba(182, 224, 255, 0.24)' : 'rgba(162, 212, 255, 0.20)';
-          ctx.lineWidth = 0.9;
+          ctx.strokeStyle = isDirect ? 'rgba(182, 224, 255, 0.28)' : 'rgba(182, 226, 255, 0.30)';
+          ctx.lineWidth = 1.1;
           ctx.stroke();
         }
         prevVisPx = px;
@@ -354,6 +359,8 @@
         }
       }
     }
+
+    ctx.globalAlpha = 1;
 
     // Whisper-thin baseline vector A -- B while dragging source B
     if (state.dragging && !state.probing && state.mode === 'two-source') {
