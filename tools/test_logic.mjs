@@ -401,7 +401,7 @@ test('carry-71 stepper opens on cycle 71 fault and restores cleanly', () => {
 test('every HTML page loads mode.js and current terminal.css', () => {
   for (const name of readdirSync(root).filter(n => n.endsWith('.html'))) {
     const html = read(name);
-    assert.match(html, /terminal\.css\?v=24/, `${name} missing terminal.css?v=24`);
+    assert.match(html, /terminal\.css\?v=25/, `${name} missing terminal.css?v=25`);
     assert.match(html, /mode\.js\?v=3/, `${name} missing mode.js?v=3`);
   }
 });

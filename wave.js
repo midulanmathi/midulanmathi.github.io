@@ -27,9 +27,9 @@
   ];
   const RIM_PTS = [
     [0.052, 0.503], [0.068, 0.605], [0.115, 0.668], [0.182, 0.678],
-    [0.245, 0.640], [0.310, 0.582], [0.372, 0.512], [0.430, 0.508],
-    [0.482, 0.456], [0.550, 0.452], [0.620, 0.416], [0.690, 0.422],
-    [0.745, 0.398], [0.785, 0.382], [0.808, 0.366], [0.816, 0.352],
+    [0.245, 0.640], [0.299, 0.541], [0.334, 0.553], [0.405, 0.505],
+    [0.464, 0.455], [0.495, 0.469], [0.565, 0.425], [0.634, 0.382],
+    [0.661, 0.405], [0.745, 0.398], [0.792, 0.375], [0.816, 0.352],
   ];
   const ARM_PATHS = [
     [[0.34, 0.56], [0.39, 0.69], [0.49, 0.82], [0.64, 0.93], [0.72, 0.96]],
@@ -299,8 +299,9 @@
     const ROWS = 28;
     const COLS = 108;
 
-    for (let ri = 0; ri < ROWS; ri++) {
-      const v = 0.97 - (0.93 * ri) / (ROWS - 1);
+    for (let ri = -1; ri < ROWS; ri++) {
+      const rim = ri === -1;
+      const v = rim ? 1 : 0.97 - (0.93 * ri) / (ROWS - 1);
       let prevPy = null;
       let prevVisPx = null;
       let prevVisPy = null;
@@ -322,9 +323,11 @@
         }
         skyline[bin] = ly;
 
-        const edgeFade = isDirect
-          ? smoothstep(0.0, 0.10, dome)
-          : smoothstep(0.08, 0.34, tissue) * smoothstep(0.0, 0.12, dome);
+        const mask = isDirect ? 1 : smoothstep(0.08, 0.34, tissue);
+        const tip = smoothstep(0, 0.07, Math.min(u, 1 - u));
+        const edgeFade = rim
+          ? mask * tip * (0.14 + 0.38 * smoothstep(0.15, 0.85, sum))
+          : mask * smoothstep(0, isDirect ? 0.10 : 0.12, dome);
         if (edgeFade < 0.06) {
           prevVisPx = null;
           continue;
@@ -343,7 +346,7 @@
 
         ctx.globalAlpha = edgeFade;
 
-        if (prevVisPx !== null && sum > 0.34 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
+        if (!rim && prevVisPx !== null && sum > 0.34 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
           ctx.beginPath();
           ctx.moveTo(prevVisPx, prevVisPy);
           ctx.lineTo(px, py);
