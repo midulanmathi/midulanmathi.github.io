@@ -21,10 +21,36 @@
   // Smooth hemisphere center & radii covering the full masked bell dome
   const BELL = { cx: 0.445, cy: 0.355, rx: 0.415, ry: 0.335 };
 
-  const ARM_PATHS = [
-    [[0.34, 0.56], [0.39, 0.69], [0.49, 0.82], [0.64, 0.93], [0.72, 0.96]],
-    [[0.49, 0.51], [0.57, 0.64], [0.69, 0.78], [0.80, 0.90], [0.84, 0.96]],
-    [[0.62, 0.47], [0.71, 0.60], [0.82, 0.73], [0.89, 0.85]],
+  // Back-side underside bell lip visible beneath the translucent front dome
+  const BACK_LIP_PTS = [
+    [0.14, 0.58], [0.24, 0.62], [0.38, 0.61], [0.52, 0.57], [0.66, 0.51], [0.77, 0.43],
+  ];
+
+  // Paired fluted oral arms trailing from the subumbrella
+  const ORAL_ARMS = [
+    [
+      [[0.34, 0.56], [0.39, 0.69], [0.49, 0.82], [0.64, 0.93], [0.72, 0.96]],
+      [[0.36, 0.57], [0.42, 0.68], [0.51, 0.81], [0.66, 0.91], [0.73, 0.95]],
+    ],
+    [
+      [[0.49, 0.51], [0.57, 0.64], [0.69, 0.78], [0.80, 0.90], [0.84, 0.96]],
+      [[0.51, 0.52], [0.60, 0.63], [0.71, 0.77], [0.82, 0.88], [0.85, 0.95]],
+    ],
+    [
+      [[0.62, 0.47], [0.71, 0.60], [0.82, 0.73], [0.89, 0.85]],
+      [[0.64, 0.48], [0.73, 0.59], [0.84, 0.71], [0.90, 0.83]],
+    ],
+  ];
+
+  // Gossamer margin tentacles sweeping down and right
+  const TENTACLES = [
+    [[0.13, 0.56], [0.16, 0.66], [0.21, 0.74], [0.27, 0.80]],
+    [[0.19, 0.57], [0.22, 0.67], [0.27, 0.76], [0.34, 0.83]],
+    [[0.26, 0.55], [0.30, 0.66], [0.37, 0.76], [0.45, 0.84]],
+    [[0.42, 0.52], [0.47, 0.62], [0.54, 0.71], [0.62, 0.78]],
+    [[0.56, 0.49], [0.62, 0.59], [0.69, 0.68], [0.77, 0.75]],
+    [[0.69, 0.45], [0.76, 0.54], [0.84, 0.61], [0.91, 0.66]],
+    [[0.76, 0.40], [0.84, 0.47], [0.91, 0.52], [0.96, 0.55]],
   ];
 
   // Crisp 3x3 pixel-glyph bitmaps
@@ -48,12 +74,12 @@
     'rgba(255, 255, 255, 1.0)',
   ];
   const INK_MINIMAL = [
-    'rgba(88, 142, 206, 0.56)',
-    'rgba(116, 172, 235, 0.72)',
-    'rgba(150, 202, 255, 0.84)',
-    'rgba(186, 224, 255, 0.92)',
-    'rgba(222, 242, 255, 0.97)',
-    'rgba(248, 252, 255, 1.0)',
+    'rgba(84, 134, 194, 0.34)',
+    'rgba(108, 160, 220, 0.48)',
+    'rgba(136, 188, 242, 0.62)',
+    'rgba(166, 210, 250, 0.74)',
+    'rgba(196, 228, 255, 0.84)',
+    'rgba(218, 238, 255, 0.90)',
   ];
 
   const canvas = document.createElement('canvas');
@@ -284,7 +310,8 @@
     }
   }
 
-  function strokeSpline(pts, color, width, dash = []) {
+  function strokeFadedSpline(pts, colorStart, colorEnd, width, dash = []) {
+    if (!pts.length) return;
     ctx.save();
     ctx.beginPath();
     const steps = 64;
@@ -293,8 +320,15 @@
       if (i === 0) ctx.moveTo(x * CW, y * CH);
       else ctx.lineTo(x * CW, y * CH);
     }
-    ctx.strokeStyle = color;
+    const [x0, y0] = pts[0];
+    const [x1, y1] = pts[pts.length - 1];
+    const grad = ctx.createLinearGradient(x0 * CW, y0 * CH, x1 * CW, y1 * CH);
+    grad.addColorStop(0, colorStart);
+    grad.addColorStop(0.65, colorStart);
+    grad.addColorStop(1, colorEnd);
+    ctx.strokeStyle = grad;
     ctx.lineWidth = width;
+    ctx.lineCap = 'round';
     ctx.setLineDash(dash);
     ctx.stroke();
     ctx.restore();
@@ -306,17 +340,28 @@
     const now = performance.now();
     ctx.clearRect(0, 0, CW, CH);
 
-    // Minimal mode: draw pixel-exact bell contour & trailing oral-arm guides
+    // Minimal mode: draw pixel-exact bell contour, back underside lip, and trailing oral arms/tentacles
     if (isDirect) {
+      strokeFadedSpline(
+        BACK_LIP_PTS,
+        'rgba(128, 182, 240, 0.16)',
+        'rgba(128, 182, 240, 0.08)',
+        1.0,
+        [2, 5]
+      );
       if (rimPts.length) {
-        ctx.fillStyle = 'rgba(154, 206, 255, 0.42)';
+        ctx.fillStyle = 'rgba(140, 192, 246, 0.32)';
         for (let i = 0; i < rimPts.length; i++) {
           const [rx, ry] = rimPts[i];
           ctx.fillRect(rx * CW - 0.8, ry * CH - 0.8, 1.6, 1.6);
         }
       }
-      for (const arm of ARM_PATHS) {
-        strokeSpline(arm, 'rgba(130, 184, 242, 0.28)', 1.15, [3, 5]);
+      for (const [primary, secondary] of ORAL_ARMS) {
+        strokeFadedSpline(primary, 'rgba(130, 184, 242, 0.24)', 'rgba(130, 184, 242, 0.03)', 1.15, [3, 5]);
+        strokeFadedSpline(secondary, 'rgba(120, 174, 232, 0.14)', 'rgba(120, 174, 232, 0.02)', 0.9, [2, 6]);
+      }
+      for (const tentacle of TENTACLES) {
+        strokeFadedSpline(tentacle, 'rgba(124, 178, 236, 0.16)', 'rgba(124, 178, 236, 0.01)', 0.75, [1.5, 4.5]);
       }
     }
 
@@ -341,7 +386,7 @@
 
         // Exact inward distance feather sampled at the displaced screen coordinate
         const f = sampleFade(px / CW, py / CH);
-        const alpha = isDirect ? Math.pow(f, 0.6) : Math.pow(f, 0.85);
+        const alpha = isDirect ? Math.pow(f, 0.85) * 0.82 : Math.pow(f, 0.85);
 
         const lx = px * COS_T + py * SIN_T + CW * 0.2;
         const ly = -px * SIN_T + py * COS_T;
@@ -378,7 +423,7 @@
           ctx.beginPath();
           ctx.moveTo(prevVisPx, prevVisPy);
           ctx.lineTo(px, py);
-          ctx.strokeStyle = isDirect ? 'rgba(182, 224, 255, 0.28)' : 'rgba(182, 226, 255, 0.30)';
+          ctx.strokeStyle = isDirect ? 'rgba(176, 218, 252, 0.18)' : 'rgba(182, 226, 255, 0.30)';
           ctx.lineWidth = 1.1;
           ctx.stroke();
         }
@@ -417,7 +462,7 @@
       const { px, py } = surfaceToPx(pt.u, pt.v, state.phase, now);
       const rGlow = active ? 16 : 12;
       const g = ctx.createRadialGradient(px, py, 0, px, py, rGlow);
-      g.addColorStop(0, 'rgba(255, 226, 182, 0.96)');
+      g.addColorStop(0, isDirect ? 'rgba(255, 226, 182, 0.82)' : 'rgba(255, 226, 182, 0.96)');
       g.addColorStop(0.42, 'rgba(239, 201, 144, 0.36)');
       g.addColorStop(1, 'rgba(239, 201, 144, 0)');
       ctx.fillStyle = g;

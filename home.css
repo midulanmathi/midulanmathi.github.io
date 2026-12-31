@@ -234,12 +234,13 @@ html[data-mode="direct"] .cursor-trigger { box-shadow: none }
   .cursor-trigger { animation: cursor-pulse 1.35s steps(1, end) infinite }
   .cursor-trigger:is(:hover, :focus-visible) { animation: none }
   @keyframes cursor-pulse { 0%, 62% { opacity: 1 } 63%, 100% { opacity: .42 } }
-  .field { animation: jelly-drift 18s ease-in-out infinite; will-change: transform }
+  .field { animation: jelly-drift 16s cubic-bezier(0.37, 0, 0.63, 1) infinite; will-change: transform }
   @keyframes jelly-drift {
     0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg) scale(1, 1) }
-    24%      { transform: translate3d(-5px, -10px, 0) rotate(-1.2deg) scale(1.018, .992) }
-    52%      { transform: translate3d(6px, -14px, 0) rotate(-.45deg) scale(1.012, 1.018) }
-    78%      { transform: translate3d(4px, -4px, 0) rotate(.65deg) scale(.994, 1.006) }
+    18%      { transform: translate3d(-4px, -4px, 0) rotate(-0.8deg) scale(1.022, 0.978) }
+    38%      { transform: translate3d(-9px, -13px, 0) rotate(-1.5deg) scale(0.988, 1.016) }
+    62%      { transform: translate3d(3px, -16px, 0) rotate(-0.4deg) scale(1.006, 1.008) }
+    82%      { transform: translate3d(6px, -6px, 0) rotate(0.7deg) scale(1.004, 0.996) }
   }
 }
 @media (prefers-reduced-motion: reduce) {
