@@ -143,6 +143,13 @@
       renderLines([{ kind: 'ok', text: 'fig. 01 -> reset to default parameters' }]);
       return;
     }
+    if (cmd === 'jelly' || cmd === 'aurelia') {
+      renderLines([
+        { kind: 'ok', text: 'aurelia aurita (moon jelly) — no brain, just a distributed nerve net paced by' },
+        { kind: 'dim', text: 'eight margin oscillators whose electrical waves coordinate the bell. a quiet bridge between EE and biology.' },
+      ]);
+      return;
+    }
     if (cmd === 'whoami') {
       renderLines([
         { kind: 'ok', text: 'midulan mathinathan · electrical engineering (B.Eng.BME), level III @ mcmaster · embedded / FPGA / validation' },

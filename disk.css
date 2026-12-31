@@ -3,8 +3,17 @@
 .project-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 10px 22px; align-items: center }
 .project-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px }
 .project-head .tag { display: block; align-self: first baseline; line-height: 1.4 }
-.project-title { font: 500 21px/1.22 var(--sans); letter-spacing: -.015em; color: var(--ink); text-decoration: none; transition: color .14s }
-.project-title:is(:hover,:focus-visible) { color: #ffffff }
+.project-title {
+  font: 500 21px/1.22 var(--sans); letter-spacing: -.015em; color: var(--ink);
+  text-decoration: underline; text-decoration-color: rgba(170, 210, 255, .30); text-underline-offset: .22em;
+  transition: color .14s, text-decoration-color .14s;
+}
+.title-arrow {
+  display: inline-block; margin-left: .28em; font-size: .82em; color: var(--muted);
+  transition: transform .14s ease, color .14s ease;
+}
+.project-title:is(:hover,:focus-visible) { color: #ffffff; text-decoration-color: rgba(255, 255, 255, .72) }
+.project-title:is(:hover,:focus-visible) .title-arrow { color: #ffffff; transform: translate(2px, -2px) }
 .project-desc { margin: 8px 0 6px; font: 15px/1.55 var(--sans); color: var(--prose); max-width: 60ch }
 .project-hook { margin: 4px 0 8px; font: 12.5px/1.45 var(--mono); color: var(--amber) }
 .project-stack { margin: 0 0 2px; font: 11.5px/1.4 var(--mono); color: var(--muted) }

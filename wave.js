@@ -26,8 +26,8 @@
     [0.758, 0.184], [0.792, 0.238], [0.810, 0.295], [0.816, 0.352],
   ];
   const RIM_PTS = [
-    [0.052, 0.503], [0.075, 0.562], [0.125, 0.618], [0.185, 0.634],
-    [0.245, 0.602], [0.310, 0.582], [0.372, 0.512], [0.430, 0.508],
+    [0.052, 0.503], [0.068, 0.605], [0.115, 0.668], [0.182, 0.678],
+    [0.245, 0.640], [0.310, 0.582], [0.372, 0.512], [0.430, 0.508],
     [0.482, 0.456], [0.550, 0.452], [0.620, 0.416], [0.690, 0.422],
     [0.745, 0.398], [0.785, 0.382], [0.808, 0.366], [0.816, 0.352],
   ];
@@ -296,17 +296,17 @@
     const skyline = new Float32Array(BINS);
     skyline.fill(Infinity);
 
-    const ROWS = 27;
-    const COLS = 104;
+    const ROWS = 28;
+    const COLS = 108;
 
     for (let ri = 0; ri < ROWS; ri++) {
-      const v = 0.95 - (0.90 * ri) / (ROWS - 1);
+      const v = 0.97 - (0.93 * ri) / (ROWS - 1);
       let prevPy = null;
       let prevVisPx = null;
       let prevVisPy = null;
 
       for (let ci = 0; ci <= COLS; ci++) {
-        const u = 0.02 + (0.96 * ci) / COLS;
+        const u = 0.01 + (0.98 * ci) / COLS;
         const { px, py, sum, dome, tissue } = surfaceToPx(u, v, state.phase, now);
 
         const lx = px * COS_T + py * SIN_T + CW * 0.2;
@@ -407,6 +407,8 @@
   // Controls & readout elements
   const citeEl = document.getElementById('field-cite');
   const readoutEl = document.getElementById('field-readout');
+  const noteBtn = document.getElementById('field-note-btn');
+  const notePop = document.getElementById('field-note');
   const holdBtn = document.getElementById('field-hold');
   const holdLabel = holdBtn?.querySelector('.hold-label');
   const adjustBtn = document.getElementById('field-adjust');
@@ -603,9 +605,39 @@
     scheduleLoop();
   });
 
+  function setNoteOpen(open) {
+    if (!noteBtn || !notePop) return;
+    notePop.hidden = !open;
+    noteBtn.setAttribute('aria-expanded', String(open));
+  }
+
+  noteBtn?.addEventListener('click', e => {
+    e.stopPropagation();
+    const open = notePop?.hidden;
+    if (open && controlsPanel && !controlsPanel.hidden) {
+      controlsPanel.hidden = true;
+      adjustBtn?.setAttribute('aria-expanded', 'false');
+    }
+    setNoteOpen(Boolean(open));
+  });
+
+  document.addEventListener('click', e => {
+    if (notePop && !notePop.hidden && !notePop.contains(e.target) && e.target !== noteBtn) {
+      setNoteOpen(false);
+    }
+  });
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && notePop && !notePop.hidden) {
+      setNoteOpen(false);
+      noteBtn?.focus();
+    }
+  });
+
   adjustBtn?.addEventListener('click', () => {
     if (!controlsPanel) return;
     const open = controlsPanel.hidden;
+    if (open) setNoteOpen(false);
     controlsPanel.hidden = !open;
     adjustBtn.setAttribute('aria-expanded', String(open));
     syncUI();

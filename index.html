@@ -16,11 +16,11 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=23">
-  <link rel="stylesheet" href="home.css?v=19">
+  <link rel="stylesheet" href="terminal.css?v=24">
+  <link rel="stylesheet" href="home.css?v=20">
   <script defer src="mode.js?v=3"></script>
-  <script defer src="wave.js?v=5"></script>
-  <script defer src="console.js?v=6"></script>
+  <script defer src="wave.js?v=6"></script>
+  <script defer src="console.js?v=7"></script>
 </head>
 <body class="home-page">
   <main class="term">
@@ -67,20 +67,21 @@
           <img class="specimen-crop" src="media/specimen.webp?v=2" alt="" width="960" height="880">
         </div>
         <figcaption>
-          <span class="figure-no">fig. 01</span>
+          <button type="button" class="figure-no" id="field-note-btn" aria-expanded="false" aria-controls="field-note" title="specimen note">fig. 01</button>
           <cite id="field-cite">two-source interference</cite>
           <span class="field-readout" id="field-readout">d=0.43 · Δφ=63°</span>
           <button type="button" class="field-btn" id="field-hold" aria-pressed="false" title="pause current frame"><span class="hold-led" aria-hidden="true"></span><span class="hold-label">pause</span></button>
           <button type="button" class="field-btn" id="field-adjust" aria-expanded="false" aria-controls="field-controls">adjust</button>
         </figcaption>
+        <p class="field-note" id="field-note" hidden><strong>aurelia aurita (moon jelly)</strong> — no brain, just a distributed nerve net paced by eight margin oscillators whose electrical waves coordinate the bell. a quiet bridge between electrical engineering and biology.</p>
         <div class="field-controls" id="field-controls" hidden>
           <div class="fc-row">
             <button type="button" class="fc-btn" data-wave-mode="two-source" aria-pressed="true">two-source</button>
             <button type="button" class="fc-btn" data-wave-mode="chladni" aria-pressed="false">chladni</button>
-            <button type="button" class="fc-btn" id="wave-chladni-next" hidden>next mode</button>
-            <button type="button" class="fc-btn" id="wave-cancel" aria-pressed="false">cancel 180°</button>
+            <button type="button" class="fc-btn" id="wave-chladni-next" hidden>next</button>
+            <button type="button" class="fc-btn" id="wave-cancel" aria-pressed="false">180°</button>
             <button type="button" class="fc-btn" id="wave-pulse">pulse</button>
-            <button type="button" class="fc-btn" id="wave-probe" aria-pressed="false">lock probe</button>
+            <button type="button" class="fc-btn" id="wave-probe" aria-pressed="false">probe</button>
             <button type="button" class="fc-btn" id="wave-reset">reset</button>
           </div>
           <div class="fc-row">

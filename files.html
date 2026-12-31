@@ -6,9 +6,9 @@
   <title>projects / midulan mathinathan</title>
   <meta name="description" content="independent hardware and systems projects by midulan mathinathan: STM32 data acquisition, 100 MHz FPGA protocol receiver, and mcmaster lab measurements.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=23">
+  <link rel="stylesheet" href="terminal.css?v=24">
   <link rel="stylesheet" href="phosphor.css?v=2">
-  <link rel="stylesheet" href="disk.css?v=12">
+  <link rel="stylesheet" href="disk.css?v=13">
   <script defer src="mode.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
@@ -26,7 +26,7 @@
             <div class="project-row">
               <div>
                 <div class="project-head">
-                  <a class="project-title" href="protocol.html">STM32 data acquisition &amp; validation</a>
+                  <a class="project-title" href="protocol.html">STM32 data acquisition &amp; validation<span class="title-arrow" aria-hidden="true">↗</span></a>
                   <span class="tag tag-bench tip tip-right" tabindex="0" data-tip="10 kS/s aggregate at 12% CPU load, 1,000,000-frame zero-loss UART soak, <1 μs scope jitter, and 23 pytest fault-injection cases">stage 1 · bench + host</span>
                 </div>
                 <p class="project-desc">firmware and a Python test harness that sample three 12-bit analog channels on an STM32F446RE using timer-triggered DMA (10 kS/s at 12% CPU load, &lt;1 μs jitter) and stream 1,000,000 zero-loss frames over 921,600 baud UART.</p>
@@ -57,7 +57,7 @@
             <div class="project-row">
               <div>
                 <div class="project-head">
-                  <a class="project-title" href="analyzer.html">FPGA UART packet receiver &amp; monitor</a>
+                  <a class="project-title" href="analyzer.html">FPGA UART packet receiver &amp; monitor<span class="title-arrow" aria-hidden="true">↗</span></a>
                   <span class="tag tag-bench tip tip-right" tabindex="0" data-tip="4-stage SystemVerilog pipeline closed at 100 MHz post-fit (4% MAX 10 logic) and verified in cocotb against a cycle-accurate Python model">stage 2 · RTL + cocotb</span>
                 </div>
                 <p class="project-desc">four-stage SystemVerilog receiver for Intel MAX 10 that deserializes UART bytes, checks CRC-8 checksums in hardware, buffers bursts in a 16-entry FIFO, and logs error counters — closed at 100 MHz post-fit (4% logic) and verified in cocotb.</p>

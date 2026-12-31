@@ -7,12 +7,15 @@ html {
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(ellipse 74% 64% at 70% 44%, #152f5e 0%, #0b1b38 50%, #04091a 100%),
-    radial-gradient(ellipse 56% 52% at 16% 86%, rgba(22, 54, 108, .36) 0%, transparent 72%),
-    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 56%, #020510cc 100%),
-    repeating-linear-gradient(0deg, rgba(160, 204, 255, .034) 0 1px, transparent 1px 48px),
-    repeating-linear-gradient(90deg, rgba(160, 204, 255, .034) 0 1px, transparent 1px 48px);
-  box-shadow: inset 0 0 90px #020612cc;
+    radial-gradient(ellipse 72% 62% at 70% 42%, rgba(30, 76, 146, .52) 0%, rgba(14, 34, 72, .35) 48%, rgba(4, 9, 26, 0) 100%),
+    radial-gradient(ellipse 56% 52% at 14% 84%, rgba(22, 56, 114, .40) 0%, transparent 72%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 52%, #020510d8 100%),
+    repeating-linear-gradient(0deg, rgba(155, 202, 255, .062) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(90deg, rgba(155, 202, 255, .062) 0 1px, transparent 1px 96px),
+    repeating-linear-gradient(0deg, rgba(155, 202, 255, .022) 0 1px, transparent 1px 24px),
+    repeating-linear-gradient(90deg, rgba(155, 202, 255, .022) 0 1px, transparent 1px 24px),
+    linear-gradient(160deg, #07132c 0%, #050d20 52%, #04091a 100%);
+  box-shadow: inset 0 0 110px #020612d0;
   opacity: 1;
   transition: opacity .24s cubic-bezier(.2, .7, .2, 1);
 }
