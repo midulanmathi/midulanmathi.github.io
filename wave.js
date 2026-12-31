@@ -71,7 +71,9 @@
   host.classList.add('has-canvas');
 
   // Exact pixel-bell alpha mask loaded from media/bell-mask.png (240x220)
-  const bellMask = new Float32Array(MW * MH);
+  // R = 32px inward distance feather, G = crisp bell silhouette for minimal contour & hit-testing
+  const fadeMask = new Float32Array(MW * MH);
+  const solidMask = new Float32Array(MW * MH);
   const rimPts = [];
   let hasMask = false;
 
@@ -109,7 +111,9 @@
         const u = dx * COS_T + dy * SIN_T;
         const v = -dx * SIN_T + dy * COS_T;
         const r = Math.hypot(u, v);
-        bellMask[y * MW + x] = (1 - smoothstep(0.84, 1.0, r)) * (1 - smoothstep(0.32, 0.78, v));
+        const m = (1 - smoothstep(0.84, 1.0, r)) * (1 - smoothstep(0.32, 0.78, v));
+        fadeMask[y * MW + x] = m;
+        solidMask[y * MW + x] = m;
       }
     }
     hasMask = false;
@@ -125,16 +129,17 @@
       octx.drawImage(img, 0, 0, MW, MH);
       const src = octx.getImageData(0, 0, MW, MH).data;
       for (let i = 0; i < MW * MH; i++) {
-        bellMask[i] = src[i * 4] / 255;
+        fadeMask[i] = src[i * 4] / 255;
+        solidMask[i] = src[i * 4 + 1] / 255;
       }
       rimPts.length = 0;
       for (let y = 1; y < MH - 1; y++) {
         for (let x = 1; x < MW - 1; x++) {
           const i = y * MW + x;
-          if (bellMask[i] < 0.45) continue;
+          if (solidMask[i] < 0.45) continue;
           if (
-            bellMask[i - 1] < 0.45 || bellMask[i + 1] < 0.45 ||
-            bellMask[i - MW] < 0.45 || bellMask[i + MW] < 0.45
+            solidMask[i - 1] < 0.45 || solidMask[i + 1] < 0.45 ||
+            solidMask[i - MW] < 0.45 || solidMask[i + MW] < 0.45
           ) {
             rimPts.push([x / MW, y / MH]);
           }
@@ -147,7 +152,7 @@
     }
   }
 
-  function sampleMask(nx, ny) {
+  function sampleChannel(buf, nx, ny) {
     if (nx < 0 || nx > 1 || ny < 0 || ny > 1) return 0;
     const fx = Math.max(0, Math.min(MW - 1.001, nx * (MW - 1)));
     const fy = Math.max(0, Math.min(MH - 1.001, ny * (MH - 1)));
@@ -157,12 +162,14 @@
     const ty = fy - y0;
     const i00 = y0 * MW + x0;
     return (
-      bellMask[i00] * (1 - tx) * (1 - ty) +
-      bellMask[i00 + 1] * tx * (1 - ty) +
-      bellMask[i00 + MW] * (1 - tx) * ty +
-      bellMask[i00 + MW + 1] * tx * ty
+      buf[i00] * (1 - tx) * (1 - ty) +
+      buf[i00 + 1] * tx * (1 - ty) +
+      buf[i00 + MW] * (1 - tx) * ty +
+      buf[i00 + MW + 1] * tx * ty
     );
   }
+  const sampleFade = (nx, ny) => sampleChannel(fadeMask, nx, ny);
+  const sampleSolid = (nx, ny) => sampleChannel(solidMask, nx, ny);
 
   function sampleSpline(pts, t) {
     const n = pts.length - 1;
@@ -236,12 +243,12 @@
 
   function surfaceToPx(u, v, phase, now = performance.now()) {
     const [bx, by] = bellBasePoint(u, v);
-    const mBase = sampleMask(bx, by);
+    const fBase = sampleFade(bx, by);
     const { sum } = evalSurface(u, v, phase, now);
-    const disp = 0.036 * mBase * (sum * 0.5);
+    const disp = 0.036 * fBase * (sum * 0.5);
     const px = (bx + disp * SIN_T) * CW;
     const py = (by - disp * COS_T) * CH;
-    return { px, py, sum, mBase };
+    return { px, py, sum, fBase };
   }
 
   function pointerToUV(e) {
@@ -249,7 +256,7 @@
     if (!rect.width || !rect.height) return null;
     const nx = (e.clientX - rect.left) / rect.width;
     const ny = (e.clientY - rect.top) / rect.height;
-    const onBell = sampleMask(nx, ny) > 0.25;
+    const onBell = sampleSolid(nx, ny) > 0.25;
     const dx = nx - BELL.cx;
     const dy = ny - BELL.cy;
     const lu = dx * COS_T + dy * SIN_T;
@@ -332,9 +339,9 @@
         const u = (1.0 * ci) / COLS;
         const { px, py, sum } = surfaceToPx(u, v, state.phase, now);
 
-        // Exact pixel mask sampled at the displaced screen coordinate!
-        const m = sampleMask(px / CW, py / CH);
-        const edgeFade = smoothstep(0.05, 0.55, m);
+        // Exact inward distance feather sampled at the displaced screen coordinate
+        const f = sampleFade(px / CW, py / CH);
+        const alpha = isDirect ? Math.pow(f, 0.6) : Math.pow(f, 0.85);
 
         const lx = px * COS_T + py * SIN_T + CW * 0.2;
         const ly = -px * SIN_T + py * COS_T;
@@ -349,29 +356,25 @@
         }
         skyline[bin] = ly;
 
-        if (edgeFade < 0.06) {
+        if (f < 0.03) {
           prevVisPx = null;
           continue;
         }
 
-        // Rim shimmer: constructive wave crests gently brighten along the exact bell margin
-        const onRimBand = m > 0.18 && m < 0.72;
-        const rimBoost = onRimBand ? 0.25 * smoothstep(0.15, 0.85, sum) : 0;
-
         let glyph = '.';
         if (slope < -1.15) glyph = '/';
         else if (slope > 1.15) glyph = '\\';
-        else if (sum > 0.92 && m > 0.5) glyph = '+';
+        else if (sum > 0.92 && f > 0.45) glyph = '+';
         else if (sum > 0.45) glyph = '=';
         else if (sum > 0.05) glyph = '-';
         else if (sum > -0.35) glyph = ':';
 
-        const norm = Math.max(0, Math.min(1, (sum * 0.5 + 0.5) * 0.72 + m * 0.28 + rimBoost));
+        const norm = Math.max(0, Math.min(1, (sum * 0.5 + 0.5) * 0.72 + f * 0.28));
         const lvl = Math.min(5, Math.max(0, Math.floor(norm * 6)));
 
-        ctx.globalAlpha = edgeFade;
+        ctx.globalAlpha = alpha;
 
-        if (prevVisPx !== null && sum > 0.34 && m > 0.35 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
+        if (prevVisPx !== null && sum > 0.34 && f > 0.22 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
           ctx.beginPath();
           ctx.moveTo(prevVisPx, prevVisPy);
           ctx.lineTo(px, py);
@@ -776,7 +779,7 @@
   buildFallbackMask();
   const maskImg = new Image();
   maskImg.onload = () => loadMaskFromImage(maskImg);
-  maskImg.src = 'media/bell-mask.png?v=1';
+  maskImg.src = 'media/bell-mask.png?v=2';
 
   syncUI();
   renderField();
