@@ -133,7 +133,8 @@ html[data-mode="direct"] .engraving::after { opacity: 0 }
 }
 .engraving cite { font: 400 12.5px/1.3 var(--sans); color: var(--prose) }
 .figure-no {
-  padding: 0; border: 0; border-bottom: 1px dotted transparent; background: none;
+  display: inline-flex; align-items: center; min-height: 28px;
+  padding: 0 2px; border: 0; border-bottom: 1px dotted transparent; background: none;
   font: 10.5px/1.2 var(--mono); letter-spacing: .04em; color: rgba(169, 192, 222, .68);
   cursor: pointer; transition: color .14s, border-color .14s;
 }
@@ -147,6 +148,7 @@ html[data-mode="direct"] .engraving::after { opacity: 0 }
   box-shadow: 0 14px 34px rgba(2, 7, 20, .74);
   font: 11.5px/1.48 var(--mono); color: var(--prose);
 }
+.field-note.flip-up:not([hidden]) { top: auto; bottom: 42px }
 .field-note strong { color: var(--amber); font-weight: 500 }
 .field-readout { font: 11px/1.3 var(--mono); color: rgba(169, 192, 222, .72); font-variant-numeric: tabular-nums }
 .field-btn {
@@ -257,13 +259,17 @@ html[data-mode="direct"] .cursor-trigger { box-shadow: none }
   .home-stage { grid-template-columns: 1fr; grid-template-rows: auto; gap: 20px; padding-top: 12px }
   .login, .engraving, .contacts, .dossier-section { grid-column: 1; grid-row: auto }
   .login h1 { font-size: clamp(38px, 11.5vw, 68px) }
-  .engraving { width: min(100%, 460px); justify-self: center }
+  .engraving { width: 100%; justify-self: center }
+  .field { width: min(100%, 460px) }
   .contacts { grid-template-columns: 1fr; justify-items: center; text-align: center; gap: 8px; padding-bottom: 12px }
   .contact-links { justify-content: center }
   .contact-spacer { display: none }
   .dossier-grid { grid-template-columns: 1fr; gap: 28px }
   .field-controls:not([hidden]), .field-note:not([hidden]) { position: static; transform: none; width: min(100%, 468px) }
   .wave-scope:not([hidden]) { grid-template-columns: 1fr }
+}
+@media (max-width: 460px) {
+  .bench-clock { display: none }
 }
 @media (max-width: 420px) {
   .enter { gap: 10px; padding: 0 14px; font-size: 12.5px }

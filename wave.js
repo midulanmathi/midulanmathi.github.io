@@ -601,10 +601,25 @@
     scheduleLoop();
   });
 
+  function ensureVisible(el, allowFlipUp) {
+    if (!el || el.hidden) return;
+    el.classList.remove('flip-up');
+    const r = el.getBoundingClientRect();
+    if (allowFlipUp && window.innerWidth > 860 && r.bottom > window.innerHeight - 12) {
+      el.classList.add('flip-up');
+      return;
+    }
+    if (r.bottom > window.innerHeight - 12 || r.top < 12) {
+      el.scrollIntoView({ behavior: reducedMotion() ? 'auto' : 'smooth', block: 'nearest' });
+    }
+  }
+
   function setNoteOpen(open) {
     if (!noteBtn || !notePop) return;
     notePop.hidden = !open;
     noteBtn.setAttribute('aria-expanded', String(open));
+    if (open) ensureVisible(notePop, true);
+    else notePop.classList.remove('flip-up');
   }
 
   noteBtn?.addEventListener('click', e => {
@@ -638,6 +653,7 @@
     adjustBtn.setAttribute('aria-expanded', String(open));
     syncUI();
     renderField();
+    if (open) ensureVisible(controlsPanel, false);
   });
 
   modeBtns.forEach(btn => {
