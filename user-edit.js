@@ -129,4 +129,15 @@
   renderSlice(phrases[0], pos);
   setEditing(false, 'saved');
   timer = window.setTimeout(step, phrases[0].hold);
+
+  // Subtle -a flag toggle for hidden dotfiles on user.txt
+  const lsToggle = document.getElementById('ls-all-toggle');
+  const lsCmd = document.getElementById('ls-cmd');
+  const dotEntry = document.getElementById('dot-entry');
+  lsToggle?.addEventListener('click', () => {
+    const show = Boolean(dotEntry?.hidden);
+    if (dotEntry) dotEntry.hidden = !show;
+    lsToggle.setAttribute('aria-pressed', String(show));
+    if (lsCmd) lsCmd.textContent = show ? 'ls -la /home/midulan' : 'ls -l /home/midulan';
+  });
 })();

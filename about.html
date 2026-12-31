@@ -6,11 +6,11 @@
   <title>user.txt / midulan mathinathan</title>
   <meta name="description" content="midulan mathinathan — third-year electrical engineering student at mcmaster focusing on embedded firmware, hardware validation, and FPGA/RTL design.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=27">
+  <link rel="stylesheet" href="terminal.css?v=28">
   <link rel="stylesheet" href="phosphor.css?v=2">
-  <link rel="stylesheet" href="media.css?v=11">
+  <link rel="stylesheet" href="media.css?v=12">
   <script defer src="mode.js?v=3"></script>
-  <script defer src="user-edit.js?v=6"></script>
+  <script defer src="user-edit.js?v=7"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
 <body class="about-page">
@@ -30,7 +30,7 @@
         <div>
           <p class="bio-lead"><button type="button" id="alias-toggle" aria-label="i’m midulan mathinathan. lock name" title="click to lock or resume live buffer"><span id="alias-text">i’m midulan mathinathan.</span><span class="edit-caret" id="edit-caret" aria-hidden="true"></span></button></p>
           <div class="bio-rest" id="bio-rest">
-            <p>third-year electrical engineering student at mcmaster, through the five-year <span class="tip" tabindex="0" data-tip="five-year degree: full four-year EE core plus one year of biomedical engineering">iBioMed</span> (B.Eng.BME) program. i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
+            <p>third-year electrical engineering student at mcmaster, through the five-year <span class="tip tip-right" tabindex="0" data-tip="five-year degree: full four-year EE core plus one year of biomedical engineering">iBioMed</span> (B.Eng.BME) program. i’m targeting summer 2027 internships in embedded firmware, hardware validation, and FPGA/RTL design or verification.</p>
             <p>i built an end-to-end <a href="protocol.html">STM32F446RE data-acquisition and protocol validation platform</a> (10 kS/s aggregate DMA, 1,000,000-frame zero-loss UART soak) paired with a 100 MHz <a href="analyzer.html">MAX 10 SystemVerilog FPGA receiver</a> and cocotb verification environment. in the lab (<a href="archive.html">coursework archive</a>), i like measuring how real circuits and logic behave on the bench. longer term, i want to architect and verify compute/AI silicon and high-speed digital systems.</p>
           </div>
         </div>
@@ -44,7 +44,7 @@
       </dl>
 
       <section class="dir-block sights" aria-labelledby="ls-title">
-        <div class="dir-cmd" id="ls-title">$ <b>ls -la /home/midulan</b></div>
+        <div class="dir-cmd" id="ls-title"><span>$ <b id="ls-cmd">ls -l /home/midulan</b></span><button type="button" class="ls-flag" id="ls-all-toggle" aria-pressed="false" aria-controls="dot-entry" title="toggle hidden dotfiles">-a</button></div>
         <ul class="dir-list">
           <li>
             <a href="files.html">
@@ -78,7 +78,7 @@
               <span aria-hidden="true">↓</span>
             </a>
           </li>
-          <li class="dot-entry">
+          <li class="dot-entry" id="dot-entry" hidden>
             <a href="margins.html" aria-label=".personal/ — hidden personal directory (films, games, music, edits, interests)">
               <span class="perm">drwx------</span>
               <span class="name">.personal/</span>
