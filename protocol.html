@@ -6,7 +6,7 @@
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=25">
+  <link rel="stylesheet" href="terminal.css?v=26">
   <script defer src="mode.js?v=3"></script>
   <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
@@ -15,9 +15,9 @@
     .ex-btn{min-height:34px;padding:5px 13px;border-radius:var(--pill-radius);border:1px solid var(--amber-line);background:var(--amber-bg);color:var(--amber);font:12px/1.2 var(--mono);cursor:pointer;transition:background-color .14s,border-color .14s}
     .ex-btn[aria-pressed="false"]{border-color:var(--line);background:rgba(10,23,48,.66);color:var(--prose)}
     .ex-btn:is(:hover,:focus-visible){border-color:var(--line-hi);color:#ffffff}
-    .ex-tape{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin:10px 0}
-    .ex-byte{display:flex;flex-direction:column;align-items:center;padding:6px 2px;border-radius:7px;border:1px solid var(--line);background:rgba(6,16,36,.62);font:10px/1.2 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-    .ex-byte b{font:500 13.5px/1.2 var(--mono);color:var(--ink)}
+    .ex-tape{display:grid;grid-template-columns:repeat(auto-fill,minmax(30px,1fr));gap:3px;margin:10px 0}
+    .ex-byte{display:flex;flex-direction:column;align-items:center;padding:5px 1px;border-radius:6px;border:1px solid var(--line);background:rgba(6,16,36,.62);font:9px/1.2 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+    .ex-byte b{font:500 12px/1.2 var(--mono);color:var(--ink)}
     .ex-byte.ex-amber{border-color:var(--amber-line);background:var(--amber-bg);color:var(--amber)}
     .ex-byte.ex-amber b{color:#ffe0b2}
     .ex-byte.ex-drop{opacity:.52;border-style:dashed}
@@ -39,12 +39,11 @@
       <h1>STM32 data acquisition &amp; validation</h1>
       <p class="lead">i built firmware on an STM32F446RE microcontroller that samples three analog channels using timer-triggered DMA and streams fixed 6-byte packets to a Python receiver over UART. at 10,000 samples per second across all three channels, the link sustained 1,000,000 frames in 100 seconds at 12% CPU load with under 1 μs trigger jitter and zero lost packets.</p>
       <p class="anomaly-lead">while testing fault recovery, prepending just two bytes of noise (<code>AA D2</code>) fooled the checksum — turning 3 sent frames into <strong>21,806</strong> reported missing.</p>
-      <p style="font:14.5px/1.55 var(--sans);color:var(--muted);max-width:66ch;margin:0 0 16px">because <code>AA D2</code> followed by four bytes of frame 0 happened to hash to a valid CRC-8 value (<code>0x00</code>), the parser locked on two bytes early, read a forged sequence number (<code>43730</code>), and discarded the real frame header — even though every byte was accounted for.</p>
 
       <div class="tags" aria-label="Verification status">
         <a class="tag tag-bench" href="#verify-title">stage 1 · bench verified ↓</a>
         <span class="tag tag-bench">1,000,000 frames · 0 loss</span>
-        <span class="tag tag-bench" style="text-transform:none">12% CPU · &lt;1 μs JITTER</span>
+        <span class="tag tag-bench" style="text-transform:none">12% CPU · &lt;1 μs jitter</span>
         <span class="tag tag-host">23 pytest + 40-seed fuzz</span>
       </div>
 

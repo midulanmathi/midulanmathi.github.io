@@ -124,6 +124,9 @@
     });
   }
 
-  renderSlice(phrases[0], 0);
-  timer = window.setTimeout(step, 120);
+  pos = phrases[0].text.length;
+  phase = 'hold';
+  renderSlice(phrases[0], pos);
+  setEditing(false, 'saved');
+  timer = window.setTimeout(step, phrases[0].hold);
 })();

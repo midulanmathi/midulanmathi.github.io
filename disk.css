@@ -1,7 +1,7 @@
 .ledger { list-style: none; margin: 22px 0 0; padding: 0; border-top: 1px solid var(--line) }
 .ledger > li { border-bottom: 1px solid var(--line); padding: 20px 0 18px }
-.project-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 10px 22px; align-items: center }
-.project-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 6px 14px }
+.project-row { display: grid; grid-template-columns: minmax(0, 1fr) 236px; gap: 10px 22px; align-items: start }
+.project-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 6px 12px }
 .project-head .tag { display: block; align-self: first baseline; line-height: 1.4 }
 .project-title {
   font: 500 21px/1.22 var(--sans); letter-spacing: -.015em; color: var(--ink);
@@ -18,12 +18,12 @@
 .project-hook { margin: 4px 0 8px; font: 12.5px/1.45 var(--mono); color: var(--amber) }
 .project-stack { margin: 0 0 2px; font: 11.5px/1.4 var(--mono); color: var(--muted) }
 .project-meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; font: 12.5px/1.4 var(--mono); color: var(--muted) }
-.project-meta a { display: inline-flex; align-items: center; min-height: 32px; color: var(--prose); text-decoration: none }
-.project-meta a[href*="inspect"], .project-meta a[href*="fifo-sim"] { color: var(--ink) }
+.project-meta a { display: inline-flex; align-items: center; min-height: 32px; color: var(--muted); text-decoration: none; transition: color .14s }
+.project-meta a:first-child { color: var(--ink); font-weight: 500; text-decoration: underline; text-decoration-color: rgba(170, 210, 255, .36); text-underline-offset: .26em }
 .project-meta a:hover { color: #ffffff }
 
 .preview-plate {
-  display: block; border-radius: 10px; border: 1px solid var(--line);
+  display: block; margin-top: 2px; border-radius: 10px; border: 1px solid var(--line);
   background: rgba(9, 22, 46, .66); backdrop-filter: blur(8px); padding: 9px;
   text-decoration: none; transition: border-color .14s, background-color .14s;
 }
