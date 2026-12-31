@@ -5,6 +5,8 @@
   // Exact 1:1 coordinate lock matching 960x880 (12:11) media/specimen.webp
   const CW = 960;
   const CH = 880;
+  const MW = 120;
+  const MH = 110;
   const TILT = -0.14;
   const COS_T = Math.cos(TILT);
   const SIN_T = Math.sin(TILT);
@@ -16,14 +18,18 @@
     [5, 6],
   ];
 
-  // Measured bell crown & scalloped lower rim splines in normalized [0..1] coords
+  // Pixel-verified 16-point bell crown & scalloped lower rim splines in normalized [0..1] coords
   const CROWN_PTS = [
-    [0.055, 0.48], [0.09, 0.34], [0.16, 0.22], [0.26, 0.135], [0.38, 0.085],
-    [0.49, 0.072], [0.61, 0.095], [0.72, 0.15], [0.80, 0.25], [0.825, 0.365],
+    [0.052, 0.503], [0.082, 0.382], [0.125, 0.285], [0.178, 0.210],
+    [0.238, 0.155], [0.305, 0.112], [0.375, 0.083], [0.445, 0.070],
+    [0.515, 0.073], [0.585, 0.094], [0.650, 0.116], [0.710, 0.145],
+    [0.758, 0.184], [0.792, 0.238], [0.810, 0.295], [0.816, 0.352],
   ];
   const RIM_PTS = [
-    [0.055, 0.48], [0.095, 0.57], [0.18, 0.625], [0.28, 0.61], [0.38, 0.54],
-    [0.49, 0.50], [0.61, 0.47], [0.72, 0.435], [0.79, 0.39], [0.825, 0.365],
+    [0.052, 0.503], [0.075, 0.562], [0.125, 0.618], [0.185, 0.634],
+    [0.245, 0.602], [0.310, 0.582], [0.372, 0.512], [0.430, 0.508],
+    [0.482, 0.456], [0.550, 0.452], [0.620, 0.416], [0.690, 0.422],
+    [0.745, 0.398], [0.785, 0.382], [0.808, 0.366], [0.816, 0.352],
   ];
   const ARM_PATHS = [
     [[0.34, 0.56], [0.39, 0.69], [0.49, 0.82], [0.64, 0.93], [0.72, 0.96]],
@@ -74,10 +80,16 @@
   host.appendChild(canvas);
   host.classList.add('has-canvas');
 
+  // Lightweight 120x110 real-pixel tissue mask sampled from specimen.webp
+  const tissueMask = new Float32Array(MW * MH);
+  tissueMask.fill(1);
+  let hasTissueMask = false;
+
   const state = {
     mode: 'two-source', // 'two-source' | 'chladni'
     phase: 0.9,
     phaseOffsetDeg: 63,
+    wavenumber: 24,
     srcA: { u: 0.30, v: 0.52 },
     srcB: { u: 0.72, v: 0.44 },
     chladniIdx: 0,
@@ -85,11 +97,54 @@
     probing: false,
     probe: { u: 0.50, v: 0.48 },
     hoverPt: null,
+    dragging: false,
+    impulse: null, // { u, v, start, dur }
     visible: true,
   };
 
   const reducedMotion = () => window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const directMode = () => document.documentElement.dataset.mode === 'direct';
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
+  };
+
+  function buildTissueMask(img) {
+    try {
+      const off = document.createElement('canvas');
+      off.width = MW;
+      off.height = MH;
+      const octx = off.getContext('2d');
+      if (!octx) return;
+      octx.drawImage(img, 0, 0, MW, MH);
+      const src = octx.getImageData(0, 0, MW, MH).data;
+      for (let i = 0; i < MW * MH; i++) {
+        const p = i * 4;
+        const l = (0.2126 * src[p] + 0.7152 * src[p + 1] + 0.0722 * src[p + 2]) / 255;
+        tissueMask[i] = smoothstep(0.055, 0.16, l);
+      }
+      hasTissueMask = true;
+    } catch {
+      hasTissueMask = false;
+    }
+  }
+
+  function sampleTissue(nx, ny) {
+    if (!hasTissueMask) return 1;
+    const fx = Math.max(0, Math.min(MW - 1.001, nx * (MW - 1)));
+    const fy = Math.max(0, Math.min(MH - 1.001, ny * (MH - 1)));
+    const x0 = fx | 0;
+    const y0 = fy | 0;
+    const tx = fx - x0;
+    const ty = fy - y0;
+    const i00 = y0 * MW + x0;
+    return (
+      tissueMask[i00] * (1 - tx) * (1 - ty) +
+      tissueMask[i00 + 1] * tx * (1 - ty) +
+      tissueMask[i00 + MW] * (1 - tx) * ty +
+      tissueMask[i00 + MW + 1] * tx * ty
+    );
+  }
 
   function sampleSpline(pts, t) {
     const n = pts.length - 1;
@@ -120,37 +175,53 @@
   function bellBasePoint(u, v) {
     const [cx, cy] = sampleSpline(CROWN_PTS, u);
     const [rx, ry] = sampleSpline(RIM_PTS, u);
-    // Gentle 3D dome curvature along v
-    const arch = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.024;
+    const arch = Math.sin(Math.PI * v) * Math.sin(Math.PI * u) * 0.022;
     const bx = cx * (1 - v) + rx * v + arch * SIN_T;
     const by = cy * (1 - v) + ry * v - arch * COS_T;
     return [bx, by];
   }
 
-  function evalSurface(u, v, phase) {
+  function evalImpulse(u, v, now) {
+    if (!state.impulse) return 0;
+    const age = (now - state.impulse.start) / 1000;
+    if (age < 0 || age > state.impulse.dur) {
+      state.impulse = null;
+      return 0;
+    }
+    const r = Math.hypot((u - state.impulse.u) * 1.18, v - state.impulse.v);
+    const front = age * 0.92;
+    const ring = Math.exp(-Math.pow((r - front) / 0.11, 2));
+    const decay = Math.exp(-age * 1.5);
+    return 0.95 * ring * decay * Math.cos(28 * (r - front));
+  }
+
+  function evalSurface(u, v, phase, now = performance.now()) {
     const offRad = (state.phaseOffsetDeg * Math.PI) / 180;
+    const imp = evalImpulse(u, v, now);
     if (state.mode === 'chladni') {
       const [n, m] = CHLADNI_MODES[state.chladniIdx];
       const mod = Math.cos(phase);
       const a = Math.cos(n * Math.PI * u) * Math.cos(m * Math.PI * v) * mod;
       const b = -Math.cos(m * Math.PI * u) * Math.cos(n * Math.PI * v) * mod;
-      return { a, b, sum: a + b };
+      return { a, b, sum: a + b + imp };
     }
     const da = Math.hypot((u - state.srcA.u) * 1.18, v - state.srcA.v);
     const db = Math.hypot((u - state.srcB.u) * 1.18, v - state.srcB.v);
-    const a = Math.exp(-1.15 * da) * Math.sin(24.0 * da - phase);
-    const b = Math.exp(-1.15 * db) * Math.sin(24.0 * db - phase + offRad);
-    return { a, b, sum: a + b };
+    const k = state.wavenumber;
+    const a = Math.exp(-1.15 * da) * Math.sin(k * da - phase);
+    const b = Math.exp(-1.15 * db) * Math.sin(k * db - phase + offRad);
+    return { a, b, sum: a + b + imp };
   }
 
-  function surfaceToPx(u, v, phase) {
+  function surfaceToPx(u, v, phase, now = performance.now()) {
     const [bx, by] = bellBasePoint(u, v);
     const dome = Math.sin(Math.PI * u) * Math.pow(Math.sin(Math.PI * v), 0.72);
-    const { sum } = evalSurface(u, v, phase);
-    const disp = 0.046 * dome * (sum * 0.5);
+    const tissue = directMode() ? 1 : sampleTissue(bx, by);
+    const { sum } = evalSurface(u, v, phase, now);
+    const disp = 0.046 * dome * tissue * (sum * 0.5);
     const px = (bx + disp * SIN_T) * CW;
     const py = (by - disp * COS_T) * CH;
-    return { px, py, sum, dome };
+    return { px, py, sum, dome, tissue };
   }
 
   function nearestSurfaceUV(nx, ny) {
@@ -191,7 +262,7 @@
   function strokeSpline(pts, color, width, dash = []) {
     ctx.save();
     ctx.beginPath();
-    const steps = 48;
+    const steps = 64;
     for (let i = 0; i <= steps; i++) {
       const [x, y] = sampleSpline(pts, i / steps);
       if (i === 0) ctx.moveTo(x * CW, y * CH);
@@ -207,12 +278,13 @@
   function renderField() {
     const isDirect = directMode();
     const palette = isDirect ? INK_MINIMAL : INK_VISUAL;
+    const now = performance.now();
     ctx.clearRect(0, 0, CW, CH);
 
     // Minimal mode: draw delicate schematic jellyfish contour & oral arms
     if (isDirect) {
-      strokeSpline(CROWN_PTS, 'rgba(148, 200, 252, 0.40)', 1.25);
-      strokeSpline(RIM_PTS, 'rgba(148, 200, 252, 0.46)', 1.25, [4, 4]);
+      strokeSpline(CROWN_PTS, 'rgba(148, 200, 252, 0.42)', 1.25);
+      strokeSpline(RIM_PTS, 'rgba(148, 200, 252, 0.48)', 1.25, [4, 4]);
       for (const arm of ARM_PATHS) {
         strokeSpline(arm, 'rgba(130, 184, 242, 0.28)', 1.15, [3, 5]);
       }
@@ -228,7 +300,6 @@
     const COLS = 104;
 
     for (let ri = 0; ri < ROWS; ri++) {
-      // Sweep near-to-far (front scalloped rim v=0.95 -> back crown v=0.05)
       const v = 0.95 - (0.90 * ri) / (ROWS - 1);
       let prevPy = null;
       let prevVisPx = null;
@@ -236,9 +307,8 @@
 
       for (let ci = 0; ci <= COLS; ci++) {
         const u = 0.02 + (0.96 * ci) / COLS;
-        const { px, py, sum, dome } = surfaceToPx(u, v, state.phase);
+        const { px, py, sum, dome, tissue } = surfaceToPx(u, v, state.phase, now);
 
-        // Rotate into bell-local coordinates for skyline occlusion
         const lx = px * COS_T + py * SIN_T + CW * 0.2;
         const ly = -px * SIN_T + py * COS_T;
         const bin = Math.max(0, Math.min(BINS - 1, Math.round(lx / BIN_W)));
@@ -252,7 +322,11 @@
         }
         skyline[bin] = ly;
 
-        // Pick crisp ASCII glyph from slope & constructive amplitude
+        if (!isDirect && tissue < 0.08) {
+          prevVisPx = null;
+          continue;
+        }
+
         let glyph = '.';
         if (slope < -1.15) glyph = '/';
         else if (slope > 1.15) glyph = '\\';
@@ -261,11 +335,9 @@
         else if (sum > 0.05) glyph = '-';
         else if (sum > -0.35) glyph = ':';
 
-        // Map crest height + depth to 6 ink levels
         const norm = Math.max(0, Math.min(1, (sum * 0.5 + 0.5) * 0.72 + dome * 0.28));
         const lvl = Math.min(5, Math.max(0, Math.floor(norm * 6)));
 
-        // Subtle connecting glint on bright constructive ridges
         if (prevVisPx !== null && sum > 0.35 && Math.hypot(px - prevVisPx, py - prevVisPy) < 18) {
           ctx.beginPath();
           ctx.moveTo(prevVisPx, prevVisPy);
@@ -277,22 +349,34 @@
         prevVisPx = px;
         prevVisPy = py;
 
-        // Stamp glyph every 2nd column so character cells breathe cleanly
         if (ci % 2 === 0 || sum > 0.55) {
           drawGlyph(px, py, glyph, palette[lvl]);
         }
       }
     }
 
+    // Whisper-thin baseline vector A -- B while dragging source B
+    if (state.dragging && !state.probing && state.mode === 'two-source') {
+      const pA = surfaceToPx(state.srcA.u, state.srcA.v, state.phase, now);
+      const pB = surfaceToPx(state.srcB.u, state.srcB.v, state.phase, now);
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(pA.px, pA.py);
+      ctx.lineTo(pB.px, pB.py);
+      ctx.strokeStyle = 'rgba(239, 201, 144, 0.42)';
+      ctx.lineWidth = 1;
+      ctx.setLineDash([4, 4]);
+      ctx.stroke();
+      ctx.restore();
+    }
+
     // Amber pacemaker / source markers
-    const markers = [
-      { pt: state.srcA, active: false },
-    ];
+    const markers = [{ pt: state.srcA, active: false }];
     if (state.probing) markers.push({ pt: state.probe, active: true });
     else if (state.mode === 'two-source') markers.push({ pt: state.srcB, active: true });
 
     for (const { pt, active } of markers) {
-      const { px, py } = surfaceToPx(pt.u, pt.v, state.phase);
+      const { px, py } = surfaceToPx(pt.u, pt.v, state.phase, now);
       const rGlow = active ? 16 : 12;
       const g = ctx.createRadialGradient(px, py, 0, px, py, rGlow);
       g.addColorStop(0, 'rgba(255, 226, 182, 0.96)');
@@ -309,9 +393,9 @@
       ctx.fill();
     }
 
-    // Hover probe reticle when moving cursor over bell without dragging
+    // Hover probe reticle when moving cursor over bell
     if (state.hoverPt && !state.probing) {
-      const { px, py } = surfaceToPx(state.hoverPt.u, state.hoverPt.v, state.phase);
+      const { px, py } = surfaceToPx(state.hoverPt.u, state.hoverPt.v, state.phase, now);
       ctx.strokeStyle = 'rgba(239, 201, 144, 0.45)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -329,29 +413,40 @@
   const controlsPanel = document.getElementById('field-controls');
   const modeBtns = [...document.querySelectorAll('.fc-btn[data-wave-mode]')];
   const nextChladniBtn = document.getElementById('wave-chladni-next');
+  const cancelBtn = document.getElementById('wave-cancel');
+  const pulseBtn = document.getElementById('wave-pulse');
   const probeBtn = document.getElementById('wave-probe');
   const resetBtn = document.getElementById('wave-reset');
   const phaseSlider = document.getElementById('wave-phase');
   const phaseVal = document.getElementById('wave-phase-val');
+  const kSlider = document.getElementById('wave-k');
+  const kVal = document.getElementById('wave-k-val');
   const sepSlider = document.getElementById('wave-sep');
   const sepVal = document.getElementById('wave-sep-val');
   const scopeWrap = document.getElementById('wave-scope');
   const scopeSvg = document.getElementById('wave-scope-svg');
   const scopeText = document.getElementById('wave-scope-text');
 
+  function activeProbeUV() {
+    if (state.probing) return state.probe;
+    if (state.hoverPt) return state.hoverPt;
+    return state.probe;
+  }
+
   function updateScope() {
     if (!scopeWrap || !scopeSvg || !scopeText) return;
-    const showScope = state.probing && controlsPanel && !controlsPanel.hidden;
-    scopeWrap.hidden = !showScope;
-    if (!showScope) return;
+    const isOpen = controlsPanel && !controlsPanel.hidden;
+    scopeWrap.hidden = !isOpen;
+    if (!isOpen) return;
 
+    const uv = activeProbeUV();
     const ptsA = [];
     const ptsB = [];
     const ptsSum = [];
     const samples = 44;
     for (let i = 0; i <= samples; i++) {
       const ph = state.phase + (i / samples) * Math.PI * 2;
-      const { a, b, sum } = evalSurface(state.probe.u, state.probe.v, ph);
+      const { a, b, sum } = evalSurface(uv.u, uv.v, ph);
       const px = ((i / samples) * 180).toFixed(1);
       ptsA.push(`${px},${(24 - a * 10).toFixed(1)}`);
       ptsB.push(`${px},${(24 - b * 10).toFixed(1)}`);
@@ -361,8 +456,9 @@
     scopeSvg.querySelector('.sc-b')?.setAttribute('points', ptsB.join(' '));
     scopeSvg.querySelector('.sc-sum')?.setAttribute('points', ptsSum.join(' '));
 
-    const cur = evalSurface(state.probe.u, state.probe.v, state.phase);
-    scopeText.textContent = `A=${cur.a.toFixed(2)}  B=${cur.b.toFixed(2)}  A+B=${cur.sum.toFixed(2)}`;
+    const cur = evalSurface(uv.u, uv.v, state.phase);
+    const tag = state.probing ? 'locked' : (state.hoverPt ? 'hover' : 'center');
+    scopeText.textContent = `${tag} · A=${cur.a.toFixed(2)}  B=${cur.b.toFixed(2)}  A+B=${cur.sum.toFixed(2)}`;
   }
 
   function syncUI() {
@@ -390,9 +486,15 @@
     }
     modeBtns.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.waveMode === state.mode)));
     if (nextChladniBtn) nextChladniBtn.hidden = state.mode !== 'chladni';
+    if (cancelBtn) cancelBtn.setAttribute('aria-pressed', String(state.phaseOffsetDeg === 180));
     if (probeBtn) probeBtn.setAttribute('aria-pressed', String(state.probing));
     if (phaseSlider) phaseSlider.value = String(state.phaseOffsetDeg);
     if (phaseVal) phaseVal.textContent = `${state.phaseOffsetDeg}°`;
+    if (kSlider) {
+      kSlider.value = String(state.wavenumber);
+      kSlider.disabled = state.mode !== 'two-source';
+    }
+    if (kVal) kVal.textContent = String(state.wavenumber);
     if (sepSlider) {
       sepSlider.value = String(Math.round(state.srcB.u * 100));
       sepSlider.disabled = state.mode !== 'two-source';
@@ -410,17 +512,27 @@
 
   function scheduleLoop() {
     stopLoop();
-    if (state.held || reducedMotion() || document.hidden || !state.visible) return;
+    const hasImpulse = Boolean(state.impulse);
+    if ((state.held && !hasImpulse) || reducedMotion() || document.hidden || !state.visible) return;
     const interval = directMode() ? 90 : 42;
     timer = window.setTimeout(() => {
       const now = performance.now();
       const dt = lastTick ? Math.min(250, now - lastTick) : interval;
       lastTick = now;
-      state.phase = (state.phase + (dt / 10000) * Math.PI * 2) % (Math.PI * 2);
+      if (!state.held) {
+        state.phase = (state.phase + (dt / 10000) * Math.PI * 2) % (Math.PI * 2);
+      }
       renderField();
       updateScope();
       scheduleLoop();
     }, interval);
+  }
+
+  function fireImpulse(u, v) {
+    state.impulse = { u, v, start: performance.now(), dur: 2.6 };
+    lastTick = 0;
+    renderField();
+    scheduleLoop();
   }
 
   function pointerToUV(e) {
@@ -431,36 +543,55 @@
     return nearestSurfaceUV(nx, ny);
   }
 
-  let dragging = false;
+  let downClient = null;
+  let moved = false;
+
   canvas.addEventListener('pointerdown', e => {
     const uv = pointerToUV(e);
     if (!uv || !uv.onBell) return;
-    dragging = true;
+    state.dragging = true;
+    downClient = { x: e.clientX, y: e.clientY, uv };
+    moved = false;
     canvas.setPointerCapture?.(e.pointerId);
-    if (state.probing) state.probe = { u: uv.u, v: uv.v };
-    else if (state.mode === 'two-source') state.srcB = { u: uv.u, v: uv.v };
-    renderField();
-    syncUI();
   });
 
   canvas.addEventListener('pointermove', e => {
     const uv = pointerToUV(e);
-    if (dragging && uv) {
-      if (state.probing) state.probe = { u: uv.u, v: uv.v };
-      else if (state.mode === 'two-source') state.srcB = { u: uv.u, v: uv.v };
-      renderField();
-      syncUI();
+    if (state.dragging && uv) {
+      if (downClient && Math.hypot(e.clientX - downClient.x, e.clientY - downClient.y) > 5) {
+        moved = true;
+      }
+      if (moved) {
+        if (state.probing) state.probe = { u: uv.u, v: uv.v };
+        else if (state.mode === 'two-source') state.srcB = { u: uv.u, v: uv.v };
+        renderField();
+        syncUI();
+      }
     } else {
       state.hoverPt = uv && uv.onBell ? { u: uv.u, v: uv.v } : null;
+      if (controlsPanel && !controlsPanel.hidden) updateScope();
       if (state.held || reducedMotion()) renderField();
     }
   });
 
-  const endDrag = () => { dragging = false; };
+  const endDrag = () => {
+    if (state.dragging && !moved && downClient) {
+      if (state.probing) {
+        state.probe = { u: downClient.uv.u, v: downClient.uv.v };
+        syncUI();
+      } else {
+        fireImpulse(downClient.uv.u, downClient.uv.v);
+      }
+    }
+    state.dragging = false;
+    downClient = null;
+    if (state.held || reducedMotion()) renderField();
+  };
   canvas.addEventListener('pointerup', endDrag);
   canvas.addEventListener('pointercancel', endDrag);
   canvas.addEventListener('pointerleave', () => {
     state.hoverPt = null;
+    if (controlsPanel && !controlsPanel.hidden) updateScope();
     if (state.held || reducedMotion()) renderField();
   });
 
@@ -495,6 +626,16 @@
     renderField();
   });
 
+  cancelBtn?.addEventListener('click', () => {
+    state.phaseOffsetDeg = state.phaseOffsetDeg === 180 ? 63 : 180;
+    syncUI();
+    renderField();
+  });
+
+  pulseBtn?.addEventListener('click', () => {
+    fireImpulse(0.50, 0.48);
+  });
+
   probeBtn?.addEventListener('click', () => {
     state.probing = !state.probing;
     syncUI();
@@ -503,6 +644,12 @@
 
   phaseSlider?.addEventListener('input', () => {
     state.phaseOffsetDeg = Number(phaseSlider.value);
+    syncUI();
+    renderField();
+  });
+
+  kSlider?.addEventListener('input', () => {
+    state.wavenumber = Number(kSlider.value);
     syncUI();
     renderField();
   });
@@ -517,12 +664,14 @@
     state.mode = 'two-source';
     state.phase = 0.9;
     state.phaseOffsetDeg = 63;
+    state.wavenumber = 24;
     state.srcA = { u: 0.30, v: 0.52 };
     state.srcB = { u: 0.72, v: 0.44 };
     state.chladniIdx = 0;
     state.held = false;
     state.probing = false;
     state.probe = { u: 0.50, v: 0.48 };
+    state.impulse = null;
     lastTick = 0;
     syncUI();
     renderField();
@@ -565,6 +714,12 @@
     renderField();
     scheduleLoop();
   });
+
+  const img = host.querySelector('.specimen-crop');
+  if (img) {
+    if (img.complete && img.naturalWidth > 0) buildTissueMask(img);
+    else img.addEventListener('load', () => { buildTissueMask(img); renderField(); }, { once: true });
+  }
 
   syncUI();
   renderField();

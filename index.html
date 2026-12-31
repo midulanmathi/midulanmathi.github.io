@@ -16,10 +16,10 @@
   <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=22">
-  <link rel="stylesheet" href="home.css?v=18">
+  <link rel="stylesheet" href="terminal.css?v=23">
+  <link rel="stylesheet" href="home.css?v=19">
   <script defer src="mode.js?v=3"></script>
-  <script defer src="wave.js?v=4"></script>
+  <script defer src="wave.js?v=5"></script>
   <script defer src="console.js?v=6"></script>
 </head>
 <body class="home-page">
@@ -78,13 +78,15 @@
             <button type="button" class="fc-btn" data-wave-mode="two-source" aria-pressed="true">two-source</button>
             <button type="button" class="fc-btn" data-wave-mode="chladni" aria-pressed="false">chladni</button>
             <button type="button" class="fc-btn" id="wave-chladni-next" hidden>next mode</button>
-            <button type="button" class="fc-btn" id="wave-probe" aria-pressed="false">probe A+B</button>
+            <button type="button" class="fc-btn" id="wave-cancel" aria-pressed="false">cancel 180°</button>
+            <button type="button" class="fc-btn" id="wave-pulse">pulse</button>
+            <button type="button" class="fc-btn" id="wave-probe" aria-pressed="false">lock probe</button>
             <button type="button" class="fc-btn" id="wave-reset">reset</button>
           </div>
           <div class="fc-row">
             <label class="fc-slider">Δφ <input type="range" id="wave-phase" min="0" max="360" step="3" value="63"><output id="wave-phase-val">63°</output></label>
+            <label class="fc-slider">k <input type="range" id="wave-k" min="14" max="38" step="1" value="24"><output id="wave-k-val">24</output></label>
             <label class="fc-slider">src B <input type="range" id="wave-sep" min="15" max="85" step="1" value="72"><output id="wave-sep-val">u=0.72</output></label>
-            <span>drag bell to move source / probe</span>
           </div>
           <div class="wave-scope" id="wave-scope" hidden>
             <svg id="wave-scope-svg" viewBox="0 0 180 48" aria-hidden="true">

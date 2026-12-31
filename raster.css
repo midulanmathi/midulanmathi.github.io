@@ -7,8 +7,11 @@ html {
 body::before {
   content: ''; position: fixed; inset: 0; z-index: -2; pointer-events: none;
   background:
-    radial-gradient(ellipse 74% 64% at 70% 44%, #132953 0%, #0b1b38 50%, #04091a 100%),
-    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 58%, #020510cc 100%);
+    radial-gradient(ellipse 74% 64% at 70% 44%, #152f5e 0%, #0b1b38 50%, #04091a 100%),
+    radial-gradient(ellipse 56% 52% at 16% 86%, rgba(22, 54, 108, .36) 0%, transparent 72%),
+    radial-gradient(ellipse 100% 100% at 50% 50%, transparent 56%, #020510cc 100%),
+    repeating-linear-gradient(0deg, rgba(160, 204, 255, .034) 0 1px, transparent 1px 48px),
+    repeating-linear-gradient(90deg, rgba(160, 204, 255, .034) 0 1px, transparent 1px 48px);
   box-shadow: inset 0 0 90px #020612cc;
   opacity: 1;
   transition: opacity .24s cubic-bezier(.2, .7, .2, 1);

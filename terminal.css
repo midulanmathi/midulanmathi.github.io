@@ -1,4 +1,4 @@
-@import url('raster.css?v=13');
+@import url('raster.css?v=14');
 @font-face { font-family: 'IBM Plex Sans'; src: url(IBMPlexSans-400.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap }
 @font-face { font-family: 'IBM Plex Sans'; src: url(IBMPlexSans-500.woff2) format('woff2'); font-weight: 500; font-style: normal; font-display: swap }
 @font-face { font-family: 'IBM Plex Mono'; src: url(IBMPlexMono-400.woff2) format('woff2'); font-weight: 400; font-style: normal; font-display: swap }
@@ -75,6 +75,24 @@ html[data-mode="direct"] .command { box-shadow: none }
 .deep-toggle > summary:is(:hover, :focus-visible) { color: #ffffff }
 .inside { padding: clamp(26px, 3.8vw, 44px) 0 12px; max-width: 960px }
 .project-index .inside { max-width: 1040px }
+.page-grid { display: grid; grid-template-columns: minmax(0, 920px) 204px; gap: 56px; align-items: start }
+.page-grid > .inside { max-width: none; min-width: 0 }
+.page-rail {
+  position: sticky; top: 32px; padding: 48px 0 0 16px;
+  border-left: 1px solid var(--line);
+  font: 12px/1.4 var(--mono); color: var(--muted);
+}
+.rail-head { margin: 0 0 10px; font: 500 10.5px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: rgba(169, 192, 222, .68) }
+.page-rail ol, .page-rail ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px }
+.page-rail a { display: block; padding: 3px 0; color: var(--muted); text-decoration: none; transition: color .14s }
+.page-rail a:is(:hover, :focus-visible) { color: #ffffff }
+.rail-action { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--line) }
+.rail-action a { color: var(--amber) }
+.rail-action a:hover { color: #ffe7c2 }
+@media (max-width: 1180px) {
+  .page-grid { grid-template-columns: minmax(0, 960px); gap: 0 }
+  .page-rail { display: none }
+}
 section[id], figure[id], .edge-exhibit[id] { scroll-margin-top: 24px }
 h1, h2, h3 { color: var(--ink); font: 500 24px/1.18 var(--sans); letter-spacing: -.018em; margin: 0 0 .45em }
 h1 { font-size: clamp(32px, 4.2vw, 46px); letter-spacing: -.025em; text-shadow: var(--glow) }
@@ -162,7 +180,9 @@ a.tag:is(:hover, :focus-visible) { border-color: var(--line-hi); color: #ffffff;
   position: relative; margin: 18px 0 24px; border-radius: var(--card-radius); overflow: hidden;
   border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(8px);
   box-shadow: inset 0 1px 0 rgba(215, 236, 255, .07);
+  transition: border-color .16s ease, background-color .16s ease;
 }
+.plate:hover { border-color: rgba(170, 210, 255, .26) }
 .plate-bar {
   display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 6px 14px;
   padding: 10px 16px; border-bottom: 1px solid var(--line);

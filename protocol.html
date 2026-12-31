@@ -6,7 +6,7 @@
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=22">
+  <link rel="stylesheet" href="terminal.css?v=23">
   <script defer src="mode.js?v=3"></script>
   <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
@@ -33,6 +33,7 @@
 <body>
   <main class="term">
     <header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" aria-label="back to local console" title="back to homepage">← ~</a><span class="sep" aria-hidden="true">/</span><a href="files.html">projects</a><span class="sep" aria-hidden="true">/</span><b>stm32</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html" aria-current="location">projects/</a><a href="archive.html">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
+    <div class="page-grid">
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 01 · STAGE 1 HARDWARE + HOST</p>
       <h1>STM32 data acquisition &amp; validation</h1>
@@ -286,6 +287,20 @@ at 921,600 baud (8N1): 65.1% line utilization · 321.6 kbit/s headroom</code></p
         <a href="https://github.com/midulanmathi/stm32-fpga-validation-platform/blob/master/docs/acceptance-criteria.md">acceptance criteria ↗</a>
       </footer>
     </article>
+    <aside class="page-rail" aria-label="On this page">
+      <p class="rail-head">on this page</p>
+      <ol>
+        <li><a href="#crc-exhibit">00 / CRC-8 collision</a></li>
+        <li><a href="#arch-title">01 / architecture</a></li>
+        <li><a href="#wire-title">02 / wire format</a></li>
+        <li><a href="#resync-title">03 / recovery</a></li>
+        <li><a href="#budget-title">04 / link budget</a></li>
+        <li><a href="#roadmap-title">05 / hardware bench</a></li>
+        <li><a href="#verify-title">06 / verification</a></li>
+      </ol>
+      <div class="rail-action"><a href="inspect.html">open fault bench →</a></div>
+    </aside>
+    </div>
   </main>
 </body>
 </html>
