@@ -237,6 +237,15 @@ html[data-mode="direct"] .specimen-crop { opacity: 0 }
 html[data-mode="direct"] .field { animation-play-state: paused }
 html[data-mode="direct"] .login h1 { text-shadow: none }
 html[data-mode="direct"] .cursor-trigger { box-shadow: none }
+html[data-mode="direct"] .hero-focus,
+html[data-mode="direct"] .anomaly-hook,
+html[data-mode="direct"] .dossier-item p,
+html[data-mode="direct"] .dossier-note { display: none }
+html[data-mode="direct"] .byline { margin-bottom: 22px }
+html[data-mode="direct"] .dossier-list { gap: 12px }
+html[data-mode="direct"] .dossier-head strong { font-size: 15px }
+html[data-mode="direct"] .engraving figcaption { opacity: .76; transition: opacity .16s }
+html[data-mode="direct"] .engraving figcaption:is(:hover, :focus-within) { opacity: 1 }
 
 @media screen and (prefers-reduced-motion: no-preference) and (prefers-contrast: no-preference) and (forced-colors: none) {
   .cursor-trigger { animation: cursor-pulse 1.35s steps(1, end) infinite }

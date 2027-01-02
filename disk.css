@@ -67,3 +67,16 @@
   .folder-lid { transform-origin: 1px 17px; animation: unfold .36s steps(3, end) }
   @keyframes unfold { from { transform: scale(.9, 1.5) } to { transform: none } }
 }
+html[data-mode="direct"] .opening-folder,
+html[data-mode="direct"] .project-index .lead,
+html[data-mode="direct"] .project-desc,
+html[data-mode="direct"] .project-hook,
+html[data-mode="direct"] .project-stack,
+html[data-mode="direct"] .project-meta,
+html[data-mode="direct"] .preview-plate,
+html[data-mode="direct"] .mini-plate { display: none }
+html[data-mode="direct"] .ledger > li { padding: 14px 0 }
+html[data-mode="direct"] .project-row { grid-template-columns: 1fr }
+html[data-mode="direct"] .project-head { justify-content: space-between }
+html[data-mode="direct"] .project-title { font-size: 18px }
+html[data-mode="direct"] .catalog-illus a { grid-template-columns: 12.5ch minmax(0, 1fr) auto }
