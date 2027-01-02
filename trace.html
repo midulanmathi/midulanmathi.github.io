@@ -1,9 +1,9 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>faraday induction / midulan mathinathan</title><script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script><link rel="stylesheet" href="terminal.css?v=29">
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>faraday induction / midulan mathinathan</title><script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script><link rel="stylesheet" href="terminal.css?v=30">
   <link rel="stylesheet" href="phosphor.css?v=2"><link rel="stylesheet" href="plate.css?v=5"><script defer src="mode.js?v=3"></script><script defer src="trace-demo.js?v=2"></script><link rel="icon" href="console.svg?v=2" type="image/svg+xml"></head><body><main class="term notebook"><header class="strip"><nav class="crumb" aria-label="Breadcrumb"><a class="home-crumb" href="index.html" title="back to homepage"><span aria-hidden="true">~</span> home</a><span class="sep" aria-hidden="true">/</span><a href="archive.html">coursework</a><span class="sep" aria-hidden="true">/</span><b>3FK4</b></nav><nav class="strip-nav" aria-label="Primary"><a href="files.html">projects/</a><a href="archive.html" aria-current="location">coursework/</a><a href="resume.html">résumé</a><a href="about.html">user.txt</a><a href="blog.html">blog</a><span class="mode-switch" role="group" aria-label="Display style"><button type="button" data-mode="crt" aria-pressed="true" title="Visual CRT atmosphere and specimen">visual</button><button type="button" data-mode="direct" aria-pressed="false" title="Minimal high-contrast view without visual atmosphere">minimal</button></span></nav></header>
 <article class="inside detail"><p class="record">COURSEWORK · ELECENG 3FK4</p><h1>faraday induction &amp; coil measurements</h1><div class="tags"><span class="tag tag-bench">oscilloscope measured</span><span class="tag tag-sim">concept plate</span></div>
-<p class="lead">dropping a bar magnet through a copper coil induces two opposite voltage pulses on an oscilloscope — one as the magnet enters, and a second as it exits. reversing the magnet flipped the sign of both pulses (<code>+2.91 V / −3.31 V</code> vs. <code>−2.80 V / +3.58 V</code>, ~53.5 ms apart), and the second pulse stayed larger on both drops.</p>
-<p class="anomaly-lead">the second peak measured <strong>3.31 V</strong> on the first drop and <strong>3.58 V</strong> on the second — because gravity accelerates the magnet while it passes through the coil.</p>
+<p class="lead">drop a bar magnet through a copper coil and an oscilloscope shows two voltage pulses of opposite sign: one as the magnet enters, one as it leaves. flipping the magnet over flips both pulses (<code>+2.91 V / −3.31 V</code> vs. <code>−2.80 V / +3.58 V</code>, ~53.5 ms apart). the part worth a closer look is that the second pulse came out larger on both drops.</p>
+<p class="anomaly-lead">the exit pulse beat the entry pulse both times: <strong>3.31 V</strong> vs. 2.91 V on the first drop, <strong>3.58 V</strong> vs. 2.80 V on the second. gravity keeps speeding the magnet up while it falls through the coil, so it leaves faster than it came in.</p>
 
 <section id="scope-compare" class="study" tabindex="-1" aria-labelledby="peaks-title">
   <header><h2 id="peaks-title">fig. 01 / measured peak asymmetry</h2><span>4 SCOPE EXTREMA · NO INTERPOLATION</span></header>
@@ -39,14 +39,14 @@
       </g>
     </svg>
   </div>
-  <p class="annotation" id="scope-peaks-note">overlay aligned to peak 1 (t = 0 ms): north-down (blue) vs. reversed (amber). polarity flips cleanly across ~53.5 ms, and peak 2 stays larger on both drops (+13.7% and +27.9%).</p>
+  <p class="annotation" id="scope-peaks-note">both drops lined up at peak 1 (t = 0 ms): north-down in blue, reversed in amber. the polarity flips cleanly across ~53.5 ms, and peak 2 is bigger both times (+13.7% and +27.9%).</p>
 </section>
 
 <section aria-labelledby="plate-title" class="study"><header><h2 id="plate-title">fig. 02 / through the coil</h2><span>CONCEPT SKETCH</span></header><div class="triptych">
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet approaching the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="-12"/><path class="arrow" d="M113 23v22m-4-6 4 6 4-6"/></svg><figcaption><span>A / approach</span><small>flux through the coil increases</small></figcaption></figure>
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet centered within the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="30" opacity=".58"/><path class="arrow" d="M113 45v22m-4-6 4 6 4-6"/></svg><figcaption><span>B / center</span><small>idealized flux maximum, not voltage maximum</small></figcaption></figure>
 <figure><svg viewBox="0 0 150 124" role="img" aria-label="Magnet leaving below the coil"><use href="#coil" x="0" y="35"/><use href="#magnet" x="0" y="72"/><path class="arrow" d="M113 79v22m-4-6 4 6 4-6"/></svg><figcaption><span>C / departure</span><small>flux through the coil decreases</small></figcaption></figure>
-</div><p class="annotation"><code>ε = −N dΦ/dt</code> <span>the scope reads a voltage from the change in flux. the sketch isn’t a reconstruction of the magnet’s measured position.</span></p></section>
+</div><p class="annotation"><code>ε = −N dΦ/dt</code> <span>the scope reads voltage, which comes from how fast the flux changes, not how much flux there is. the sketch shows the idea, not the magnet’s measured position.</span></p></section>
 <section aria-labelledby="reading"><h2 id="reading">on the scope</h2>
 <table class="readings" aria-labelledby="reading">
   <thead><tr><th scope="col">magnet</th><th scope="col">peak 1</th><th scope="col">peak 2</th><th scope="col">spacing</th></tr></thead>
@@ -55,7 +55,7 @@
     <tr><th scope="row">reversed</th><td>−2.80 V</td><td>+3.58 V</td><td>53.8 ms</td></tr>
   </tbody>
 </table>
-<p>gravity accelerates the magnet while it passes through the coil, so the exit flux rate <code>dΦ/dt</code> is steeper than the entry rate — explaining why the second pulse wins in magnitude on both drops. because the raw scope captures don’t identify initial drop heights, they don’t verify the predicted peak-voltage ratio across different drop heights.</p>
+<p>induced voltage follows how fast the flux through the coil changes (<code>dΦ/dt</code>), and a faster magnet changes it faster. the magnet is moving quicker on the way out, so the exit pulse wins on both drops. one limit: the raw captures don’t record how high each drop started, so they can’t test the predicted peak-voltage ratio across different drop heights.</p>
 
 <p><a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-11-em-and-transmission-lines">full lab notes + transmission-line demos ↗</a></p></section></article>
 <footer class="menu"><a href="archive.html">← coursework</a><a href="fpga.html">02 / FPGA logic →</a></footer></main>

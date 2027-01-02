@@ -60,7 +60,22 @@ body { margin: 0; min-height: 100svh; overflow-x: clip; padding: clamp(16px, 2.8
 .mode-switch button[aria-pressed="true"] { background: var(--selected); color: var(--ink); font-weight: 500 }
 html[data-mode="direct"] { --glow: none; --panel: #0a1529 }
 html[data-mode="direct"] h1 { text-shadow: none }
-html[data-mode="direct"] .command { box-shadow: none }
+html[data-mode="direct"] .command { box-shadow: none; backdrop-filter: none; background: transparent; border-color: rgba(185, 222, 255, .32) }
+html[data-mode="direct"] .plate,
+html[data-mode="direct"] .host-receipt,
+html[data-mode="direct"] .receipt {
+  background: transparent; backdrop-filter: none; box-shadow: none;
+  border-radius: 4px; border-color: rgba(170, 210, 255, .12);
+}
+html[data-mode="direct"] .plate-bar { background: transparent; padding: 8px 14px }
+html[data-mode="direct"] .spec-strip { border-radius: 4px; background: rgba(170, 210, 255, .12) }
+html[data-mode="direct"] .spec-strip div,
+html[data-mode="direct"] .wire-cell,
+html[data-mode="direct"] .bit-bar div { background: #070f1f }
+html[data-mode="direct"] .tag { background: transparent; border-color: rgba(170, 210, 255, .18) }
+html[data-mode="direct"] .page-rail { border-left-color: rgba(170, 210, 255, .10) }
+html[data-mode="direct"] .document > .lead { display: none }
+html[data-mode="direct"] .skill-row { padding: 11px 0 }
 html[data-mode="direct"] .catalog .cat-main span,
 html[data-mode="direct"] .inside:has(> .catalog) > .lead { display: none }
 html[data-mode="direct"] .catalog a { padding: 11px 8px }
@@ -134,6 +149,7 @@ a:hover { color: #ffffff; text-decoration-color: #ffffff }
   margin: 0 0 22px; padding: 10px 14px; border-radius: var(--card-radius);
   border: 1px solid var(--line); background: var(--panel); backdrop-filter: blur(8px);
   font: 12px/1.5 var(--mono); color: var(--ink); font-variant-numeric: tabular-nums;
+  transition: background-color .22s ease, border-color .22s ease, border-radius .22s ease;
 }
 .host-receipt a { color: var(--muted); text-decoration: none }
 .host-receipt a:hover { color: #ffffff }

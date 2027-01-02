@@ -64,7 +64,11 @@ html[data-mode="direct"] .bench-clock { opacity: .78 }
 .cursor-trigger:is(:hover, :focus-visible) { background: var(--amber); box-shadow: 0 0 16px rgba(239, 201, 144, .55) }
 .byline { margin: 18px 0 12px; color: rgba(226, 237, 255, .86); font: 17px/1.45 var(--sans) }
 .byline-sub { display: block; margin-top: 3px; font: 12.5px/1.4 var(--mono); color: var(--muted) }
-.hero-focus { margin: 0 0 24px; max-width: 44ch; font: 15px/1.6 var(--sans); color: var(--muted) }
+.hero-focus {
+  margin: 0 0 24px; max-width: 44ch; max-height: 120px; overflow: hidden;
+  font: 15px/1.6 var(--sans); color: var(--muted);
+  transition: opacity .22s ease, max-height .26s cubic-bezier(.2, .7, .2, 1), margin .26s cubic-bezier(.2, .7, .2, 1), visibility 0s linear 0s;
+}
 .program { text-decoration: none; border-bottom: 1px dotted rgba(170, 210, 255, .42) }
 .program:is(:hover,:focus-visible) { border-bottom-style: solid; color: #ffffff }
 .program-note {
@@ -97,7 +101,9 @@ html[data-mode="direct"] .bench-clock { opacity: .78 }
 .resume-inline:is(:hover, :focus-visible) { border-color: var(--line-hi); background: var(--selected); color: #ffffff }
 .anomaly-hook {
   display: inline-flex; align-items: center; gap: 8px; margin-top: 14px; min-height: 34px;
-  font: 12.5px/1.4 var(--mono); color: var(--amber); text-decoration: none; transition: color .14s;
+  max-height: 48px; overflow: hidden;
+  font: 12.5px/1.4 var(--mono); color: var(--amber); text-decoration: none;
+  transition: color .14s, opacity .22s ease, max-height .26s cubic-bezier(.2, .7, .2, 1), margin .26s cubic-bezier(.2, .7, .2, 1), min-height .26s cubic-bezier(.2, .7, .2, 1), visibility 0s linear 0s;
 }
 .anomaly-hook:is(:hover, :focus-visible) { color: #ffe7c2 }
 
@@ -237,8 +243,14 @@ html[data-mode="direct"] .specimen-crop { opacity: 0 }
 html[data-mode="direct"] .field { animation-play-state: paused }
 html[data-mode="direct"] .login h1 { text-shadow: none }
 html[data-mode="direct"] .cursor-trigger { box-shadow: none }
-html[data-mode="direct"] .hero-focus,
-html[data-mode="direct"] .anomaly-hook,
+html[data-mode="direct"] .hero-focus {
+  opacity: 0; max-height: 0; margin-bottom: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, max-height .26s cubic-bezier(.2, .7, .2, 1), margin .26s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .26s;
+}
+html[data-mode="direct"] .anomaly-hook {
+  opacity: 0; max-height: 0; min-height: 0; margin-top: 0; visibility: hidden; pointer-events: none;
+  transition: opacity .18s ease, max-height .26s cubic-bezier(.2, .7, .2, 1), margin .26s cubic-bezier(.2, .7, .2, 1), min-height .26s cubic-bezier(.2, .7, .2, 1), visibility 0s linear .26s;
+}
 html[data-mode="direct"] .dossier-item p,
 html[data-mode="direct"] .dossier-note { display: none }
 html[data-mode="direct"] .byline { margin-bottom: 22px }
@@ -261,7 +273,7 @@ html[data-mode="direct"] .engraving figcaption:is(:hover, :focus-within) { opaci
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .specimen-crop, .login h1, .cursor-trigger, .bench-clock { transition: none }
+  .specimen-crop, .login h1, .cursor-trigger, .bench-clock, .hero-focus, .anomaly-hook { transition: none }
 }
 
 @media (max-width: 860px) {

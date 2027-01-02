@@ -6,7 +6,7 @@
   <title>résumé / midulan mathinathan</title>
   <meta name="description" content="résumé and hardware stack for midulan mathinathan — third-year electrical engineering (B.Eng.BME) at mcmaster, targeting summer 2027 embedded, hardware validation, and FPGA/RTL internships.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=29">
+  <link rel="stylesheet" href="terminal.css?v=30">
   <script defer src="mode.js?v=3"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
 </head>
@@ -17,7 +17,7 @@
     <article class="inside document">
       <p class="muted">AVAILABLE MAY – AUG. 2027 · CANADA &amp; US INTERNSHIPS</p>
       <h1>midulan mathinathan</h1>
-      <p class="lead">third-year electrical engineering student at mcmaster targeting embedded firmware, hardware validation, and FPGA/RTL design or verification internships.</p>
+      <p class="lead">third-year electrical engineering student at mcmaster. i build and test embedded and FPGA hardware, and i’m looking for summer 2027 internships in embedded firmware, hardware validation, or FPGA/RTL design and verification.</p>
       <div class="actions">
         <a class="command" href="resume.pdf?v=7" download="Midulan_Mathinathan_Resume.pdf">download pdf ↓</a>
         <a class="command command-ghost" href="files.html">view projects →</a>
@@ -38,23 +38,23 @@
         <dl class="skill-grid">
           <div class="skill-row">
             <dt>STM32 data acquisition &amp; validation<span class="tag tag-bench">stage 1 · bench + host</span></dt>
-            <dd>sustained 10 kS/s aggregate across 3 12-bit ADC channels at 12% CPU load (<span class="tip" tabindex="0" data-tip="ARM Cortex-M4 hardware cycle counter (DWT->CYCCNT) for elapsed cycle accounting across acquisition regions">DWT</span>) via timer-triggered double-buffered circular DMA on an STM32F446RE; streamed 1,000,000 6-byte CRC-8/SMBUS (<code>0x07</code>) frames over 100 s at 921,600 baud UART with zero CRC failures or sequence gaps across independent TX/RX counters. measured sub-1 μs trigger jitter on an oscilloscope and automated 23 pytest cases covering all 48 single-bit faults, rollover, and fragmented reads (<a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>).</dd>
+            <dd>firmware on an STM32F446RE that samples 3 12-bit ADC channels at 10 kS/s aggregate using timer-triggered, double-buffered circular DMA, at 12% CPU load (measured with the <span class="tip" tabindex="0" data-tip="ARM Cortex-M4 hardware cycle counter (DWT->CYCCNT) for elapsed cycle accounting across acquisition regions">DWT</span> counter). streamed 1,000,000 6-byte CRC-8/SMBUS (<code>0x07</code>) frames over 100 s at 921,600 baud UART with zero CRC failures or sequence gaps, checked by independent TX/RX counters. measured sub-1 μs trigger jitter on an oscilloscope, and wrote 23 automated pytest cases covering all 48 single-bit faults, rollover, and fragmented reads (<a href="protocol.html">protocol write-up</a> · <a href="inspect.html">live stream bench</a>).</dd>
           </div>
           <div class="skill-row">
             <dt>FPGA UART receiver &amp; verification<span class="tag tag-bench">stage 2 · RTL + cocotb</span></dt>
-            <dd>4-stage SystemVerilog receive pipeline for the STM32 stream (2-FF synced 16× oversampling <code>uart_rx</code>, hardware CRC-8 <code>packet_decoder</code>, 16-entry drop-newest ready/valid <code>stream_fifo</code>, and 100 MHz timestamped <code>protocol_monitor</code>) closing timing at 100 MHz post-fit using 4% of Intel MAX 10 (<code>10M50DAF484C7G</code>) logic in Quartus Prime; verified in cocotb against a cycle-accurate Python reference model under randomized baud mismatch, framing errors, overflow, and backpressure (<a href="analyzer.html">RTL write-up &amp; FIFO model</a>).</dd>
+            <dd>a 4-stage SystemVerilog pipeline that receives the STM32’s stream in hardware: a 2-FF synced, 16× oversampling <code>uart_rx</code>, a CRC-8 checking <code>packet_decoder</code>, a 16-entry drop-newest ready/valid <code>stream_fifo</code>, and a <code>protocol_monitor</code> with 100 MHz timestamps. closes timing at 100 MHz post-fit on 4% of an Intel MAX 10 (<code>10M50DAF484C7G</code>) in Quartus Prime. verified in cocotb against a cycle-accurate Python reference model under randomized baud mismatch, framing errors, overflow, and backpressure (<a href="analyzer.html">RTL write-up &amp; FIFO model</a>).</dd>
           </div>
           <div class="skill-row">
             <dt>DE10-Lite FPGA &amp; Verilog verification<span class="tag tag-bench">board + rtl sim</span></dt>
-            <dd>synthesized a Quartus clock divider on a DE10-Lite (100 kHz divided to 50, 25, 12.5, and 6.25 kHz measured on hardware) and built an Icarus Verilog self-checking testbench for a parameterized BCD counter passing across <code>DIV = 1, 2, 7, 16</code> and catching an injected decade-carry fault at cycle 71 (<a href="fpga.html">FPGA write-up</a>).</dd>
+            <dd>in lab, synthesized a Quartus clock divider on a DE10-Lite, taking 100 kHz down to 50, 25, 12.5, and 6.25 kHz, measured on hardware. separately, built an Icarus Verilog self-checking testbench for a parameterized BCD counter that passes at <code>DIV = 1, 2, 7, 16</code> and catches an injected decade-carry fault at cycle 71 (<a href="fpga.html">FPGA write-up</a>).</dd>
           </div>
           <div class="skill-row">
             <dt>analog &amp; oscilloscope characterization<span class="tag tag-bench">bench-measured</span></dt>
-            <dd>characterized op-amp output rail saturation (13.47 V on a 15 V rail vs. 15.68 V ideal) and bidirectional schmitt trigger hysteresis (5.45 V measured vs. 5.00 V predicted, 9% delta; <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>), plus a 71 ns 5-inverter ring oscillator vs. datasheet propagation delay, faraday induction pulses, and Python transmission-line reflection models in <a href="trace.html">ELECENG 3FK4</a>.</dd>
+            <dd>characterized op-amp output saturation (13.47 V on a 15 V rail vs. 15.68 V ideal) and bidirectional schmitt trigger hysteresis (5.45 V measured vs. 5.00 V predicted, a 9% delta; <a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-02-analog-bench">analog bench ↗</a>). in <a href="trace.html">ELECENG 3FK4</a>: a 71 ns 5-inverter ring oscillator checked against datasheet propagation delay, faraday induction pulses, and Python transmission-line reflection models.</dd>
           </div>
           <div class="skill-row">
             <dt>IBEHS 3A03 · EEG 50 Hz notch filtering<span class="tag tag-sim">matlab</span></dt>
-            <dd>designed and compared linear-phase FIR and second-order-section IIR 50 Hz notch filters in MATLAB — quantifying attenuation under frequency detuning, group-delay distortion, and pole-radius stability to evaluate waveform fidelity versus filter order (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
+            <dd>designed two 50 Hz notch filters in MATLAB, a linear-phase FIR and a second-order-section IIR, and compared them on attenuation when the frequency detunes, group-delay distortion, and pole-radius stability, to weigh waveform fidelity against filter order (<a href="https://github.com/midulanmathi/engineering-coursework/tree/main/2026-12-biomedical-dsp">DSP archive ↗</a>).</dd>
           </div>
         </dl>
       </section>

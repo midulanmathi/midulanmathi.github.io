@@ -6,7 +6,7 @@
   <title>FPGA protocol analyzer / midulan mathinathan</title>
   <meta name="description" content="stage 2 MAX 10 FPGA protocol analyzer: four-stage 100 MHz SystemVerilog UART receive pipeline (4% logic), 16-entry drop-newest ready/valid FIFO, and cocotb verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=29">
+  <link rel="stylesheet" href="terminal.css?v=30">
   <link rel="stylesheet" href="analyzer.css?v=5">
   <script defer src="mode.js?v=3"></script>
   <script defer src="analyzer.js?v=3"></script>
@@ -19,8 +19,8 @@
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 02 · STAGE 2 HARDWARE RECEIVER</p>
       <h1>FPGA UART packet receiver &amp; monitor</h1>
-      <p class="lead">i designed a four-stage SystemVerilog receiver for an Intel MAX 10 FPGA that deserializes the STM32’s UART packets, verifies CRC-8 checksums in hardware, buffers bursts in a 16-entry FIFO, and counts protocol faults. the design closed timing at 100 MHz post-fit using 4% of the FPGA’s logic and is verified in cocotb against a cycle-accurate Python reference model.</p>
-      <p class="anomaly-lead">why a full FIFO needs its own overflow flag: when downstream logic stalls on a raw UART line, a dropped packet leaves the exact same sequence gap as a lost wire byte unless hardware pulses <code>overflow_o</code>.</p>
+      <p class="lead">stage 2 is the same data link seen from the other end: a hardware receiver on an Intel MAX 10 FPGA that turns the STM32’s UART bits back into packets. i wrote it as a four-stage SystemVerilog pipeline. it reassembles bytes, checks each packet’s CRC-8, holds bursts in a 16-entry FIFO (a small first-in, first-out queue), and counts every protocol fault it sees. it closes timing at 100 MHz post-fit on 4% of the FPGA’s logic, and it’s verified in cocotb against a cycle-accurate Python reference model.</p>
+      <p class="anomaly-lead">the interesting design problem: a UART can’t be told to wait. if whatever reads the FIFO stalls and the queue fills up, the next packet has to be dropped — and downstream, that drop looks exactly like a packet lost on the wire. unless the FIFO raises its own flag (<code>overflow_o</code>), nothing can tell the two apart.</p>
 
       <div class="tags" aria-label="Stage 2 status">
         <span class="tag tag-bench">100 MHz MAX 10 · 4% logic</span>
@@ -102,7 +102,7 @@
               <div><dt>incoming seq 0016</dt><dd id="fe-in">pending on input</dd></div>
               <div><dt>overflow_o</dt><dd id="fe-ovf">0 (idle)</dd></div>
             </dl>
-            <p class="edge-note" id="fe-note">strict drop-on-full evaluates against pre-edge occupancy: when <code>prevCount == 16</code> and <code>ready_i == 1</code>, advancing one clock commits <code>seq 0000</code>, rejects <code>seq 0016</code> without overwriting any slot, drops occupancy to <code>15/16</code>, and strobes <code>overflow_o = 1</code> for one cycle.</p>
+            <p class="edge-note" id="fe-note">the FIFO is full (16/16) and the reader is ready, so on this edge one packet wants to leave and one wants to arrive. the drop rule looks at occupancy <em>before</em> the edge (<code>prevCount == 16</code>), so the arrival gets refused: advancing one clock commits <code>seq 0000</code>, rejects <code>seq 0016</code> without overwriting any slot, leaves <code>15/16</code> queued, and pulses <code>overflow_o = 1</code> for one cycle.</p>
           </div>
         </figure>
       </section>
@@ -110,7 +110,7 @@
       <section aria-labelledby="rtl-arch">
         <span class="sec-idx">01 // RTL DATAPATH</span>
         <h2 id="rtl-arch">from UART input to monitor commit</h2>
-        <p>a UART receiver only deserializes bytes — it knows nothing about packet boundaries, sequence continuity, or checksums. the first two stages synchronize the pin and decode packets. the FIFO absorbs bursts and hands packets to the monitor over a ready/valid interface.</p>
+        <p>a UART receiver only turns a wire into bytes. it has no idea where packets start, whether sequence numbers skipped, or whether a checksum is right, and that’s what the rest of the pipeline is for. the first two stages clean up the incoming pin and decode packets. the FIFO absorbs bursts and hands packets to the monitor over a ready/valid handshake: the monitor raises ready, the FIFO raises valid, and a packet only moves when both are high.</p>
 
         <figure class="plate">
           <div class="plate-bar"><strong>fig. 01 / stage 2 receive pipeline</strong><span>100 MHZ SINGLE CLOCK DOMAIN AFTER 2-FF SYNC</span></div>
@@ -177,7 +177,7 @@
             </svg>
           </div>
           <div class="plate-scroll-hint" aria-hidden="true">← swipe / scroll diagram →</div>
-          <figcaption>contract for <code>fpga-protocol-analyzer</code>: <code>stream_fifo</code> buffers decoded 32-bit <code>(seq, sample)</code> packets; overflow drops one incoming decoded packet; <code>protocol_monitor</code> counts framing, CRC, and overflow pulses separately from committed packets and sequence gaps.</figcaption>
+          <figcaption>the contract for <code>fpga-protocol-analyzer</code>: <code>stream_fifo</code> holds decoded 32-bit <code>(seq, sample)</code> packets, an overflow drops exactly one incoming packet, and <code>protocol_monitor</code> keeps framing, CRC, and overflow counts separate from committed packets and sequence gaps.</figcaption>
         </figure>
 
         <table class="block-table" aria-label="RTL module responsibilities">
@@ -187,19 +187,19 @@
           <tbody>
             <tr>
               <td><code>rtl/uart_rx.sv</code></td>
-              <td><span class="tip" tabindex="0" data-tip="2 chained 100 MHz flip-flops reduce metastability before async RX feeds FSM logic">two-flip-flop synchronizer</span> on asynchronous <code>rx_i</code> to suppress metastability, 16× oversampled baud generator, start-bit mid-cell validation, and explicit stop-bit check pulsing <code>framing_err</code> on break or baud drift.</td>
+              <td>the RX pin isn’t synced to the FPGA’s clock, so it first passes through a <span class="tip" tabindex="0" data-tip="2 chained 100 MHz flip-flops reduce metastability before async RX feeds FSM logic">two-flip-flop synchronizer</span> to keep metastability out of the logic. a 16× oversampled baud tick then samples each bit near its middle: the start bit is validated mid-cell, and a bad stop bit (a line break or baud drift) pulses <code>framing_err</code>.</td>
             </tr>
             <tr>
               <td><code>rtl/packet_decoder.sv</code></td>
-              <td>matches the stage 1 six-byte frame spec (<code>0xAA</code> + LE <code>seq</code> + LE <code>sample</code> + CRC-8/SMBUS <code>0x07</code>); shifts byte-by-byte on CRC failure so overlapping frame candidates survive, emits 32-bit <code>(seq, sample)</code> packets, and pulses <code>crc_err</code> on mismatch.</td>
+              <td>follows the stage 1 six-byte format (<code>0xAA</code> + LE <code>seq</code> + LE <code>sample</code> + CRC-8/SMBUS <code>0x07</code>). on a CRC failure it shifts by one byte, not six, so a real frame hiding inside the rejected window still gets found. good frames come out as 32-bit <code>(seq, sample)</code> packets, and mismatches pulse <code>crc_err</code>.</td>
             </tr>
             <tr>
               <td><code>rtl/stream_fifo.sv</code></td>
-              <td>16-entry synchronous decoded-packet FIFO with standard <code>valid &amp;&amp; ready</code> drain handshake. because raw UART has no hardware flow control, writes when <code>full == 1</code> execute a strict <strong class="tip" tabindex="0" data-tip="drops the incoming decoded packet whenever prevCount == 16 so queued history stays intact and pulses overflow_o for 1 cycle">drop-newest</strong> policy and pulse <code>overflow_o</code> for one clock cycle.</td>
+              <td>16-entry synchronous FIFO for decoded packets, drained whenever <code>valid &amp;&amp; ready</code>. raw UART has no hardware flow control, so the sender can’t be paused. a write while <code>full == 1</code> follows a strict <strong class="tip" tabindex="0" data-tip="drops the incoming decoded packet whenever prevCount == 16 so queued history stays intact and pulses overflow_o for 1 cycle">drop-newest</strong> rule and pulses <code>overflow_o</code> for one clock cycle.</td>
             </tr>
             <tr>
               <td><code>rtl/protocol_monitor.sv</code></td>
-              <td>tracks committed packets, post-FIFO sequence gaps and duplicates, CRC faults, framing errors, and FIFO overflows alongside free-running 100 MHz cycle timestamps.</td>
+              <td>the bookkeeper. counts committed packets, sequence gaps and duplicates seen after the FIFO, CRC faults, framing errors, and FIFO overflows, alongside a free-running 100 MHz cycle timestamp.</td>
             </tr>
           </tbody>
         </table>
@@ -208,9 +208,9 @@
       <section aria-labelledby="decisions-title">
         <span class="sec-idx">02 // BUFFER POLICY</span>
         <h2 id="decisions-title">what happens when the FIFO fills</h2>
-        <p><strong>why drop-newest instead of stalling upstream or overwriting oldest?</strong> an un-flow-controlled UART line cannot pause when downstream logic stalls. while a drop-oldest FIFO can be built safely with careful pointer arbitration, drop-newest keeps the oldest queued history intact, holds the stalled output word completely stable under <code>valid &amp;&amp; !ready</code>, and emits a clean single-cycle <code>overflow_o</code> pulse for every rejected incoming packet.</p>
-        <p><strong>why post-FIFO sequence gaps must be paired with overflow counters:</strong> comparing each committed 16-bit sequence number against <code>prev_seq</code> via modular unsigned subtraction catches discontinuities without silently renumbering the stream — matching stage 1’s <code>SequenceTracker</code>. because the monitor sits downstream of the FIFO, a sequence gap can come from either upstream wire loss or FIFO overflow, so the overflow counter is required to separate the two.</p>
-        <p><strong>100 MHz timing closure on MAX 10 (<code>10M50DAF484C7G</code>, speed grade 7):</strong> synthesized and fitted in Quartus Prime at a 10 ns clock period (100 MHz) using 4% of available logic elements across the 4-stage synchronous receive pipeline, with SDC timing constraints on the 2-FF asynchronous RX boundary.</p>
+        <p><strong>why drop the newest packet, instead of pausing the sender or overwriting the oldest?</strong> pausing isn’t an option, because a UART without flow control keeps sending whether or not anyone’s listening. drop-oldest can be built safely with careful pointer arbitration, but drop-newest keeps the queued history intact, holds the word waiting at the output perfectly still while <code>valid &amp;&amp; !ready</code>, and gives every rejected packet one clean single-cycle <code>overflow_o</code> pulse.</p>
+        <p><strong>why sequence gaps need an overflow counter next to them:</strong> the monitor compares each packet’s 16-bit sequence number to <code>prev_seq</code> with modular subtraction, the same math as stage 1’s <code>SequenceTracker</code>, so it catches discontinuities without renumbering the stream. but it sits after the FIFO, so a gap there could mean a packet died on the wire or the FIFO dropped it. only the overflow counter says which.</p>
+        <p><strong>100 MHz timing closure on MAX 10 (<code>10M50DAF484C7G</code>, speed grade 7):</strong> synthesized and fitted in Quartus Prime at a 10 ns clock period. the whole 4-stage pipeline uses 4% of the logic elements, with SDC timing constraints on the 2-FF boundary where the asynchronous RX pin comes in.</p>
       </section>
 
       <section id="fifo-sim" class="sim-panel" aria-labelledby="sim-title">
@@ -219,7 +219,7 @@
           <small>CYCLE-ACCURATE FIFO MODEL · READY / VALID</small>
         </div>
         <div class="sim-body">
-          <p class="muted" style="margin-bottom:12px">set ready for the next clock edge or pulse it once. pushes arrive one per edge. starting empty with ready high adds one final edge to show the last commit. at 16/16, a simultaneous drain and arrival commits the head, drops the arrival, and leaves 15 queued. commit one frame to enable gap injection.</p>
+          <p class="muted" style="margin-bottom:12px">a clock-by-clock model of the FIFO and monitor. packets arrive one per edge, and “downstream ready” decides whether the reader takes one on the next edge (or pulse it for a single cycle). the case worth trying is “overflow test”: at 16/16, one packet leaves and one arrives on the same edge, so the head commits, the arrival is dropped, and 15 stay queued. starting empty with ready high adds one last edge so you can see the final commit. gap injection unlocks once one frame has committed.</p>
 
           <div class="sim-controls" id="sim-controls" hidden>
             <button type="button" class="sim-btn primary" id="btn-preset">overflow test</button>
@@ -257,25 +257,25 @@
       </section>
 
       <section aria-labelledby="cocotb-title">
-        <span class="sec-idx">03 // COCOTB VERIFICATION &amp; TIMING CLOSURE</span>
+        <span class="sec-idx">04 // COCOTB VERIFICATION &amp; TIMING CLOSURE</span>
         <h2 id="cocotb-title">cocotb &amp; Python reference model</h2>
-        <p>the self-checking cocotb testbench drives randomized UART waveforms into the SystemVerilog RTL and scoreboards every committed transaction and hardware counter against an independent cycle-accurate Python reference model.</p>
+        <p>the cocotb testbench drives randomized UART waveforms into the RTL and checks every committed packet and every hardware counter against an independent, cycle-accurate Python reference model. the model is written separately from the SystemVerilog, so a wrong assumption in the RTL can’t quietly agree with itself.</p>
         <ul class="verify-list">
           <li>
             <span class="v-state v-pass">ref · pass</span>
-            <span class="v-body"><strong>independent Python reference model:</strong> verifies CRC-8/SMBUS, 6-byte little-endian frame unpacking, 1-byte resync, and modular 16-bit sequence accounting separately from the SystemVerilog DUT so RTL assumptions cannot mask themselves.</span>
+            <span class="v-body"><strong>independent Python reference model:</strong> reimplements CRC-8/SMBUS, 6-byte little-endian unpacking, 1-byte resync, and modular 16-bit sequence accounting without touching the SystemVerilog, so RTL assumptions can’t mask themselves.</span>
           </li>
           <li>
             <span class="v-state v-pass">sim · pass</span>
-            <span class="v-body"><strong>baud mismatch &amp; framing breaks:</strong> sweeps transmitter clock offset inside and outside UART tolerance; injects bad stop bits, start glitches, and mid-frame line breaks while asserting <code>framing_err</code> and clean resynchronization on the next valid start edge.</span>
+            <span class="v-body"><strong>baud mismatch &amp; framing breaks:</strong> sweeps the transmitter’s clock offset inside and outside UART tolerance, then injects bad stop bits, start glitches, and mid-frame line breaks. each one has to fire <code>framing_err</code>, and the receiver has to lock back on at the next valid start edge.</span>
           </li>
           <li>
             <span class="v-state v-pass">sim · pass</span>
-            <span class="v-body"><strong>FIFO fill, backpressure &amp; drop-newest:</strong> holds <code>ready_i = 0</code> across 16+ arrivals, asserts exact <code>full_o</code> assertion, verifies queued slots <code>0..15</code> stay unmodified on the 17th frame, and checks that <code>overflow_o</code> pulses for one cycle while the monitor overflow counter increments once per dropped packet.</span>
+            <span class="v-body"><strong>FIFO fill, backpressure &amp; drop-newest:</strong> holds <code>ready_i = 0</code> through 16+ arrivals and checks that <code>full_o</code> asserts exactly when it should. on the 17th frame, queued slots <code>0..15</code> must stay untouched, <code>overflow_o</code> must pulse for one cycle, and the monitor’s overflow counter must go up once per dropped packet.</span>
           </li>
           <li>
             <span class="v-state v-pass">sim · pass</span>
-            <span class="v-body"><strong>exhaustive CRC &amp; sequence faults:</strong> flips every bit across all 48 packet positions, injects sequence gaps, duplicates, and 16-bit rollover, and matches hardware CSR counters and 100 MHz timestamps against the Python scoreboard.</span>
+            <span class="v-body"><strong>exhaustive CRC &amp; sequence faults:</strong> flips each of the 48 bits in a packet, injects sequence gaps, duplicates, and 16-bit rollover, then matches the hardware CSR counters and 100 MHz timestamps against the Python scoreboard.</span>
           </li>
           <li>
             <span class="v-state v-pass">post-fit · pass</span>

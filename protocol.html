@@ -6,7 +6,7 @@
   <title>STM32 validation platform / midulan mathinathan</title>
   <meta name="description" content="STM32F446RE serial acquisition and validation platform: six-byte little-endian framing, CRC-8/SMBUS, stateful 0xAA resync, and host verification.">
   <script>try{if(localStorage.getItem('site-mode')==='direct')document.documentElement.dataset.mode='direct'}catch{}</script>
-  <link rel="stylesheet" href="terminal.css?v=29">
+  <link rel="stylesheet" href="terminal.css?v=30">
   <script defer src="mode.js?v=3"></script>
   <script defer src="protocol-demo.js?v=2"></script>
   <link rel="icon" href="console.svg?v=2" type="image/svg+xml">
@@ -37,8 +37,8 @@
     <article class="inside detail">
       <p class="muted">INDEPENDENT BUILD / 01 · STAGE 1 HARDWARE + HOST</p>
       <h1>STM32 data acquisition &amp; validation</h1>
-      <p class="lead">i built firmware on an STM32F446RE microcontroller that samples three analog channels using timer-triggered DMA and streams fixed 6-byte packets to a Python receiver over UART. at 10,000 samples per second across all three channels, the link sustained 1,000,000 frames in 100 seconds at 12% CPU load with under 1 μs trigger jitter and zero lost packets.</p>
-      <p class="anomaly-lead">while testing fault recovery, prepending just two bytes of noise (<code>AA D2</code>) fooled the checksum — turning 3 sent frames into <strong>21,806</strong> reported missing.</p>
+      <p class="lead">i wrote firmware for an STM32F446RE microcontroller that reads three analog inputs and streams every sample to a laptop over a serial (UART) link, as fixed 6-byte packets that a Python receiver checks on arrival. the whole point is being able to trust the data: at 10,000 samples per second, a 100-second run delivered 1,000,000 frames with zero lost packets, at 12% CPU load and under 1 μs of trigger jitter (how much the sample timing wobbles).</p>
+      <p class="anomaly-lead">the interesting failure came out of fault testing. two bytes of noise (<code>AA D2</code>) in front of the first packet happened to pass the checksum, so the receiver latched onto a fake packet — and turned 3 sent frames into <strong>21,806</strong> reported missing.</p>
 
       <div class="tags" aria-label="Verification status">
         <a class="tag tag-bench" href="#verify-title">stage 1 · bench verified ↓</a>
@@ -88,7 +88,7 @@
       <section aria-labelledby="arch-title">
         <span class="sec-idx">01 // ARCHITECTURE</span>
         <h2 id="arch-title">end-to-end hardware &amp; host pipeline</h2>
-        <p>stage 1 runs deterministic timer-ADC-DMA acquisition on the STM32F446RE and validates the stream on a Python host. <a href="analyzer.html">stage 2 (<code>fpga-protocol-analyzer</code>)</a> implements a 100 MHz Intel MAX 10 SystemVerilog receiver for the same UART wire format — decoding frames, verifying CRC-8, buffering bursts, and counting faults in hardware.</p>
+        <p>the project has two halves. stage 1 is the STM32 doing the sampling — a hardware timer kicks off each ADC conversion and DMA moves the results into memory, so the CPU never sits in the timing path — plus a Python receiver that validates the stream. <a href="analyzer.html">stage 2 (<code>fpga-protocol-analyzer</code>)</a> listens to the same UART wire from an Intel MAX 10 FPGA: a 100 MHz SystemVerilog receiver that decodes frames, checks CRC-8, buffers bursts, and counts faults in hardware.</p>
         <figure class="plate">
           <div class="plate-bar"><strong>fig. 01 / two-stage architecture</strong><span>STAGE 1 MCU + HOST · STAGE 2 MAX 10 FPGA TAP</span></div>
           <div class="plate-body plate-scroll" tabindex="0" aria-label="Scrollable two-stage architecture diagram">
@@ -146,14 +146,14 @@
             </svg>
           </div>
           <div class="plate-scroll-hint" aria-hidden="true">← swipe / scroll diagram →</div>
-          <figcaption>the desktop harness and STM32 firmware compile the same hardware-independent <code>protocol.c</code>. the Python receiver and stage 2 FPGA decoder implement the spec independently so encoder bugs cannot mask themselves.</figcaption>
+          <figcaption>the STM32 firmware and the desktop test harness compile the same <code>protocol.c</code>, so there’s exactly one encoder. the Python receiver and the stage 2 FPGA decoder are each written from the spec independently — a decoder that shared the encoder’s code could share its bugs too.</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="wire-title">
         <span class="sec-idx">02 // WIRE FORMAT</span>
         <h2 id="wire-title">six bytes per sample</h2>
-        <p>fixed-width frames avoid length-field corruption and leave at most five bytes buffered after any completed feed. bytes 0–4 feed a bitwise CRC-8/SMBUS (polynomial <code>0x07</code>, initial value <code>0x00</code>, verified against the standard <code>"123456789" → 0xF4</code> check vector).</p>
+        <p>every sample goes out as exactly six bytes. a fixed size means there’s no length field to get corrupted, and the receiver never holds more than five leftover bytes after a feed. the last byte is a checksum: CRC-8/SMBUS (polynomial <code>0x07</code>, initial value <code>0x00</code>) over bytes 0–4, checked against the standard <code>"123456789" → 0xF4</code> test vector.</p>
         <figure class="plate">
           <div class="plate-bar"><strong>fig. 02 / packet layout</strong><span>6 BYTES · LITTLE-ENDIAN · CRC OVER BYTES 0..4</span></div>
           <div class="plate-body">
@@ -163,22 +163,22 @@
               <div class="wire-cell" tabindex="0" data-field-note="bytes 3..4 (12-bit ADC + 2-bit channel ID + 2 flags): packing channel metadata into 4 spare bits holds bus load at 65.1% instead of 76.0% for a 7-byte frame."><span class="offset">BYTES 3..4</span><strong class="field-name">sample</strong><span class="field-val">uint16 LE (12-bit + 4 spare)</span></div>
               <div class="wire-cell" tabindex="0" data-field-note="byte 5 (CRC-8/SMBUS poly 0x07 over bytes 0..4): rejects 100% of single-bit flips (48/48 verified), while leaving a 1/256 false-accept risk on random noise prefixes like AA D2."><span class="offset">BYTE 5</span><strong class="field-name">crc8</strong><span class="field-val">SMBUS poly 0x07</span></div>
             </div>
-            <p class="wire-note" id="wire-field-note">click any field above to inspect its framing tradeoff.</p>
+            <p class="wire-note" id="wire-field-note">click any field to see why it’s laid out that way.</p>
             <div class="bit-bar" aria-label="16-bit sample field packing for multi-channel acquisition">
               <div><span>BITS 15..14</span>status flags</div>
               <div><span>BITS 13..12</span>channel ID (0..3)</div>
               <div><span>BITS 11..0</span>12-bit ADC sample payload</div>
             </div>
           </div>
-          <figcaption>packing the 2-bit channel ID and 2 status flags into the four unused bits of the 12-bit ADC sample keeps the frame at 6 bytes across multi-channel acquisition — so the receiver never has to infer channel from packet order, which breaks on loss or wraparound.</figcaption>
+          <figcaption>a 12-bit ADC reading leaves four bits of a 16-bit field unused, so the 2-bit channel ID and 2 status flags ride in there. the frame stays at 6 bytes, and the receiver never has to guess the channel from packet order — which falls apart the moment a packet is lost or the counter wraps.</figcaption>
         </figure>
       </section>
 
       <section aria-labelledby="resync-title">
         <span class="sec-idx">03 // RECOVERY</span>
         <h2 id="resync-title">what happens after a bad byte</h2>
-        <p>raw UART gives bytes, not frames — and payload bytes can legitimately contain <code>0xAA</code>. in <code>host/stream.py</code>, <code>StreamParser</code> keeps a rolling buffer and scans for <code>0xAA</code>, discarding leading noise into <code>discarded_bytes</code>. when six bytes are buffered, <code>decode_packet</code> checks sync and CRC-8.</p>
-        <p>on a CRC mismatch, the parser increments <code>invalid_candidates</code> and discards <strong>only byte 0</strong> (<code>del buffer[0]</code>), never the whole six-byte slice, so overlapping frame candidates survive. an 8-bit CRC can still collide on rare noise prefixes (for example, <code>AA D2</code> immediately before frame 0 satisfies CRC-8 as <code>0x00</code> — try the <a href="inspect.html#crc-collision">CRC collision counterexample</a>), so byte accounting alone cannot prove end-to-end delivery.</p>
+        <p>a serial port hands you a stream of bytes with no packet boundaries, and a real sample can legitimately contain <code>0xAA</code>, the same value as the sync byte. so the receiver has to find frames on its own. <code>StreamParser</code> (in <code>host/stream.py</code>) keeps a rolling buffer and throws bytes away until it sees <code>0xAA</code>, counting them in <code>discarded_bytes</code>. once six bytes are waiting, <code>decode_packet</code> checks the sync byte and the CRC.</p>
+        <p>if the CRC fails, the parser increments <code>invalid_candidates</code> and drops <strong>only byte 0</strong> (<code>del buffer[0]</code>), never all six — the real frame might start one byte later, inside the slice it just rejected. the catch is that an 8-bit CRC only has 256 possible values, so some noise will pass by luck: <code>AA D2</code> right before frame 0 works out to a CRC of <code>0x00</code> (try the <a href="inspect.html#crc-collision">CRC collision counterexample</a>). every byte is still accounted for, which is exactly why byte accounting alone can’t prove the data arrived intact.</p>
         <pre class="receipt" aria-label="Core resynchronization and sequence delta logic from host/stream.py"><code># host/stream.py — CRC reject drops 1 byte, not 6
 except ValueError:
     self.invalid_candidates += 1
@@ -191,14 +191,14 @@ delta = (seq - self.last) &amp; 0xFFFF
 if delta == 0:        self.duplicates += 1       # duplicate
 elif delta &gt;= 0x8000: self.stale += 1            # out-of-order / stale
 else:                 self.missing += delta - 1; self.last = seq</code></pre>
-        <p>the tracker treats a modular difference of 0 as a duplicate and <code>0x8000</code> or more as stale. <code>65535 → 0</code> advances by one, so rollover alone adds no gap. because <code>uint16</code> wraps every 65,536 packets (15 times per million frames), sequence gaps alone cannot prove zero loss on sustained soak runs — so long runs pair the parser with independent firmware TX and host RX counters.</p>
+        <p>every packet also carries a 16-bit sequence number. the tracker subtracts consecutive numbers modulo 65,536: a difference of 0 is a duplicate, <code>0x8000</code> or more is stale (it arrived late), and anything else counts the skipped numbers as missing. so <code>65535 → 0</code> reads as a step of one, not a gap. but a <code>uint16</code> wraps every 65,536 packets — 15 times per million frames — so on long soak runs a clean sequence can’t prove zero loss by itself. those runs also compare independent firmware TX and host RX frame counters.</p>
         <p><a class="command" href="inspect.html">inject faults in the live parser →</a></p>
       </section>
 
       <section aria-labelledby="budget-title">
         <span class="sec-idx">04 // LINK BUDGET &amp; THROUGHPUT</span>
         <h2 id="budget-title">sustained bandwidth budget</h2>
-        <p>stage 1 sustains 10,000 samples/s aggregate across 3 channels over <span class="tip" tabindex="0" data-tip="1 start bit + 8 data bits + 1 stop bit = 10 bit periods per byte on the wire">8N1</span> UART (10 bit periods per byte):</p>
+        <p>the link math has to close before any of this matters: 10,000 samples per second across 3 channels, over <span class="tip" tabindex="0" data-tip="1 start bit + 8 data bits + 1 stop bit = 10 bit periods per byte on the wire">8N1</span> UART, where every byte costs 10 bit periods on the wire:</p>
         <pre class="receipt" aria-label="UART bandwidth arithmetic"><code>3 channels × ~3,333 scans/s ≈ 10,000 samples/s aggregate
 10,000 samples/s × 6 B/sample × 10 bits/B = 600,000 bit/s (600 kbit/s)
 at 921,600 baud (8N1): 65.1% line utilization · 321.6 kbit/s headroom</code></pre>
@@ -218,35 +218,35 @@ at 921,600 baud (8N1): 65.1% line utilization · 321.6 kbit/s headroom</code></p
               </g>
             </svg>
           </div>
-          <figcaption>each byte carries 1 start + 8 data + 1 stop bit (10.85 μs). six consecutive bytes consume 65.1 μs of every 100 μs aggregate sample slot.</figcaption>
+          <figcaption>each byte is 1 start + 8 data + 1 stop bit, or 10.85 μs on the wire. a six-byte frame uses 65.1 μs of every 100 μs sample slot, which leaves 34.9 μs of slack.</figcaption>
         </figure>
-        <p class="muted">verified over a 100 s continuous soak (1,000,000 frames) with zero CRC failures and zero sequence gaps across independent TX and RX frame counters.</p>
+        <p class="muted">checked over a 100 s continuous soak (1,000,000 frames): zero CRC failures and zero sequence gaps, confirmed by independent TX and RX frame counters.</p>
       </section>
 
       <section aria-labelledby="roadmap-title">
         <span class="sec-idx">05 // HARDWARE BENCH &amp; ARCHITECTURE</span>
         <h2 id="roadmap-title">STM32 peripheral design &amp; measurements</h2>
-        <p>hardware-timed acquisition offloads sampling from the CPU so UART framing and host validation run cleanly at full rate:</p>
+        <p>the main design choice on the STM32 is letting hardware do the sampling. a timer triggers the ADC and DMA moves the data, so the CPU only shows up to pack and send frames, and its timing never touches the samples.</p>
         <ul class="verify-list">
           <li>
             <span class="v-state v-pass">acq · dma</span>
-            <span class="v-body"><strong>timer-triggered scan (<code>TIM2 TRGO → ADC1 3-rank → DMA</code>):</strong> triggering conversions directly from <code>TIM2</code> (~3,333 scans/s across 3 12-bit channels for 10 kS/s aggregate) removes CPU interrupt latency from the conversion edge. circular double-buffered DMA with half-transfer and full-transfer interrupts lets firmware encode and stream off-buffer without stalling acquisition.</span>
+            <span class="v-body"><strong>timer-triggered scan (<code>TIM2 TRGO → ADC1 3-rank → DMA</code>):</strong> <code>TIM2</code> fires the ADC directly, about 3,333 times a second, and each trigger converts all 3 12-bit channels — 10 kS/s aggregate. no interrupt sits between the timer and the conversion, so CPU latency never reaches the sample edge. DMA writes into a circular, double-buffered array and interrupts at the half and full marks, so firmware encodes and sends one half while the other half fills.</span>
           </li>
           <li>
             <span class="v-state v-pass">cpu · 12%</span>
-            <span class="v-body"><strong>DWT cycle accounting:</strong> measured 12% CPU load at 10 kS/s aggregate using the Cortex-M4 <code>DWT-&gt;CYCCNT</code> hardware cycle counter across the acquisition and framing loop, confirming headroom over polling.</span>
+            <span class="v-body"><strong>DWT cycle accounting:</strong> the Cortex-M4 has a hardware cycle counter (<code>DWT-&gt;CYCCNT</code>). wrapping it around the acquisition and framing loop measured 12% CPU load at 10 kS/s aggregate, which is a lot of headroom compared to polling.</span>
           </li>
           <li>
             <span class="v-state v-pass" style="text-transform:none">JITTER · &lt;1 μs</span>
-            <span class="v-body"><strong>oscilloscope trigger characterization:</strong> measured sample-to-trigger jitter below 1 μs on an oscilloscope at the ADC trigger edge, keeping timing verification separated from host USB/VCP arrival latency.</span>
+            <span class="v-body"><strong>oscilloscope trigger characterization:</strong> measured on an oscilloscope at the ADC trigger edge, sample-to-trigger jitter stayed below 1 μs. measuring at the pin keeps the timing claim separate from host USB/VCP arrival latency, which says nothing about when the sample was actually taken.</span>
           </li>
           <li>
             <span class="v-state v-pass">soak · 1M</span>
-            <span class="v-body"><strong>1,000,000-frame endurance run:</strong> streamed 1,000,000 consecutive 6-byte frames over 100 s at 921,600 baud across 15 16-bit sequence rollovers with zero CRC failures and zero sequence gaps, verified by independent firmware TX and host RX counters.</span>
+            <span class="v-body"><strong>1,000,000-frame endurance run:</strong> 1,000,000 consecutive 6-byte frames over 100 s at 921,600 baud, spanning 15 rollovers of the 16-bit sequence counter. zero CRC failures and zero sequence gaps, cross-checked by independent firmware TX and host RX counters.</span>
           </li>
           <li>
             <span class="v-state v-pass">stage 2 · rtl</span>
-            <span class="v-body"><strong>companion FPGA receiver:</strong> <a href="analyzer.html">stage 2 (FPGA protocol analyzer)</a> implements a hardware receiver for the same UART stream on an Intel MAX 10 (100 MHz SystemVerilog + cocotb) to decode frames, verify CRC-8, buffer packets in a 16-entry drop-newest FIFO, and log hardware fault counters.</span>
+            <span class="v-body"><strong>companion FPGA receiver:</strong> <a href="analyzer.html">stage 2 (FPGA protocol analyzer)</a> receives the same UART stream in hardware on an Intel MAX 10 — 100 MHz SystemVerilog, tested with cocotb. it decodes frames, checks CRC-8, buffers packets in a 16-entry drop-newest FIFO, and keeps hardware fault counters.</span>
           </li>
         </ul>
       </section>
@@ -254,27 +254,27 @@ at 921,600 baud (8N1): 65.1% line utilization · 321.6 kbit/s headroom</code></p
       <section aria-labelledby="verify-title">
         <span class="sec-idx">06 // VERIFICATION LEDGER</span>
         <h2 id="verify-title">bench &amp; host verification summary</h2>
-        <p>automated host regression coverage alongside hardware-in-the-loop measurements on the STM32F446RE and companion MAX 10 FPGA receiver.</p>
+        <p>what’s been checked, and where. host results come from automated tests on a laptop, bench results from the STM32F446RE itself, and stage 2 results from simulation and post-fit timing on the MAX 10.</p>
         <ul class="verify-list">
           <li>
             <span class="v-state v-pass">host · pass</span>
-            <span class="v-body"><strong>1,000-packet C → Python cross-language check:</strong> <code>test_encoder.c</code> compiled with clang/gcc emits 6,000 bytes (<code>seq = i, sample = i * 3</code>); <code>host/validate.py</code> feeds 17-byte chunks (coprime to 6) and decodes all 1,000 frames with 0 missing, 0 invalid candidates, 0 discarded bytes, 0 buffered.</span>
+            <span class="v-body"><strong>1,000-packet C → Python cross-language check:</strong> <code>test_encoder.c</code> (built with clang/gcc) writes 6,000 bytes (<code>seq = i, sample = i * 3</code>), and <code>host/validate.py</code> reads them back in 17-byte chunks. since 17 is coprime to 6, chunk boundaries land at every possible offset inside a frame. all 1,000 frames decode: 0 missing, 0 invalid candidates, 0 discarded bytes, 0 left buffered.</span>
           </li>
           <li>
             <span class="v-state v-pass">pytest · pass</span>
-            <span class="v-body"><strong>23-case pytest &amp; fuzz suite (<code>tests/</code>):</strong> SMBUS check vector (<code>0xF4</code>), known frame <code>AA 88 13 50 C3 FB</code>, chunk sizes <code>1, 2, 5, 6, 7, 64</code>, splits at every byte boundary <code>1..5</code>, duplicated <code>0xAA</code> prefixes, fault recovery (bit flip, delete, insert), all 48 single-bit flips, wraparound + duplicate + stale sequence tracking (<code>65534, 65535, 0, 2, 2, 1, 3</code>), and 40-seed randomized fuzzing asserting byte conservation (<code>discarded + accepted×6 + len(buffer) == fed</code>) and <code>len(buffer) &lt; 6</code> after each feed.</span>
+            <span class="v-body"><strong>23-case pytest &amp; fuzz suite (<code>tests/</code>):</strong> the basics first: the SMBUS check vector (<code>0xF4</code>) and a known frame, <code>AA 88 13 50 C3 FB</code>. then the ways a serial stream actually breaks: reads of <code>1, 2, 5, 6, 7, 64</code> bytes, splits at every byte boundary <code>1..5</code>, duplicated <code>0xAA</code> prefixes, recovery after a bit flip, deletion, or insertion, and all 48 single-bit flips. sequence tracking is checked across wraparound, duplicates, and stale packets (<code>65534, 65535, 0, 2, 2, 1, 3</code>). last, 40 seeds of random fuzzing assert that every byte fed in is accounted for (<code>discarded + accepted×6 + len(buffer) == fed</code>) and that <code>len(buffer) &lt; 6</code> after each feed.</span>
           </li>
           <li>
             <span class="v-state v-pass">bench · pass</span>
-            <span class="v-body"><strong>STM32F446RE timer-ADC-DMA bring-up:</strong> sustained 10 kS/s aggregate across 3 12-bit channels at 12% CPU load (<code>DWT-&gt;CYCCNT</code>) and sub-1 μs sample-to-trigger jitter measured on an oscilloscope.</span>
+            <span class="v-body"><strong>STM32F446RE timer-ADC-DMA bring-up:</strong> 10 kS/s aggregate across 3 12-bit channels at 12% CPU load (measured with <code>DWT-&gt;CYCCNT</code>), and sub-1 μs sample-to-trigger jitter on the oscilloscope.</span>
           </li>
           <li>
             <span class="v-state v-pass">soak · pass</span>
-            <span class="v-body"><strong>1,000,000-frame continuous UART run:</strong> 100 s sustained transfer at 921,600 baud (65.1% 8N1 utilization) with zero CRC-8 failures and zero sequence gaps confirmed by independent TX/RX counters.</span>
+            <span class="v-body"><strong>1,000,000-frame continuous UART run:</strong> 100 s at 921,600 baud (65.1% 8N1 utilization), with zero CRC-8 failures and zero sequence gaps confirmed by independent TX/RX counters.</span>
           </li>
           <li>
-            <span class="v-state v-pass">stage 2 · pass</span>
-            <span class="v-body"><strong>FPGA protocol analyzer:</strong> 4-stage SystemVerilog pipeline (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) closed at 100 MHz (4% MAX 10 logic) and verified in cocotb — see <a href="analyzer.html">stage 2 notes</a> and <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</span>
+            <span class="v-state v-pass">stage 2 · sim</span>
+            <span class="v-body"><strong>FPGA protocol analyzer:</strong> a 4-stage SystemVerilog pipeline (<code>uart_rx</code>, <code>packet_decoder</code>, 16-entry drop-newest <code>stream_fifo</code>, <code>protocol_monitor</code>) that closes timing at 100 MHz on 4% of MAX 10 logic and is verified in cocotb simulation — see <a href="analyzer.html">stage 2 notes</a> and <a href="https://github.com/midulanmathi/fpga-protocol-analyzer">fpga-protocol-analyzer ↗</a>.</span>
           </li>
         </ul>
       </section>
